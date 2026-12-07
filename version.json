@@ -1,14 +1,13 @@
 {
-  "version": "3.8.3",
-  "title": "GAMING WABSKIE 3.8.3",
-  "description": "Auto Klikker-klassement hersteld, online-tijdklassement en kerstthema toegevoegd.",
+  "version": "3.8.4",
+  "title": "GAMING WABSKIE 3.8.4",
+  "description": "Automatische updates gebruiken nu een vaste deadline, met een korte melding bij terugkomst en een controleoptie van 10 seconden.",
   "date": "2026-12-07",
   "changelog": [
-    "Auto Klikker krijgt een speelvenster en een 20-seconden-toernooi.",
-    "Auto Klikker-records worden na afloop automatisch online bewaard voor ingelogde spelers.",
-    "Auto Klikker is toegevoegd aan het online klassement.",
-    "Nieuw klassement voor meeste online tijd; actieve ingelogde spelers sturen elke 30 seconden een heartbeat.",
-    "Kerstthema toegevoegd naast standaardstijl, beschikbaar tot en met 1 januari 2027.",
-    "De bestaande spelcatalogus en Drive Mad blijven behouden."
+    "Automatische updates gebruiken een vaste deadline die ook doorloopt wanneer je offline bent.",
+    "Als een update tijdens je afwezigheid is uitgevoerd, verschijnt bij terugkomst een kleine melding van 5 seconden.",
+    "Automatisch updaten uitschakelen vereist de eigenaarcode.",
+    "Updatecontrole kan worden ingesteld op elke 10 seconden.",
+    "Kerstthema wordt vanaf 2 januari automatisch teruggezet naar Standaard."
   ]
 }
