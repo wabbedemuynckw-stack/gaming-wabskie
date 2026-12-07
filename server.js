@@ -82,6 +82,7 @@ async function initDb(){
     CREATE INDEX IF NOT EXISTS player_messages_sender_rate ON player_messages(sender_user_id,user_id,created_at DESC);
     CREATE TABLE IF NOT EXISTS player_inbox_codes(user_id text PRIMARY KEY REFERENCES player_profiles(user_id) ON DELETE CASCADE,code_hash text NOT NULL,code_hint text NOT NULL,updated_at timestamptz NOT NULL DEFAULT now());
     CREATE TABLE IF NOT EXISTS site_owner(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),user_id text UNIQUE NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,claimed_at timestamptz NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS game_staff(user_id text PRIMARY KEY REFERENCES player_profiles(user_id) ON DELETE CASCADE,granted_at timestamptz NOT NULL DEFAULT now(),granted_by text NOT NULL REFERENCES player_profiles(user_id));
     CREATE TABLE IF NOT EXISTS player_mail_limits(sender_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,recipient_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,last_sent_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(sender_id,recipient_id));
     CREATE TABLE IF NOT EXISTS player_contact_requests(id bigserial PRIMARY KEY,requester_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,recipient_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','rejected')),created_at timestamptz NOT NULL DEFAULT now(),responded_at timestamptz,UNIQUE(requester_id,recipient_id),CHECK(requester_id<>recipient_id));
     CREATE INDEX IF NOT EXISTS player_contact_requests_recipient ON player_contact_requests(recipient_id,status,created_at DESC);
@@ -150,17 +151,20 @@ function adminOnly(req,res,next){
   next();
 }
 function ownerPrivateOnly(req,res,next){
-  const supplied=String(req.headers['x-owner-private-key']||'');
+  const supplied=String(req.headers['x-owner-private-key']||req.headers['x-admin-key']||'');
   const expected=String(process.env.OWNER_PRIVATE_INBOX_KEY||'');
-  if(!expected)return res.status(503).json({error:'De privécode van de eigenaar is nog niet ingesteld.'});
-  if(!safeEqual(supplied,expected))return res.status(401).json({error:'De privécode van de eigenaar is niet juist.'});
+  if(!expected)return res.status(503).json({error:'De eigenaarcode is nog niet ingesteld.'});
+  if(!safeEqual(supplied,expected))return res.status(401).json({error:'De eigenaarcode is niet juist.'});
   next();
+}
+async function ownerAccountOnly(req,res,next){
+  try{const q=await pool.query('SELECT 1 FROM site_owner WHERE singleton=true AND user_id=$1',[req.player.id]);if(!q.rowCount)return res.status(403).json({error:'Alleen het gekoppelde eigenaaraccount kan staff beheren.'});next();}catch(e){console.error(e);res.status(500).json({error:'Eigenaarcontrole is mislukt.'});}
 }
 let ownerVerifyAttempts=new Map();
 app.post('/api/owner-settings/verify',(req,res)=>{const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();const now=Date.now();const prior=ownerVerifyAttempts.get(ip)||{count:0,at:now};if(now-prior.at>10*60*1000){prior.count=0;prior.at=now}if(prior.count>=8)return res.status(429).json({error:'Te veel pogingen. Probeer over 10 minuten opnieuw.'});prior.count++;ownerVerifyAttempts.set(ip,prior);const expected=process.env.OWNER_SETTINGS_CODE_HASH||'';const submitted=crypto.createHash('sha256').update(String(req.body?.code||'')).digest('hex');if(!expected||!safeEqual(submitted,expected))return res.status(401).json({valid:false,error:'De eigenaarcode is niet juist.'});ownerVerifyAttempts.delete(ip);res.set('Cache-Control','no-store');res.json({valid:true})});
 app.get('/health',(req,res)=>res.json({ok:true,service:'gaming-wabskie-api'}));
 app.get('/api/profile',auth,async(req,res)=>{
-  const q=await pool.query('SELECT p.username,p.created_at,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_profiles p WHERE p.user_id=$1',[req.player.id]);
+  const q=await pool.query('SELECT p.username,p.created_at,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff FROM player_profiles p WHERE p.user_id=$1',[req.player.id]);
   res.json({profile:q.rows[0]||null});
 });
 app.post('/api/owner/claim',auth,ownerPrivateOnly,async(req,res)=>{
@@ -174,9 +178,12 @@ app.post('/api/owner/claim',auth,ownerPrivateOnly,async(req,res)=>{
 app.get('/api/players/search',auth,async(req,res)=>{
   const q=String(req.query.q||'').trim();
   if(q.length<2||q.length>16)return res.status(400).json({error:'Typ minstens 2 tekens van een gebruikersnaam.'});
-  const found=await pool.query(`SELECT p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_profiles p WHERE p.user_id<>$1 AND p.username ILIKE $2 ORDER BY p.username LIMIT 10`,[req.player.id,'%'+q+'%']);
+  const found=await pool.query(`SELECT p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff FROM player_profiles p WHERE p.user_id<>$1 AND p.username ILIKE $2 ORDER BY p.username LIMIT 10`,[req.player.id,'%'+q+'%']);
   res.json({rows:found.rows});
 });
+app.get('/api/owner/staff',auth,ownerPrivateOnly,ownerAccountOnly,async(req,res)=>{const q=await pool.query(`SELECT p.username,st.granted_at FROM game_staff st JOIN player_profiles p ON p.user_id=st.user_id ORDER BY p.username`);res.json({rows:q.rows});});
+app.post('/api/owner/staff',auth,ownerPrivateOnly,ownerAccountOnly,async(req,res)=>{const username=String(req.body?.username||'').trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(username))return res.status(400).json({error:'Vul een geldige gebruikersnaam in.'});const p=await pool.query('SELECT user_id,username FROM player_profiles WHERE lower(username)=lower($1)',[username]);if(!p.rowCount)return res.status(404).json({error:'Deze speler bestaat nog niet of heeft nog geen profiel.'});if(p.rows[0].user_id===req.player.id)return res.status(400).json({error:'De eigenaar heeft al eigenaarrechten.'});await pool.query('INSERT INTO game_staff(user_id,granted_by) VALUES($1,$2) ON CONFLICT(user_id) DO NOTHING',[p.rows[0].user_id,req.player.id]);res.json({ok:true,username:p.rows[0].username});});
+app.delete('/api/owner/staff/:username',auth,ownerPrivateOnly,ownerAccountOnly,async(req,res)=>{const q=await pool.query('DELETE FROM game_staff st USING player_profiles p WHERE st.user_id=p.user_id AND lower(p.username)=lower($1) RETURNING p.username',[String(req.params.username||'')]);if(!q.rowCount)return res.status(404).json({error:'Deze speler heeft geen staff-schildje.'});res.json({ok:true,username:q.rows[0].username});});
 app.post('/api/player-mail',auth,async(req,res)=>{
   const username=String(req.body?.username||'').trim(),subject=String(req.body?.subject||'').trim(),message=String(req.body?.message||'').trim();
   if(!/^[A-Za-z0-9_]{3,16}$/.test(username)||subject.length<2||subject.length>80||message.length<2||message.length>1000)return res.status(400).json({error:'Vul een geldige speler, onderwerp en bericht in.'});
@@ -201,9 +208,9 @@ app.post('/api/contact-requests',auth,async(req,res)=>{
 });
 app.get('/api/contacts',auth,async(req,res)=>{
   const [incoming,outgoing,contacts]=await Promise.all([
-    pool.query(`SELECT r.id,p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,r.created_at FROM player_contact_requests r JOIN player_profiles p ON p.user_id=r.requester_id WHERE r.recipient_id=$1 AND r.status='pending' ORDER BY r.created_at DESC`,[req.player.id]),
+    pool.query(`SELECT r.id,p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff,r.created_at FROM player_contact_requests r JOIN player_profiles p ON p.user_id=r.requester_id WHERE r.recipient_id=$1 AND r.status='pending' ORDER BY r.created_at DESC`,[req.player.id]),
     pool.query(`SELECT r.id,p.username,r.created_at FROM player_contact_requests r JOIN player_profiles p ON p.user_id=r.recipient_id WHERE r.requester_id=$1 AND r.status='pending' ORDER BY r.created_at DESC`,[req.player.id]),
-    pool.query(`SELECT p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_contacts c JOIN player_profiles p ON p.user_id=CASE WHEN c.user_a=$1 THEN c.user_b ELSE c.user_a END WHERE c.user_a=$1 OR c.user_b=$1 ORDER BY p.username`,[req.player.id])
+    pool.query(`SELECT p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff FROM player_contacts c JOIN player_profiles p ON p.user_id=CASE WHEN c.user_a=$1 THEN c.user_b ELSE c.user_a END WHERE c.user_a=$1 OR c.user_b=$1 ORDER BY p.username`,[req.player.id])
   ]);
   res.json({incoming:incoming.rows,outgoing:outgoing.rows,contacts:contacts.rows});
 });
@@ -242,11 +249,11 @@ app.post('/api/profile',auth,async(req,res)=>{
   }
 });
 app.post('/api/presence',auth,async(req,res)=>{const profile=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);if(!profile.rowCount)return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});const q=await pool.query(`INSERT INTO player_presence(user_id,total_seconds,last_seen) VALUES($1,0,now()) ON CONFLICT(user_id) DO UPDATE SET total_seconds=player_presence.total_seconds+CASE WHEN player_presence.last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-player_presence.last_seen)))::bigint)) ELSE 0 END,last_seen=now() RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({total_seconds:q.rows[0].total_seconds})});
-app.get('/api/online-leaderboard',async(req,res)=>{const q=await pool.query(`SELECT p.username,pp.total_seconds::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_presence pp JOIN player_profiles p ON p.user_id=pp.user_id ORDER BY pp.total_seconds DESC,p.username ASC LIMIT 50`);const online=await pool.query(`SELECT count(*)::int AS count FROM player_presence WHERE last_seen>now()-interval '90 seconds'`);res.json({rows:q.rows,online_count:online.rows[0].count})});
+app.get('/api/online-leaderboard',async(req,res)=>{const q=await pool.query(`SELECT p.username,pp.total_seconds::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff FROM player_presence pp JOIN player_profiles p ON p.user_id=pp.user_id ORDER BY pp.total_seconds DESC,p.username ASC LIMIT 50`);const online=await pool.query(`SELECT count(*)::int AS count FROM player_presence WHERE last_seen>now()-interval '90 seconds'`);res.json({rows:q.rows,online_count:online.rows[0].count})});
 app.get('/api/leaderboard',async(req,res)=>{
   const game=String(req.query.game||'');
   if(!validTournamentGame(game)) return res.status(400).json({error:'Tournament niet beschikbaar in dit spel.'});
-  const q=await pool.query(`SELECT p.username,MAX(s.score)::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner
+  const q=await pool.query(`SELECT p.username,MAX(s.score)::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff
     FROM game_scores s JOIN player_profiles p ON p.user_id=s.user_id
     WHERE s.game_id=$1 GROUP BY p.user_id,p.username
     ORDER BY MAX(s.score) DESC,p.username ASC LIMIT 50`,[game]);
