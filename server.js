@@ -1,0 +1,134 @@
+const express = require('express');
+const { Pool } = require('pg');
+const crypto = require('crypto');
+
+const app = express();
+app.use(express.json({limit:'32kb'}));
+const allowedOrigins = new Set([
+  'https://gaming-wabskie.onrender.com',
+  'https://wabbedemuynckw-stack.github.io',
+  'http://localhost:3000'
+]);
+app.use((req,res,next)=>{
+  const origin=req.headers.origin;
+  if(origin && allowedOrigins.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin',origin);
+    res.setHeader('Vary','Origin');
+  }
+  res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization, X-Admin-Key');
+  res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
+  if(req.method==='OPTIONS') return res.sendStatus(204);
+  next();
+});
+
+const pool = new Pool({connectionString:process.env.DATABASE_URL, max:5});
+async function initDb(){
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS player_profiles(
+      user_id text PRIMARY KEY,
+      username text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS player_profiles_username_lower
+      ON player_profiles(lower(username));
+    CREATE TABLE IF NOT EXISTS game_scores(
+      id bigserial PRIMARY KEY,
+      user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
+      game_id text NOT NULL,
+      score bigint NOT NULL CHECK(score >= 0),
+      updated_at timestamptz NOT NULL DEFAULT now(),
+      UNIQUE(user_id,game_id)
+    );
+    CREATE INDEX IF NOT EXISTS game_scores_game_score ON game_scores(game_id,score DESC);
+    CREATE TABLE IF NOT EXISTS game_feedback(
+      id bigserial PRIMARY KEY,
+      user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
+      username text NOT NULL,
+      game_id text NOT NULL,
+      reason text NOT NULL,
+      message text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now()
+    );
+    CREATE INDEX IF NOT EXISTS game_feedback_created ON game_feedback(created_at DESC);
+  `);
+}
+async function auth(req,res,next){
+  try{
+    const header=req.headers.authorization||'';
+    const token=header.startsWith('Bearer ')?header.slice(7):'';
+    if(!token) return res.status(401).json({error:'Log in met je GAMING WABSKIE-account.'});
+    const response=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{
+      headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token}
+    });
+    if(!response.ok) return res.status(401).json({error:'Je sessie is ongeldig. Log opnieuw in.'});
+    req.player=await response.json();
+    if(!req.player.id) return res.status(401).json({error:'Account kon niet worden gecontroleerd.'});
+    next();
+  }catch(e){console.error('Auth error',e);res.status(503).json({error:'Accountcontrole is tijdelijk niet beschikbaar.'})}
+}
+function validGame(s){return typeof s==='string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s)}
+function adminOnly(req,res,next){
+  const supplied=Buffer.from(String(req.headers['x-admin-key']||''));
+  const expected=Buffer.from(String(process.env.ADMIN_INBOX_KEY||''));
+  if(!expected.length || supplied.length!==expected.length || !crypto.timingSafeEqual(supplied,expected))
+    return res.status(401).json({error:'Inboxcode is niet juist.'});
+  next();
+}
+app.get('/health',(req,res)=>res.json({ok:true,service:'gaming-wabskie-api'}));
+app.get('/api/profile',auth,async(req,res)=>{
+  const q=await pool.query('SELECT username,created_at FROM player_profiles WHERE user_id=$1',[req.player.id]);
+  res.json({profile:q.rows[0]||null});
+});
+app.post('/api/profile',auth,async(req,res)=>{
+  const username=String(req.body.username||'').trim();
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(username))
+    return res.status(400).json({error:'Kies 3 tot 16 tekens: alleen letters, cijfers en _.'});
+  try{
+    const q=await pool.query(`INSERT INTO player_profiles(user_id,username) VALUES($1,$2)
+      ON CONFLICT(user_id) DO UPDATE SET username=EXCLUDED.username
+      RETURNING username,created_at`,[req.player.id,username]);
+    res.json({profile:q.rows[0]});
+  }catch(e){
+    if(e.code==='23505') return res.status(409).json({error:'Deze gebruikersnaam is al bezet. Kies een andere.'});
+    console.error(e);res.status(500).json({error:'Gebruikersnaam opslaan lukte niet.'});
+  }
+});
+app.get('/api/leaderboard',async(req,res)=>{
+  const game=String(req.query.game||'');
+  if(!validGame(game)) return res.status(400).json({error:'Ongeldig spel.'});
+  const q=await pool.query(`SELECT p.username,MAX(s.score)::text AS score
+    FROM game_scores s JOIN player_profiles p ON p.user_id=s.user_id
+    WHERE s.game_id=$1 GROUP BY p.user_id,p.username
+    ORDER BY MAX(s.score) DESC,p.username ASC LIMIT 50`,[game]);
+  res.json({rows:q.rows});
+});
+app.post('/api/scores',auth,async(req,res)=>{
+  const game=String(req.body.game||''); const score=Number(req.body.score);
+  if(!validGame(game)||!Number.isSafeInteger(score)||score<0)
+    return res.status(400).json({error:'Spel of score is ongeldig.'});
+  const profile=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);
+  if(!profile.rowCount) return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});
+  const q=await pool.query(`INSERT INTO game_scores(user_id,game_id,score) VALUES($1,$2,$3)
+    ON CONFLICT(user_id,game_id) DO UPDATE SET score=GREATEST(game_scores.score,EXCLUDED.score),updated_at=now()
+    RETURNING score::text`,[req.player.id,game,score]);
+  res.json({score:q.rows[0].score});
+});
+app.post('/api/feedback',auth,async(req,res)=>{
+  const game=String(req.body.game||''); const reason=String(req.body.reason||'').trim(); const message=String(req.body.message||'').trim();
+  if(!validGame(game)||!reason||message.length<8||message.length>1000)
+    return res.status(400).json({error:'Vul een geldige reden en een bericht van 8 tot 1000 tekens in.'});
+  const p=await pool.query('SELECT username FROM player_profiles WHERE user_id=$1',[req.player.id]);
+  if(!p.rowCount) return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});
+  const recent=await pool.query(`SELECT 1 FROM game_feedback WHERE user_id=$1 AND created_at>now()-interval '7 days' LIMIT 1`,[req.player.id]);
+  if(recent.rowCount) return res.status(429).json({error:'Je hebt al feedback gestuurd. Je kunt na 7 dagen opnieuw iets insturen.'});
+  await pool.query('INSERT INTO game_feedback(user_id,username,game_id,reason,message) VALUES($1,$2,$3,$4,$5)',[req.player.id,p.rows[0].username,game,reason,message]);
+  res.json({ok:true});
+});
+app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
+  const q=await pool.query(`SELECT id,username,game_id AS game,reason,message,created_at
+    FROM game_feedback ORDER BY created_at DESC LIMIT 200`);
+  res.json({rows:q.rows});
+});
+const port=process.env.PORT||10000;
+initDb().then(()=>app.listen(port,'0.0.0.0',()=>console.log('GAMING WABSKIE API listening on '+port)))
+  .catch(e=>{console.error('Database initialization failed',e);process.exit(1)});
