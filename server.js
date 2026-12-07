@@ -78,6 +78,16 @@ async function initDb(){
       read_at timestamptz
     );
     CREATE INDEX IF NOT EXISTS player_messages_user_created ON player_messages(user_id,created_at DESC);
+    ALTER TABLE player_messages ADD COLUMN IF NOT EXISTS sender_user_id text REFERENCES player_profiles(user_id) ON DELETE SET NULL;
+    CREATE INDEX IF NOT EXISTS player_messages_sender_rate ON player_messages(sender_user_id,user_id,created_at DESC);
+    CREATE TABLE IF NOT EXISTS player_inbox_codes(user_id text PRIMARY KEY REFERENCES player_profiles(user_id) ON DELETE CASCADE,code_hash text NOT NULL,code_hint text NOT NULL,updated_at timestamptz NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS site_owner(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),user_id text UNIQUE NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,claimed_at timestamptz NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS player_mail_limits(sender_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,recipient_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,last_sent_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(sender_id,recipient_id));
+    CREATE TABLE IF NOT EXISTS player_contact_requests(id bigserial PRIMARY KEY,requester_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,recipient_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','rejected')),created_at timestamptz NOT NULL DEFAULT now(),responded_at timestamptz,UNIQUE(requester_id,recipient_id),CHECK(requester_id<>recipient_id));
+    CREATE INDEX IF NOT EXISTS player_contact_requests_recipient ON player_contact_requests(recipient_id,status,created_at DESC);
+    CREATE TABLE IF NOT EXISTS player_contacts(user_a text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,user_b text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(user_a,user_b),CHECK(user_a<user_b));
+    CREATE TABLE IF NOT EXISTS player_chat_messages(id bigserial PRIMARY KEY,sender_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,recipient_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,message text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),read_at timestamptz,CHECK(sender_id<>recipient_id));
+    CREATE INDEX IF NOT EXISTS player_chat_messages_pair ON player_chat_messages(sender_id,recipient_id,created_at DESC);
   `);
 }
 async function auth(req,res,next){
@@ -139,12 +149,83 @@ function adminOnly(req,res,next){
     return res.status(401).json({error:'Inboxcode is niet juist.'});
   next();
 }
+function ownerPrivateOnly(req,res,next){
+  const supplied=String(req.headers['x-owner-private-key']||'');
+  const expected=String(process.env.OWNER_PRIVATE_INBOX_KEY||'');
+  if(!expected)return res.status(503).json({error:'De privécode van de eigenaar is nog niet ingesteld.'});
+  if(!safeEqual(supplied,expected))return res.status(401).json({error:'De privécode van de eigenaar is niet juist.'});
+  next();
+}
 let ownerVerifyAttempts=new Map();
 app.post('/api/owner-settings/verify',(req,res)=>{const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();const now=Date.now();const prior=ownerVerifyAttempts.get(ip)||{count:0,at:now};if(now-prior.at>10*60*1000){prior.count=0;prior.at=now}if(prior.count>=8)return res.status(429).json({error:'Te veel pogingen. Probeer over 10 minuten opnieuw.'});prior.count++;ownerVerifyAttempts.set(ip,prior);const expected=process.env.OWNER_SETTINGS_CODE_HASH||'';const submitted=crypto.createHash('sha256').update(String(req.body?.code||'')).digest('hex');if(!expected||!safeEqual(submitted,expected))return res.status(401).json({valid:false,error:'De eigenaarcode is niet juist.'});ownerVerifyAttempts.delete(ip);res.set('Cache-Control','no-store');res.json({valid:true})});
 app.get('/health',(req,res)=>res.json({ok:true,service:'gaming-wabskie-api'}));
 app.get('/api/profile',auth,async(req,res)=>{
-  const q=await pool.query('SELECT username,created_at FROM player_profiles WHERE user_id=$1',[req.player.id]);
+  const q=await pool.query('SELECT p.username,p.created_at,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_profiles p WHERE p.user_id=$1',[req.player.id]);
   res.json({profile:q.rows[0]||null});
+});
+app.post('/api/owner/claim',auth,ownerPrivateOnly,async(req,res)=>{
+  const p=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);
+  if(!p.rowCount)return res.status(409).json({error:'Kies eerst je gebruikersnaam voordat je eigenaar wordt.'});
+  await pool.query('INSERT INTO site_owner(singleton,user_id) VALUES(true,$1) ON CONFLICT(singleton) DO NOTHING',[req.player.id]);
+  const owner=await pool.query('SELECT user_id FROM site_owner WHERE singleton=true');
+  if(owner.rows[0]?.user_id!==req.player.id)return res.status(409).json({error:'Er is al een eigenaaraccount gekoppeld.'});
+  res.json({ok:true,is_owner:true});
+});
+app.get('/api/players/search',auth,async(req,res)=>{
+  const q=String(req.query.q||'').trim();
+  if(q.length<2||q.length>16)return res.status(400).json({error:'Typ minstens 2 tekens van een gebruikersnaam.'});
+  const found=await pool.query(`SELECT p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_profiles p WHERE p.user_id<>$1 AND p.username ILIKE $2 ORDER BY p.username LIMIT 10`,[req.player.id,'%'+q+'%']);
+  res.json({rows:found.rows});
+});
+app.post('/api/player-mail',auth,async(req,res)=>{
+  const username=String(req.body?.username||'').trim(),subject=String(req.body?.subject||'').trim(),message=String(req.body?.message||'').trim();
+  if(!/^[A-Za-z0-9_]{3,16}$/.test(username)||subject.length<2||subject.length>80||message.length<2||message.length>1000)return res.status(400).json({error:'Vul een geldige speler, onderwerp en bericht in.'});
+  const sender=await pool.query('SELECT username FROM player_profiles WHERE user_id=$1',[req.player.id]);
+  if(!sender.rowCount)return res.status(409).json({error:'Kies eerst je gebruikersnaam.'});
+  const target=await pool.query('SELECT user_id FROM player_profiles WHERE lower(username)=lower($1)',[username]);
+  if(!target.rowCount)return res.status(404).json({error:'Deze speler bestaat niet.'});
+  const recipient=target.rows[0].user_id;if(recipient===req.player.id)return res.status(400).json({error:'Je kunt jezelf geen bericht sturen.'});
+  const limit=await pool.query(`INSERT INTO player_mail_limits(sender_id,recipient_id,last_sent_at) VALUES($1,$2,now()) ON CONFLICT(sender_id,recipient_id) DO UPDATE SET last_sent_at=now() WHERE player_mail_limits.last_sent_at<=now()-interval '5 minutes' RETURNING last_sent_at`,[req.player.id,recipient]);
+  if(!limit.rowCount)return res.status(429).json({error:'Je kunt deze speler één mail per 5 minuten sturen.'});
+  const saved=await pool.query('INSERT INTO player_messages(user_id,sender_user_id,sender_name,subject,message) VALUES($1,$2,$3,$4,$5) RETURNING id',[recipient,req.player.id,sender.rows[0].username,subject,message]);
+  res.json({ok:true,id:saved.rows[0].id});
+});
+app.post('/api/contact-requests',auth,async(req,res)=>{
+  const username=String(req.body?.username||'').trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(username))return res.status(400).json({error:'Ongeldige gebruikersnaam.'});
+  const target=await pool.query('SELECT user_id FROM player_profiles WHERE lower(username)=lower($1)',[username]);if(!target.rowCount)return res.status(404).json({error:'Deze speler bestaat niet.'});
+  const recipient=target.rows[0].user_id;if(recipient===req.player.id)return res.status(400).json({error:'Je kunt jezelf niet toevoegen.'});
+  const [a,b]=[req.player.id,recipient].sort();const contact=await pool.query('SELECT 1 FROM player_contacts WHERE user_a=$1 AND user_b=$2',[a,b]);if(contact.rowCount)return res.status(409).json({error:'Jullie zijn al contacten.'});
+  const q=await pool.query(`INSERT INTO player_contact_requests(requester_id,recipient_id) VALUES($1,$2) ON CONFLICT(requester_id,recipient_id) DO UPDATE SET status='pending',created_at=now(),responded_at=NULL WHERE player_contact_requests.status='rejected' RETURNING id,status`,[req.player.id,recipient]);
+  if(!q.rowCount){const prior=await pool.query('SELECT status FROM player_contact_requests WHERE requester_id=$1 AND recipient_id=$2',[req.player.id,recipient]);return res.status(409).json({error:prior.rows[0]?.status==='pending'?'Je verzoek wacht al op antwoord.':'Je bent al met deze speler verbonden.'});}
+  res.json({ok:true,id:q.rows[0].id});
+});
+app.get('/api/contacts',auth,async(req,res)=>{
+  const [incoming,outgoing,contacts]=await Promise.all([
+    pool.query(`SELECT r.id,p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,r.created_at FROM player_contact_requests r JOIN player_profiles p ON p.user_id=r.requester_id WHERE r.recipient_id=$1 AND r.status='pending' ORDER BY r.created_at DESC`,[req.player.id]),
+    pool.query(`SELECT r.id,p.username,r.created_at FROM player_contact_requests r JOIN player_profiles p ON p.user_id=r.recipient_id WHERE r.requester_id=$1 AND r.status='pending' ORDER BY r.created_at DESC`,[req.player.id]),
+    pool.query(`SELECT p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_contacts c JOIN player_profiles p ON p.user_id=CASE WHEN c.user_a=$1 THEN c.user_b ELSE c.user_a END WHERE c.user_a=$1 OR c.user_b=$1 ORDER BY p.username`,[req.player.id])
+  ]);
+  res.json({incoming:incoming.rows,outgoing:outgoing.rows,contacts:contacts.rows});
+});
+app.patch('/api/contact-requests/:id',auth,async(req,res)=>{
+  const id=Number(req.params.id),status=String(req.body?.status||'');if(!Number.isSafeInteger(id)||id<1||!['accepted','rejected'].includes(status))return res.status(400).json({error:'Ongeldig contactverzoek.'});
+  const q=await pool.query(`UPDATE player_contact_requests SET status=$2,responded_at=now() WHERE id=$1 AND recipient_id=$3 AND status='pending' RETURNING requester_id,recipient_id`,[id,status,req.player.id]);
+  if(!q.rowCount)return res.status(404).json({error:'Dit contactverzoek is niet meer beschikbaar.'});
+  if(status==='accepted'){const [a,b]=[q.rows[0].requester_id,q.rows[0].recipient_id].sort();await pool.query('INSERT INTO player_contacts(user_a,user_b) VALUES($1,$2) ON CONFLICT DO NOTHING',[a,b]);}
+  res.json({ok:true,status});
+});
+app.get('/api/chat/:username',auth,async(req,res)=>{
+  const target=await pool.query('SELECT user_id,username FROM player_profiles WHERE lower(username)=lower($1)',[String(req.params.username||'')]);if(!target.rowCount)return res.status(404).json({error:'Speler niet gevonden.'});
+  const other=target.rows[0].user_id,[a,b]=[req.player.id,other].sort();const allowed=await pool.query('SELECT 1 FROM player_contacts WHERE user_a=$1 AND user_b=$2',[a,b]);if(!allowed.rowCount)return res.status(403).json({error:'Chatten kan pas nadat jullie allebei het contact hebben aanvaard.'});
+  await pool.query('UPDATE player_chat_messages SET read_at=COALESCE(read_at,now()) WHERE recipient_id=$1 AND sender_id=$2 AND read_at IS NULL',[req.player.id,other]);
+  const messages=await pool.query(`SELECT id,sender_id,message,created_at,read_at FROM player_chat_messages WHERE (sender_id=$1 AND recipient_id=$2) OR (sender_id=$2 AND recipient_id=$1) ORDER BY created_at DESC LIMIT 100`,[req.player.id,other]);
+  res.json({username:target.rows[0].username,rows:messages.rows.reverse()});
+});
+app.post('/api/chat/:username',auth,async(req,res)=>{
+  const message=String(req.body?.message||'').trim();if(message.length<1||message.length>2000)return res.status(400).json({error:'Een chatbericht mag 1 tot 2000 tekens bevatten.'});
+  const target=await pool.query('SELECT user_id FROM player_profiles WHERE lower(username)=lower($1)',[String(req.params.username||'')]);if(!target.rowCount)return res.status(404).json({error:'Speler niet gevonden.'});
+  const other=target.rows[0].user_id,[a,b]=[req.player.id,other].sort();const allowed=await pool.query('SELECT 1 FROM player_contacts WHERE user_a=$1 AND user_b=$2',[a,b]);if(!allowed.rowCount)return res.status(403).json({error:'Chatten kan pas nadat jullie allebei het contact hebben aanvaard.'});
+  const q=await pool.query('INSERT INTO player_chat_messages(sender_id,recipient_id,message) VALUES($1,$2,$3) RETURNING id,created_at',[req.player.id,other,message]);res.json({ok:true,message:q.rows[0]});
 });
 app.post('/api/profile',auth,async(req,res)=>{
   const username=String(req.body.username||'').trim();
@@ -161,11 +242,11 @@ app.post('/api/profile',auth,async(req,res)=>{
   }
 });
 app.post('/api/presence',auth,async(req,res)=>{const profile=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);if(!profile.rowCount)return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});const q=await pool.query(`INSERT INTO player_presence(user_id,total_seconds,last_seen) VALUES($1,0,now()) ON CONFLICT(user_id) DO UPDATE SET total_seconds=player_presence.total_seconds+CASE WHEN player_presence.last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-player_presence.last_seen)))::bigint)) ELSE 0 END,last_seen=now() RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({total_seconds:q.rows[0].total_seconds})});
-app.get('/api/online-leaderboard',async(req,res)=>{const q=await pool.query(`SELECT p.username,pp.total_seconds::text AS score FROM player_presence pp JOIN player_profiles p ON p.user_id=pp.user_id ORDER BY pp.total_seconds DESC,p.username ASC LIMIT 50`);const online=await pool.query(`SELECT count(*)::int AS count FROM player_presence WHERE last_seen>now()-interval '90 seconds'`);res.json({rows:q.rows,online_count:online.rows[0].count})});
+app.get('/api/online-leaderboard',async(req,res)=>{const q=await pool.query(`SELECT p.username,pp.total_seconds::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner FROM player_presence pp JOIN player_profiles p ON p.user_id=pp.user_id ORDER BY pp.total_seconds DESC,p.username ASC LIMIT 50`);const online=await pool.query(`SELECT count(*)::int AS count FROM player_presence WHERE last_seen>now()-interval '90 seconds'`);res.json({rows:q.rows,online_count:online.rows[0].count})});
 app.get('/api/leaderboard',async(req,res)=>{
   const game=String(req.query.game||'');
   if(!validTournamentGame(game)) return res.status(400).json({error:'Tournament niet beschikbaar in dit spel.'});
-  const q=await pool.query(`SELECT p.username,MAX(s.score)::text AS score
+  const q=await pool.query(`SELECT p.username,MAX(s.score)::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner
     FROM game_scores s JOIN player_profiles p ON p.user_id=s.user_id
     WHERE s.game_id=$1 GROUP BY p.user_id,p.username
     ORDER BY MAX(s.score) DESC,p.username ASC LIMIT 50`,[game]);
@@ -233,11 +314,18 @@ app.patch('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
 
 app.post('/api/version-requests',auth,async(req,res)=>{const version=String(req.body?.version||'').trim(),reason=String(req.body?.reason||'').trim();if(!/^\d+\.\d+\.\d+$/.test(version)||reason.length<8||reason.length>500)return res.status(400).json({error:'Vul een versie zoals 3.7.0 en een reden van 8 tot 500 tekens in.'});const p=await pool.query('SELECT username FROM player_profiles WHERE user_id=$1',[req.player.id]);if(!p.rowCount)return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});const recent=await pool.query("SELECT 1 FROM version_requests WHERE user_id=$1 AND created_at>now()-interval '24 hours' LIMIT 1",[req.player.id]);if(recent.rowCount)return res.status(429).json({error:'Je kunt één verzoek per 24 uur sturen.'});const q=await pool.query('INSERT INTO version_requests(user_id,username,requested_version,reason) VALUES($1,$2,$3,$4) RETURNING id',[req.player.id,p.rows[0].username,version,reason]);res.json({ok:true,id:q.rows[0].id})});
 app.get('/api/my-inbox-code',auth,async(req,res)=>{
-  const secret=process.env.PLAYER_INBOX_SECRET||process.env.ADMIN_INBOX_KEY||process.env.VERSION_ACCESS_CODE_HASH;
-  if(!secret)return res.status(503).json({error:'Persoonlijke inboxcode is tijdelijk niet beschikbaar.'});
-  const digest=crypto.createHmac('sha256',secret).update('player-inbox:'+req.player.id).digest('hex');
-  const code=String(BigInt('0x'+digest.slice(0,16))%10000000000n).padStart(10,'0');
-  res.set('Cache-Control','no-store');res.json({code});
+  let q=await pool.query('SELECT code_hint FROM player_inbox_codes WHERE user_id=$1',[req.player.id]);
+  if(q.rowCount){res.set('Cache-Control','no-store');return res.json({hasCode:true,hint:q.rows[0].code_hint});}
+  const code=String(crypto.randomInt(0,10000000000)).padStart(10,'0'),hash=crypto.createHash('sha256').update(code).digest('hex'),hint=code.slice(-4);
+  const inserted=await pool.query('INSERT INTO player_inbox_codes(user_id,code_hash,code_hint) VALUES($1,$2,$3) ON CONFLICT(user_id) DO NOTHING RETURNING code_hint',[req.player.id,hash,hint]);
+  if(inserted.rowCount){res.set('Cache-Control','no-store');return res.json({hasCode:true,code,hint,generated:true});}
+  q=await pool.query('SELECT code_hint FROM player_inbox_codes WHERE user_id=$1',[req.player.id]);res.set('Cache-Control','no-store');res.json({hasCode:true,hint:q.rows[0].code_hint});
+});
+app.patch('/api/my-inbox-code',auth,async(req,res)=>{
+  const code=String(req.body?.code||'').trim();if(!/^[A-Za-z0-9_-]{6,32}$/.test(code))return res.status(400).json({error:'Kies een code van 6 tot 32 tekens met letters, cijfers, _ of -.'});
+  const hash=crypto.createHash('sha256').update(code).digest('hex'),hint=code.slice(-4);
+  await pool.query(`INSERT INTO player_inbox_codes(user_id,code_hash,code_hint) VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE SET code_hash=EXCLUDED.code_hash,code_hint=EXCLUDED.code_hint,updated_at=now()`,[req.player.id,hash,hint]);
+  res.json({ok:true,hint});
 });
 app.get('/api/messages',auth,async(req,res)=>{
   const q=await pool.query(`SELECT id,sender_name,subject,message,created_at,read_at FROM player_messages WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`,[req.player.id]);
@@ -255,15 +343,20 @@ app.delete('/api/messages/:id',auth,async(req,res)=>{
   if(!q.rowCount)return res.status(404).json({error:'Bericht niet gevonden.'});
   res.json({ok:true});
 });
-app.post('/api/admin/messages',adminOnly,async(req,res)=>{
+app.post('/api/admin/messages',ownerPrivateOnly,async(req,res)=>{
   const userId=String(req.body.user_id||''),subject=String(req.body.subject||'').trim(),message=String(req.body.message||'').trim();
-  if(!userId||subject.length<2||subject.length>100||message.length<2||message.length>2000)
-    return res.status(400).json({error:'Vul een speler, onderwerp en bericht in.'});
-  const q=await pool.query(`INSERT INTO player_messages(user_id,sender_name,subject,message) SELECT user_id,'GAMING WABSKIE',$2,$3 FROM player_profiles WHERE user_id=$1 RETURNING id`,[userId,subject,message]);
+  if(!userId||subject.length<2||subject.length>100||message.length<2||message.length>2000)return res.status(400).json({error:'Vul een speler, onderwerp en bericht in.'});
+  const q=await pool.query(`INSERT INTO player_messages(user_id,sender_name,subject,message) SELECT user_id,'GAMING WABSKIE 👑',$2,$3 FROM player_profiles WHERE user_id=$1 RETURNING id`,[userId,subject,message]);
   if(!q.rowCount)return res.status(404).json({error:'Speleraccount niet gevonden.'});
   res.json({ok:true,id:q.rows[0].id});
 });
-app.post('/api/admin/version-requests/:id/approve',adminOnly,async(req,res)=>{const id=Number(req.params.id),hours=Number(req.body?.hours);if(!Number.isSafeInteger(id)||id<1||!Number.isFinite(hours)||hours<1||hours>720)return res.status(400).json({error:'Kies een duur van 1 uur tot 30 dagen.'});const q=await pool.query("UPDATE version_requests SET status='approved',expires_at=now()+($2::text||' hours')::interval,reviewed_at=now() WHERE id=$1 AND status='pending' RETURNING requested_version,expires_at",[id,hours]);if(!q.rowCount)return res.status(404).json({error:'Dit verzoek is niet gevonden of is al behandeld.'});const expiry=new Date(q.rows[0].expires_at).toLocaleString('nl-BE');const p=await pool.query("INSERT INTO player_messages(user_id,sender_name,subject,message) SELECT user_id,'GAMING WABSKIE','Oudere versie goedgekeurd','De eigenaar heeft versie '||$2||' goedgekeurd voor '+$3+' uur. Je kunt deze versie nu openen via Versiegeschiedenis.' FROM version_requests WHERE id=$1 RETURNING id",[id,hours]);res.json({ok:true,expiresAt:q.rows[0].expires_at,version:q.rows[0].requested_version,hours})});
+app.post('/api/admin/version-requests/:id/approve',ownerPrivateOnly,async(req,res)=>{const id=Number(req.params.id),hours=Number(req.body?.hours);if(!Number.isSafeInteger(id)||id<1||!Number.isFinite(hours)||hours<1||hours>720)return res.status(400).json({error:'Kies een duur van 1 uur tot 30 dagen.'});const q=await pool.query("UPDATE version_requests SET status='approved',expires_at=now()+($2::text||' hours')::interval,reviewed_at=now() WHERE id=$1 AND status='pending' RETURNING requested_version,expires_at",[id,hours]);if(!q.rowCount)return res.status(404).json({error:'Dit verzoek is niet gevonden of is al behandeld.'});const expiry=new Date(q.rows[0].expires_at).toLocaleString('nl-BE');const p=await pool.query("INSERT INTO player_messages(user_id,sender_name,subject,message) SELECT user_id,'GAMING WABSKIE','Oudere versie goedgekeurd','De eigenaar heeft versie '||$2||' goedgekeurd voor '+$3+' uur. Je kunt deze versie nu openen via Versiegeschiedenis.' FROM version_requests WHERE id=$1 RETURNING id",[id,hours]);res.json({ok:true,expiresAt:q.rows[0].expires_at,version:q.rows[0].requested_version,hours})});
+app.post('/api/admin/version-requests/:id/reject',ownerPrivateOnly,async(req,res)=>{
+  const id=Number(req.params.id),reason=String(req.body?.reason||'').trim().slice(0,300);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig verzoek.'});
+  const q=await pool.query(`UPDATE version_requests SET status='rejected',reviewed_at=now() WHERE id=$1 AND status='pending' RETURNING requested_version,user_id`,[id]);if(!q.rowCount)return res.status(404).json({error:'Dit verzoek is niet gevonden of al behandeld.'});
+  await pool.query(`INSERT INTO player_messages(user_id,sender_name,subject,message) VALUES($1,'GAMING WABSKIE 👑','Oudere versie niet goedgekeurd',$2)`,[q.rows[0].user_id,'De eigenaar heeft je aanvraag voor versie '+q.rows[0].requested_version+' afgewezen.'+(reason?' Reden: '+reason:'')]);
+  res.json({ok:true,version:q.rows[0].requested_version});
+});
 app.delete('/api/admin/inbox/:id',adminOnly,async(req,res)=>{
   const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig inboxbericht.'});
   const table=req.query.type==='version_request'?'version_requests':'game_feedback';
@@ -278,7 +371,7 @@ app.delete('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
   res.json({ok:true});
 });
 app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
-  const q=await pool.query(`SELECT id,user_id,username,game_id AS game,reason,message,created_at,'feedback' AS type FROM game_feedback UNION ALL SELECT id,user_id,username,'older-version' AS game,'Oudere gameversie aanvragen ('||status||')' AS reason,'Gewenste versie: '||requested_version||E'\\n'||reason||CASE WHEN expires_at IS NOT NULL THEN E'\\nToestemming geldig tot: '||expires_at::text ELSE '' END AS message,created_at,'version_request' AS type FROM version_requests ORDER BY created_at DESC LIMIT 200`);
+  const q=await pool.query(`SELECT id,user_id,username,NULL::text AS status,game_id AS game,reason,message,created_at,'feedback' AS type FROM game_feedback UNION ALL SELECT id,user_id,username,status,'older-version' AS game,'Oudere gameversie aanvragen ('||status||')' AS reason,'Gewenste versie: '||requested_version||E'\\n'||reason||CASE WHEN expires_at IS NOT NULL THEN E'\\nToestemming geldig tot: '||expires_at::text ELSE '' END AS message,created_at,'version_request' AS type FROM version_requests ORDER BY created_at DESC LIMIT 200`);
   res.json({rows:q.rows});
 });
 const port=process.env.PORT||10000;
