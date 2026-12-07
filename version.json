@@ -1,15 +1,12 @@
 {
-  "version": "3.7.8",
-  "title": "GAMING WABSKIE 3.7.8",
-  "description": "Privéberichten, inboxbeheer en automatische toernooien voor ondersteunde games.",
+  "version": "3.7.9",
+  "title": "GAMING WABSKIE 3.7.9",
+  "description": "Alle games en knoppen hersteld na een JavaScript-fout.",
   "date": "2026-12-07",
   "changelog": [
-    "Spelers krijgen een eigen privé-inbox voor persoonlijke berichten van de eigenaar.",
-    "De eigenaar kan rechtstreeks op feedback reageren; het antwoord verschijnt in de privé-inbox van de speler.",
-    "De eigenaar kan feedback en Drive Mad-levelinzendingen afzonderlijk verwijderen.",
-    "Spelers kunnen ontvangen privéberichten zelf verwijderen.",
-    "Handmatig scores insturen is verwijderd.",
-    "Automatische klassementen zijn alleen beschikbaar voor Coin Clicker en 2048. Andere games tonen 'Tournament niet beschikbaar in dit spel'.",
-    "De gamecatalogus heeft een vernieuwde vormgeving. Externe games blijven door hun oorspronkelijke uitgevers beheerd."
+    "Alle populaire games zijn opnieuw zichtbaar in de catalogus.",
+    "De JavaScript-fout die de gamecatalogus en knoppen blokkeerde is hersteld.",
+    "De Sokoban-levelcode is terug op de juiste plaats gezet.",
+    "Drive Mad Level Studio, accounts, inbox en instellingen blijven behouden."
   ]
 }
