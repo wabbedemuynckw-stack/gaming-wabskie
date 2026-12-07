@@ -50,6 +50,18 @@ async function initDb(){
       created_at timestamptz NOT NULL DEFAULT now()
     );
     CREATE INDEX IF NOT EXISTS game_feedback_created ON game_feedback(created_at DESC);
+    CREATE TABLE IF NOT EXISTS drive_mad_levels(
+      id bigserial PRIMARY KEY,
+      user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
+      username text NOT NULL,
+      title text NOT NULL,
+      level_data jsonb NOT NULL,
+      status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),
+      review_reason text NOT NULL DEFAULT '',
+      created_at timestamptz NOT NULL DEFAULT now(),
+      reviewed_at timestamptz
+    );
+    CREATE INDEX IF NOT EXISTS drive_mad_levels_status_created ON drive_mad_levels(status,created_at DESC);
   `);
 }
 async function auth(req,res,next){
@@ -158,6 +170,43 @@ app.post('/api/feedback',auth,async(req,res)=>{
   if(recent.rowCount) return res.status(429).json({error:'Je hebt al feedback gestuurd. Je kunt na 7 dagen opnieuw iets insturen.'});
   await pool.query('INSERT INTO game_feedback(user_id,username,game_id,reason,message) VALUES($1,$2,$3,$4,$5)',[req.player.id,feedbackUsername,game,reason,message]);
   res.json({ok:true});
+});
+
+function validDriveMadLevel(data){
+  if(!data||typeof data!=='object'||data.width!==12||data.height!==8||!Array.isArray(data.tiles)||data.tiles.length!==8)return false;
+  if(!data.tiles.every(row=>typeof row==='string'&&row.length===12&&/^[.#SFR]+$/.test(row)))return false;
+  const flat=data.tiles.join('');
+  return (flat.match(/S/g)||[]).length===1&&(flat.match(/F/g)||[]).length===1&&(flat.match(/[.#SFR]/g)||[]).length>=8;
+}
+app.get('/api/drive-mad/levels',async(req,res)=>{
+  const q=await pool.query(`SELECT id,title,username,level_data,created_at FROM drive_mad_levels WHERE status='approved' ORDER BY reviewed_at DESC NULLS LAST,created_at DESC LIMIT 100`);
+  res.json({rows:q.rows});
+});
+app.post('/api/drive-mad/levels',auth,async(req,res)=>{
+  const title=String(req.body.title||'').trim();
+  const level=req.body.level;
+  if(title.length<3||title.length>32||!validDriveMadLevel(level))
+    return res.status(400).json({error:'Geef je level een naam van 3 tot 32 tekens en plaats precies één start en finish.'});
+  const pending=await pool.query(`SELECT count(*)::int AS n FROM drive_mad_levels WHERE user_id=$1 AND status='pending'`,[req.player.id]);
+  if(pending.rows[0].n>=5)return res.status(429).json({error:'Je hebt al 5 levels die op beoordeling wachten.'});
+  const p=await pool.query('SELECT username FROM player_profiles WHERE user_id=$1',[req.player.id]);
+  const username=p.rows[0]?.username||'Speler';
+  const q=await pool.query(`INSERT INTO drive_mad_levels(user_id,username,title,level_data) VALUES($1,$2,$3,$4) RETURNING id,title,status,created_at`,[req.player.id,username,title,level]);
+  res.json({ok:true,level:q.rows[0]});
+});
+app.get('/api/admin/drive-mad/levels',adminOnly,async(req,res)=>{
+  const q=await pool.query(`SELECT id,title,username,level_data,status,review_reason,created_at FROM drive_mad_levels ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END,created_at DESC LIMIT 200`);
+  res.json({rows:q.rows});
+});
+app.patch('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
+  const id=Number(req.params.id),status=String(req.body.status||''),reason=String(req.body.reason||'').trim();
+  if(!Number.isSafeInteger(id)||id<1||!['approved','rejected'].includes(status))
+    return res.status(400).json({error:'Ongeldige beoordeling.'});
+  if(status==='rejected'&&(reason.length<3||reason.length>300))
+    return res.status(400).json({error:'Vul bij weigeren een reden van 3 tot 300 tekens in.'});
+  const q=await pool.query(`UPDATE drive_mad_levels SET status=$2,review_reason=$3,reviewed_at=now() WHERE id=$1 AND status='pending' RETURNING id,status`,[id,status,reason]);
+  if(!q.rowCount)return res.status(404).json({error:'Dit level bestaat niet meer of is al beoordeeld.'});
+  res.json({ok:true,level:q.rows[0]});
 });
 app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
   const q=await pool.query(`SELECT id,username,game_id AS game,reason,message,created_at
