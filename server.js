@@ -66,6 +66,7 @@ async function initDb(){
     CREATE INDEX IF NOT EXISTS drive_mad_levels_status_created ON drive_mad_levels(status,created_at DESC);
     CREATE TABLE IF NOT EXISTS version_requests(id bigserial PRIMARY KEY,user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,username text NOT NULL,requested_version text NOT NULL,reason text NOT NULL,status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),created_at timestamptz NOT NULL DEFAULT now());
     CREATE INDEX IF NOT EXISTS version_requests_created ON version_requests(created_at DESC);
+    ALTER TABLE version_requests ADD COLUMN IF NOT EXISTS expires_at timestamptz;
     CREATE TABLE IF NOT EXISTS player_messages(
       id bigserial PRIMARY KEY,
       user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
@@ -98,8 +99,8 @@ function safeEqual(a,b){
   return aa.length===bb.length && aa.length>0 && crypto.timingSafeEqual(aa,bb);
 }
 function base64url(value){return Buffer.from(value).toString('base64url')}
-function createVersionToken(){
-  const payload=base64url(JSON.stringify({purpose:'older-version-access',exp:Date.now()+12*60*60*1000}));
+function createVersionToken(exp=Date.now()+12*60*60*1000){
+  const payload=base64url(JSON.stringify({purpose:'older-version-access',exp}));
   const signature=crypto.createHmac('sha256',process.env.VERSION_ACCESS_CODE_HASH).update(payload).digest('base64url');
   return payload+'.'+signature;
 }
@@ -114,12 +115,13 @@ function verifyVersionToken(token){
     return data.purpose==='older-version-access'&&Number(data.exp)>Date.now();
   }catch{return false}
 }
-app.post('/api/version-access',(req,res)=>{
-  if(!process.env.VERSION_ACCESS_CODE_HASH)
-    return res.status(503).json({error:'Toegangscontrole is nog niet ingesteld.'});
+app.post('/api/version-access',async(req,res)=>{
+  if(req.headers.authorization?.startsWith('Bearer ')){
+    try{const header=req.headers.authorization,token=header.slice(7),response=await fetch(process.env.SUPABASE_URL+'/auth/v1/user',{headers:{apikey:process.env.SUPABASE_PUBLISHABLE_KEY,Authorization:'Bearer '+token}});if(!response.ok)return res.status(401).json({error:'Log opnieuw in.'});const player=await response.json(),version=String(req.body?.version||'');if(!/^\\d+\\.\\d+\\.\\d+$/.test(version))return res.status(400).json({error:'Ongeldige versie.'});const q=await pool.query("SELECT expires_at FROM version_requests WHERE user_id=$1 AND requested_version=$2 AND status='approved' AND expires_at>now() ORDER BY expires_at DESC LIMIT 1",[player.id,version]);if(!q.rowCount)return res.status(403).json({error:'De eigenaar heeft deze versie nog niet goedgekeurd of de toestemming is verlopen.'});const exp=new Date(q.rows[0].expires_at).getTime();return res.json({token:createVersionToken(exp),expiresIn:Math.floor((exp-Date.now())/1000)});}catch(e){console.error('Version approval access',e);return res.status(503).json({error:'Toestemming kon niet gecontroleerd worden.'})}
+  }
+  if(!process.env.VERSION_ACCESS_CODE_HASH)return res.status(503).json({error:'Toegangscontrole is nog niet ingesteld.'});
   const submittedHash=crypto.createHash('sha256').update(String(req.body?.code||'')).digest('hex');
-  if(!safeEqual(submittedHash,process.env.VERSION_ACCESS_CODE_HASH))
-    return res.status(401).json({error:'De toegangscode is niet juist.'});
+  if(!safeEqual(submittedHash,process.env.VERSION_ACCESS_CODE_HASH))return res.status(401).json({error:'De toegangscode is niet juist.'});
   res.json({token:createVersionToken(),expiresIn:43200});
 });
 app.get('/api/version-access/verify',(req,res)=>{
@@ -260,6 +262,7 @@ app.post('/api/admin/messages',adminOnly,async(req,res)=>{
   if(!q.rowCount)return res.status(404).json({error:'Speleraccount niet gevonden.'});
   res.json({ok:true,id:q.rows[0].id});
 });
+app.post('/api/admin/version-requests/:id/approve',adminOnly,async(req,res)=>{const id=Number(req.params.id),hours=Number(req.body?.hours);if(!Number.isSafeInteger(id)||id<1||!Number.isFinite(hours)||hours<1||hours>720)return res.status(400).json({error:'Kies een duur van 1 uur tot 30 dagen.'});const q=await pool.query("UPDATE version_requests SET status='approved',expires_at=now()+($2::text||' hours')::interval,reviewed_at=now() WHERE id=$1 AND status='pending' RETURNING requested_version,expires_at",[id,hours]);if(!q.rowCount)return res.status(404).json({error:'Dit verzoek is niet gevonden of is al behandeld.'});const expiry=new Date(q.rows[0].expires_at).toLocaleString('nl-BE');const p=await pool.query("INSERT INTO player_messages(user_id,sender_name,subject,message) SELECT user_id,'GAMING WABSKIE','Oudere versie goedgekeurd','De eigenaar heeft versie '||$2||' goedgekeurd voor '+$3+' uur. Je kunt deze versie nu openen via Versiegeschiedenis.' FROM version_requests WHERE id=$1 RETURNING id",[id,hours]);res.json({ok:true,expiresAt:q.rows[0].expires_at,version:q.rows[0].requested_version,hours})});
 app.delete('/api/admin/inbox/:id',adminOnly,async(req,res)=>{
   const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig inboxbericht.'});
   const table=req.query.type==='version_request'?'version_requests':'game_feedback';
@@ -274,7 +277,7 @@ app.delete('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
   res.json({ok:true});
 });
 app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
-  const q=await pool.query(`SELECT id,user_id,username,game_id AS game,reason,message,created_at,'feedback' AS type FROM game_feedback UNION ALL SELECT id,user_id,username,'older-version' AS game,'Oudere gameversie aanvragen' AS reason,'Gewenste versie: '||requested_version||E'\\n' ||reason AS message,created_at,'version_request' AS type FROM version_requests ORDER BY created_at DESC LIMIT 200`);
+  const q=await pool.query(`SELECT id,user_id,username,game_id AS game,reason,message,created_at,'feedback' AS type FROM game_feedback UNION ALL SELECT id,user_id,username,'older-version' AS game,'Oudere gameversie aanvragen ('||status||')' AS reason,'Gewenste versie: '||requested_version||E'\\n'||reason||CASE WHEN expires_at IS NOT NULL THEN E'\\nToestemming geldig tot: '||expires_at::text ELSE '' END AS message,created_at,'version_request' AS type FROM version_requests ORDER BY created_at DESC LIMIT 200`);
   res.json({rows:q.rows});
 });
 const port=process.env.PORT||10000;
