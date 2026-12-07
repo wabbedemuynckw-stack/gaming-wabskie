@@ -1,13 +1,14 @@
 {
-  "version": "3.8.0",
-  "title": "GAMING WABSKIE 3.8.0",
-  "description": "Nieuwe updatewaarschuwing en instelbare automatische installatie.",
+  "version": "3.8.1",
+  "title": "GAMING WABSKIE 3.8.1",
+  "description": "Drive Mad Studio uitgebreid, 2048-toernooi toegevoegd en catalogus behouden.",
   "date": "2026-12-07",
   "changelog": [
-    "Bij een nieuwe update verschijnt er 5 seconden een melding.",
-    "Automatisch installeren wacht standaard 10 minuten na de melding.",
-    "In Instellingen kan de wachttijd worden aangepast naar 1, 5, 10, 15, 30 of 60 minuten.",
-    "Automatisch updaten kan worden uitgeschakeld; dan kun je zelf op Update game drukken.",
-    "De updatecontrolefrequentie blijft apart instelbaar."
+    "Drive Mad zelf blijft ongewijzigd; de aparte Drive Mad Studio heeft extra bouwtegels.",
+    "Nieuwe Studio-functies: boost, sprong, checkpoint en obstakels.",
+    "De Studio-testmodus reageert op pijltjestoetsen en WASD en ondersteunt de nieuwe bouwelementen.",
+    "Een duidelijk 2048-toernooi met online klassement is toegevoegd; beste scores worden automatisch bijgehouden voor ingelogde spelers.",
+    "De bestaande spelcatalogus blijft behouden.",
+    "Instelbare automatische updates blijven beschikbaar met standaard 10 minuten wachttijd en een melding van 5 seconden."
   ]
 }
