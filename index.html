@@ -106,7 +106,7 @@ const catalogGames=[
 {n:'Bubble Wrap Pop',e:'🫧',c:'casual',d:'Prik bubbeltjes in deze ontspannende game.',u:'https://smashreliefgames.com/embed/bubble-wrap/',p:'https://smashreliefgames.com/bubble-wrap/',by:'SmashRelief'},
 {n:'Fidget Toys',e:'🪀',c:'casual',d:'Probeer verschillende digitale fidget-speeltjes.',u:'https://smashreliefgames.com/embed/fidget-toys/',p:'https://smashreliefgames.com/fidget-toys/',by:'SmashRelief'}
 ];
-function renderGameCatalog(){const grid=document.getElementById('popularGamesGrid');grid.innerHTML=catalogGames.map(g=>'<article class="card" data-category="'+g.c+'"><div class="cover">'+g.e+'</div><div class="tag">INSPEELBAAR · '+g.c.toUpperCase()+'</div><h3>'+g.n+'</h3><p>'+g.d+'</p><button class="action" onclick="openGame(\''+g.u+'\',\''+g.n+'\',\''+g.p+'\',\''+g.by+'\')">Spelen →</button></article>').join('')}
+function renderGameCatalog(){const grid=document.getElementById('popularGamesGrid');grid.innerHTML=catalogGames.map(g=>'<article class="card" data-category="'+g.c+'"><div class="cover">'+g.e+'</div><div class="tag">EMBEDBAAR · '+g.c.toUpperCase()+'</div><h3>'+g.n+'</h3><p>'+g.d+'</p><button class="action" onclick="openGame(\''+g.u+'\',\''+g.n+'\',\''+g.p+'\',\''+g.by+'\')">Spelen →</button></article>').join('')}
 
 function filterGames(category){document.querySelectorAll('#popularGamesGrid .card').forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category});document.querySelectorAll('.category-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===category))}
 function addCoin(){coins++;document.getElementById('score').textContent=coins}
