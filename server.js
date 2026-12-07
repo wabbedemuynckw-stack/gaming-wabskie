@@ -134,6 +134,8 @@ function adminOnly(req,res,next){
     return res.status(401).json({error:'Inboxcode is niet juist.'});
   next();
 }
+let ownerVerifyAttempts=new Map();
+app.post('/api/owner-settings/verify',(req,res)=>{const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();const now=Date.now();const prior=ownerVerifyAttempts.get(ip)||{count:0,at:now};if(now-prior.at>10*60*1000){prior.count=0;prior.at=now}if(prior.count>=8)return res.status(429).json({error:'Te veel pogingen. Probeer over 10 minuten opnieuw.'});prior.count++;ownerVerifyAttempts.set(ip,prior);const expected=process.env.OWNER_SETTINGS_CODE_HASH||'';const submitted=crypto.createHash('sha256').update(String(req.body?.code||'')).digest('hex');if(!expected||!safeEqual(submitted,expected))return res.status(401).json({valid:false,error:'De eigenaarcode is niet juist.'});ownerVerifyAttempts.delete(ip);res.set('Cache-Control','no-store');res.json({valid:true})});
 app.get('/health',(req,res)=>res.json({ok:true,service:'gaming-wabskie-api'}));
 app.get('/api/profile',auth,async(req,res)=>{
   const q=await pool.query('SELECT username,created_at FROM player_profiles WHERE user_id=$1',[req.player.id]);
