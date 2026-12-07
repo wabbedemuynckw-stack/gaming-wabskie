@@ -1,11 +1,14 @@
 {
-  "version": "3.8.6",
-  "title": "GAMING WABSKIE 3.8.6",
-  "description": "Eigenaar kan oudere gameversieverzoeken goedkeuren met een gekozen geldigheidsduur. Nieuwe accounts starten met automatische updates na 5 minuten.",
+  "version": "3.9.0",
+  "title": "GAMING WABSKIE 3.9.0",
+  "description": "Spelers kunnen elkaar mailen, contactverzoeken accepteren en daarna chatten. Inboxcodes zijn aanpasbaar en eigenaarfuncties zijn met aparte codes beveiligd.",
   "date": "2026-12-07",
   "changelog": [
-    "Eigenaar kan bij een versieverzoek een geldigheidsduur kiezen van 1 uur tot 30 dagen.",
-    "Goedgekeurde spelers kunnen de aangevraagde oudere versie gedurende die periode openen met hun account.",
-    "Automatische updates staan standaard aan en de standaard wachttijd voor nieuwe accounts is 5 minuten."
+    "Spelers zoeken op gebruikersnaam en sturen privé-mail; per ontvanger maximaal één mail per 5 minuten.",
+    "Contactverzoeken moeten door de ontvanger worden aanvaard voordat chat beschikbaar wordt.",
+    "Privéchat tussen geaccepteerde contacten, met berichtenhistorie.",
+    "Persoonlijke inboxcode wijzigen vanuit de privé-inbox.",
+    "Eigenaar gebruikt aparte feedbackcode en privécode; privécode koppelt het eigenaaraccount en beveiligt antwoorden en beoordeling van versieverzoeken.",
+    "Kroontje verschijnt bij de gekoppelde eigenaar in profiel, zoekresultaten, contacten en klassementen."
   ]
 }
