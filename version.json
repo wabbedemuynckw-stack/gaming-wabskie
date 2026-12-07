@@ -1,11 +1,11 @@
 {
-  "version": "3.8.5",
-  "title": "GAMING WABSKIE 3.8.5",
-  "description": "Spelers kunnen via hun privé-inbox een verzoek indienen om tijdelijk een oudere gameversie te gebruiken.",
+  "version": "3.8.6",
+  "title": "GAMING WABSKIE 3.8.6",
+  "description": "Eigenaar kan oudere gameversieverzoeken goedkeuren met een gekozen geldigheidsduur. Nieuwe accounts starten met automatische updates na 5 minuten.",
   "date": "2026-12-07",
   "changelog": [
-    "Nieuw: spelers kunnen de eigenaar via hun privé-inbox om toestemming vragen voor een oudere gameversie.",
-    "De eigenaar ziet versieverzoeken apart in de eigenaar-inbox en kan rechtstreeks antwoorden via de privé-inbox van de speler.",
-    "Maximaal één versieverzoek per speler per 24 uur."
+    "Eigenaar kan bij een versieverzoek een geldigheidsduur kiezen van 1 uur tot 30 dagen.",
+    "Goedgekeurde spelers kunnen de aangevraagde oudere versie gedurende die periode openen met hun account.",
+    "Automatische updates staan standaard aan en de standaard wachttijd voor nieuwe accounts is 5 minuten."
   ]
 }
