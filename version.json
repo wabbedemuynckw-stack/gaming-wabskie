@@ -1,14 +1,15 @@
 {
-  "version": "3.7.7",
-  "title": "GAMING WABSKIE 3.7.7",
-  "description": "Bouw eigen Drive Mad-stijl levels, test ze en stuur ze naar de eigenaar voor beoordeling.",
+  "version": "3.7.8",
+  "title": "GAMING WABSKIE 3.7.8",
+  "description": "Privéberichten, inboxbeheer en automatische toernooien voor ondersteunde games.",
   "date": "2026-12-07",
   "changelog": [
-    "Nieuw: Drive Mad Level Studio om eigen levels te bouwen op een raster.",
-    "Test je level met de pijltjestoetsen of de bedieningsknoppen.",
-    "Stuur je level naar de eigenaar; maximaal vijf inzendingen tegelijk kunnen op beoordeling wachten.",
-    "De eigenaar kan levels goedkeuren of weigeren met een verplichte reden.",
-    "Goedgekeurde community-levels zijn zichtbaar in de Level Studio.",
-    "De originele Drive Mad-iframe blijft een spel van de externe uitgever; community-levels worden beheerd in GAMING WABSKIE."
+    "Spelers krijgen een eigen privé-inbox voor persoonlijke berichten van de eigenaar.",
+    "De eigenaar kan rechtstreeks op feedback reageren; het antwoord verschijnt in de privé-inbox van de speler.",
+    "De eigenaar kan feedback en Drive Mad-levelinzendingen afzonderlijk verwijderen.",
+    "Spelers kunnen ontvangen privéberichten zelf verwijderen.",
+    "Handmatig scores insturen is verwijderd.",
+    "Automatische klassementen zijn alleen beschikbaar voor Coin Clicker en 2048. Andere games tonen 'Tournament niet beschikbaar in dit spel'.",
+    "De gamecatalogus heeft een vernieuwde vormgeving. Externe games blijven door hun oorspronkelijke uitgevers beheerd."
   ]
 }
