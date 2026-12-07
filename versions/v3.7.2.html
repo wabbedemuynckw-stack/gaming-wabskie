@@ -140,10 +140,6 @@ function confirmOldVersion(version){
  const distance=versions.indexOf(APP_VERSION)>=0&&versions.indexOf(version)>=0?versions.indexOf(version)-versions.indexOf(APP_VERSION):999;
  const warning='LET OP! Je staat op het punt een oudere versie ('+version+') te openen. Deze versie kan instellingen of nieuwere functies missen. Wil je doorgaan?';
  if(!confirm(warning))return;
- if(distance>5){
-   const code=prompt('Deze versie ligt meer dan 5 updates achter. Voer de toegangscode in om verder te gaan:');
-   if(code!=='546810'){alert('De code is onjuist. Je blijft op de huidige versie.');return;}
- }
  window.location.href=path;
 }
 function renderHistory(){
