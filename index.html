@@ -23,16 +23,20 @@
 <article class="card" data-category="creative"><div class="cover">🎨</div><div class="tag">CREATIEF</div><h3>Scratch</h3><p>Ontdek games die door andere spelers en makers zijn gebouwd.</p><a class="btn" href="https://scratch.mit.edu/explore/projects/games/" target="_blank" rel="noopener">Open Scratch ↗</a></article>
 <article class="card" data-category="racing"><div class="cover c4">🏎️</div><div class="tag">RACEN</div><h3>Racespellen</h3><p>Bekijk een verzameling browser-racespellen.</p><a class="btn" href="https://www.crazygames.com/t/racing" target="_blank" rel="noopener">Bekijk racespellen ↗</a></article>
 <article class="card" data-category="shooter"><div class="cover c5">🎯</div><div class="tag">SCHIETSPELLEN</div><h3>Schietspellen</h3><p>Bekijk de categorie met schietspellen op CrazyGames.</p><a class="btn" href="https://www.crazygames.com/t/shooting" target="_blank" rel="noopener">Bekijk categorie ↗</a></article>
+<article class="card" data-category="variety"><div class="cover c3">🚇</div><div class="tag">POPULAIR · RUNNER</div><h3>Subway Surfers</h3><p>Ren over de sporen, ontwijk obstakels en probeer je record te verbreken.</p><a class="btn" href="https://poki.com/en/g/subway-surfers" target="_blank" rel="noopener">Speel Subway Surfers ↗</a></article>
+<article class="card" data-category="racing"><div class="cover c4">🚗</div><div class="tag">POPULAIR · RACEN</div><h3>Drive Mad</h3><p>Rijd met je auto door uitdagende levels en probeer in balans te blijven.</p><a class="btn" href="https://poki.com/en/g/drive-mad" target="_blank" rel="noopener">Speel Drive Mad ↗</a></article>
+<article class="card" data-category="variety"><div class="cover c2">😈</div><div class="tag">POPULAIR · PLATFORM</div><h3>Level Devil</h3><p>Probeer het einde van elk level te bereiken en let op verrassingen.</p><a class="btn" href="https://poki.com/en/g/level-devil" target="_blank" rel="noopener">Speel Level Devil ↗</a></article>
+<article class="card" data-category="strategy"><div class="cover c6">🧩</div><div class="tag">POPULAIR · PUZZEL</div><h3>Blocky Blast Puzzle</h3><p>Plaats blokken slim, maak rijen en kolommen vol en haal een hoge score.</p><a class="btn" href="https://poki.com/en/g/blocky-blast-puzzle" target="_blank" rel="noopener">Speel Blocky Blast ↗</a></article>
 </div></section>
 <section class="block"><div class="eyebrow">ALLES OP ÉÉN PLEK</div><h2>Veel gameplezier!</h2><p class="muted">GAMING WABSKIE is een verzamelplek met links naar externe gamesites. Games openen op hun eigen website.</p></section>
-</main><footer>GAMING WABSKIE · <span id="footerVersion">Versie 2.1.0</span></footer>
+</main><footer>GAMING WABSKIE · <span id="footerVersion">Versie 2.2.0</span></footer>
 <div class="modal-backdrop" id="settingsModal" onclick="backdropClose(event,'settingsModal')"><div class="modal"><div class="modal-head"><div><div class="eyebrow">GAMING WABSKIE</div><h2>⚙️ Instellingen</h2></div><button class="close" onclick="closeModal('settingsModal')">✕</button></div>
 <div class="setting-row"><div><b>Automatisch controleren op updates</b><div class="muted">Controleer elke 5 minuten of er een nieuwe versie is.</div></div><button id="autoSwitch" class="switch on" onclick="toggleAuto()" aria-label="Automatisch updaten aan of uit"></button></div>
 <div class="setting-row"><div><b>Huidige versie</b><div class="muted" id="currentVersion">2.1.0</div></div><button class="close" onclick="checkUpdates(true)">Controleer nu</button></div>
 <h3>Updategeschiedenis</h3><div id="historyList"></div><p class="muted">Kies een oudere versie om die versie te openen.</p></div></div>
 <div class="modal-backdrop" id="updateModal"><div class="modal"><div class="eyebrow">NIEUWE UPDATE BESCHIKBAAR</div><h2 id="updateTitle">GAMING WABSKIE heeft een update!</h2><p id="updateDescription">Er staat een nieuwe versie klaar.</p><div class="update-actions"><button class="action" onclick="acceptUpdate()">Accepteren en herladen</button><button class="close" onclick="refuseUpdate()">Weigeren</button></div><p class="muted">Je kiest zelf of je de updatemelding accepteert.</p></div></div>
 <script>
-const APP_VERSION='2.1.0';
+const APP_VERSION='2.2.0';
 let coins=0, manifest=null, autoUpdates=localStorage.getItem('gw_auto_updates')!=='false', pendingVersion=null;
 function filterGames(category){document.querySelectorAll('#popularGamesGrid .card').forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category});document.querySelectorAll('.category-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===category))}
 function addCoin(){coins++;document.getElementById('score').textContent=coins}
@@ -43,7 +47,7 @@ function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
 function toggleAuto(){autoUpdates=!autoUpdates;localStorage.setItem('gw_auto_updates',String(autoUpdates));renderSwitch();if(autoUpdates)checkUpdates(false)}
 function renderSwitch(){document.getElementById('autoSwitch').classList.toggle('on',autoUpdates)}
 function renderHistory(){
- const items=[{version:'2.1.0',name:'Gamecategorieën en filters',date:'7 december 2026',url:null},{version:'2.0.0',name:'Populaire games en instellingen',date:'7 december 2026',url:null},{version:'1.0.0',name:'Eerste versie van GAMING WABSKIE',date:'Eerste websiteversie',url:'versions/v1.html'}];
+ const items=[{version:'2.2.0',name:'Vier populaire spellen toegevoegd',date:'7 december 2026',url:null},{version:'2.1.0',name:'Gamecategorieën en filters',date:'7 december 2026',url:null},{version:'2.0.0',name:'Populaire games en instellingen',date:'7 december 2026',url:null},{version:'1.0.0',name:'Eerste versie van GAMING WABSKIE',date:'Eerste websiteversie',url:'versions/v1.html'}];
  document.getElementById('historyList').innerHTML=items.map(x=>'<div class="history-item"><b>Versie '+x.version+' · '+x.name+'</b><p class="muted">'+x.date+'</p>'+(x.url?'<a class="btn" href="'+x.url+'">Deze versie openen</a>':'<span class="status">Huidige versie</span>')+'</div>').join('');
  document.getElementById('currentVersion').textContent=APP_VERSION;
 }
