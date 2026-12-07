@@ -1,14 +1,12 @@
 {
-  "version": "3.7.4",
-  "title": "GAMING WABSKIE 3.7.4",
-  "description": "Online gebruikersnamen, klassementen en feedback-inbox toegevoegd.",
+  "version": "3.7.5",
+  "title": "GAMING WABSKIE 3.7.5",
+  "description": "Oudere versies zijn beveiligd met toegangscode en Drive Mad is hersteld.",
   "date": "2026-12-07",
   "changelog": [
-    "Nieuwe online spelersprofielen met één unieke gebruikersnaam per speler; hoofdletters tellen niet mee bij de controle.",
-    "Klassementen per spel met beste score per speler.",
-    "Feedbackknop bij de spellen; reden verplicht en maximaal één inzending per 7 dagen.",
-    "Eigenaar-inbox voor ingezonden feedback, beschermd met een privécode.",
-    "Coin Clicker, 2048 en het reactiespel sturen scores automatisch in wanneer je bent ingelogd.",
-    "Bij externe spellen kun je scores zelf insturen; die scores zijn niet automatisch controleerbaar."
+    "Oudere versies openen voortaan alleen na controle van de toegangscode.",
+    "De toegangscode wordt veilig op de server gecontroleerd; de code staat niet in de openbare websitebestanden.",
+    "Drive Mad gebruikt een nieuwe ingesloten spelbron.",
+    "De online spelersnamen, klassementen, feedback en inbox uit versie 3.7.4 blijven beschikbaar."
   ]
 }
