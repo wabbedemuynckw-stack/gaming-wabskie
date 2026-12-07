@@ -66,6 +66,40 @@ async function auth(req,res,next){
     next();
   }catch(e){console.error('Auth error',e);res.status(503).json({error:'Accountcontrole is tijdelijk niet beschikbaar.'})}
 }
+
+function safeEqual(a,b){
+  const aa=Buffer.from(String(a||'')); const bb=Buffer.from(String(b||''));
+  return aa.length===bb.length && aa.length>0 && crypto.timingSafeEqual(aa,bb);
+}
+function base64url(value){return Buffer.from(value).toString('base64url')}
+function createVersionToken(){
+  const payload=base64url(JSON.stringify({purpose:'older-version-access',exp:Date.now()+12*60*60*1000}));
+  const signature=crypto.createHmac('sha256',process.env.VERSION_ACCESS_SECRET).update(payload).digest('base64url');
+  return payload+'.'+signature;
+}
+function verifyVersionToken(token){
+  try{
+    const [payload,signature]=String(token||'').split('.');
+    if(!payload||!signature||!process.env.VERSION_ACCESS_SECRET)return false;
+    const expected=crypto.createHmac('sha256',process.env.VERSION_ACCESS_SECRET).update(payload).digest();
+    const actual=Buffer.from(signature,'base64url');
+    if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return false;
+    const data=JSON.parse(Buffer.from(payload,'base64url').toString('utf8'));
+    return data.purpose==='older-version-access'&&Number(data.exp)>Date.now();
+  }catch{return false}
+}
+app.post('/api/version-access',(req,res)=>{
+  if(!safeEqual(req.body?.code,process.env.VERSION_ACCESS_CODE))
+    return res.status(401).json({error:'De toegangscode is niet juist.'});
+  if(!process.env.VERSION_ACCESS_SECRET)
+    return res.status(503).json({error:'Toegangscontrole is nog niet ingesteld.'});
+  res.json({token:createVersionToken(),expiresIn:43200});
+});
+app.get('/api/version-access/verify',(req,res)=>{
+  const token=String(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');
+  res.json({valid:verifyVersionToken(token)});
+});
+
 function validGame(s){return typeof s==='string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s)}
 function adminOnly(req,res,next){
   const supplied=Buffer.from(String(req.headers['x-admin-key']||''));
