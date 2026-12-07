@@ -64,6 +64,8 @@ async function initDb(){
       reviewed_at timestamptz
     );
     CREATE INDEX IF NOT EXISTS drive_mad_levels_status_created ON drive_mad_levels(status,created_at DESC);
+    CREATE TABLE IF NOT EXISTS version_requests(id bigserial PRIMARY KEY,user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,username text NOT NULL,requested_version text NOT NULL,reason text NOT NULL,status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected')),created_at timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS version_requests_created ON version_requests(created_at DESC);
     CREATE TABLE IF NOT EXISTS player_messages(
       id bigserial PRIMARY KEY,
       user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
@@ -226,6 +228,7 @@ app.patch('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
   res.json({ok:true,level:q.rows[0]});
 });
 
+app.post('/api/version-requests',auth,async(req,res)=>{const version=String(req.body?.version||'').trim(),reason=String(req.body?.reason||'').trim();if(!/^\\d+\\.\\d+\\.\\d+$/.test(version)||reason.length<8||reason.length>500)return res.status(400).json({error:'Vul een versie zoals 3.7.0 en een reden van 8 tot 500 tekens in.'});const p=await pool.query('SELECT username FROM player_profiles WHERE user_id=$1',[req.player.id]);if(!p.rowCount)return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});const recent=await pool.query("SELECT 1 FROM version_requests WHERE user_id=$1 AND created_at>now()-interval '24 hours' LIMIT 1",[req.player.id]);if(recent.rowCount)return res.status(429).json({error:'Je kunt één verzoek per 24 uur sturen.'});const q=await pool.query('INSERT INTO version_requests(user_id,username,requested_version,reason) VALUES($1,$2,$3,$4) RETURNING id',[req.player.id,p.rows[0].username,version,reason]);res.json({ok:true,id:q.rows[0].id})});
 app.get('/api/my-inbox-code',auth,async(req,res)=>{
   const secret=process.env.PLAYER_INBOX_SECRET||process.env.ADMIN_INBOX_KEY||process.env.VERSION_ACCESS_CODE_HASH;
   if(!secret)return res.status(503).json({error:'Persoonlijke inboxcode is tijdelijk niet beschikbaar.'});
@@ -258,9 +261,10 @@ app.post('/api/admin/messages',adminOnly,async(req,res)=>{
   res.json({ok:true,id:q.rows[0].id});
 });
 app.delete('/api/admin/inbox/:id',adminOnly,async(req,res)=>{
-  const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig feedbackbericht.'});
-  const q=await pool.query('DELETE FROM game_feedback WHERE id=$1 RETURNING id',[id]);
-  if(!q.rowCount)return res.status(404).json({error:'Feedback niet gevonden.'});
+  const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig inboxbericht.'});
+  const table=req.query.type==='version_request'?'version_requests':'game_feedback';
+  const q=await pool.query('DELETE FROM '+table+' WHERE id=$1 RETURNING id',[id]);
+  if(!q.rowCount)return res.status(404).json({error:'Inboxbericht niet gevonden.'});
   res.json({ok:true});
 });
 app.delete('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
@@ -270,8 +274,7 @@ app.delete('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
   res.json({ok:true});
 });
 app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
-  const q=await pool.query(`SELECT id,user_id,username,game_id AS game,reason,message,created_at
-    FROM game_feedback ORDER BY created_at DESC LIMIT 200`);
+  const q=await pool.query(`SELECT id,user_id,username,game_id AS game,reason,message,created_at,'feedback' AS type FROM game_feedback UNION ALL SELECT id,user_id,username,'older-version' AS game,'Oudere gameversie aanvragen' AS reason,'Gewenste versie: '||requested_version||E'\\n' ||reason AS message,created_at,'version_request' AS type FROM version_requests ORDER BY created_at DESC LIMIT 200`);
   res.json({rows:q.rows});
 });
 const port=process.env.PORT||10000;
