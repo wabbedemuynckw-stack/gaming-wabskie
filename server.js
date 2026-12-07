@@ -74,7 +74,7 @@ function safeEqual(a,b){
 function base64url(value){return Buffer.from(value).toString('base64url')}
 function createVersionToken(){
   const payload=base64url(JSON.stringify({purpose:'older-version-access',exp:Date.now()+12*60*60*1000}));
-  const signature=crypto.createHmac('sha256',process.env.VERSION_ACCESS_SECRET).update(payload).digest('base64url');
+  const signature=crypto.createHmac('sha256',process.env.VERSION_ACCESS_CODE_HASH).update(payload).digest('base64url');
   return payload+'.'+signature;
 }
 function verifyVersionToken(token){
@@ -89,9 +89,9 @@ function verifyVersionToken(token){
   }catch{return false}
 }
 app.post('/api/version-access',(req,res)=>{
-  if(!safeEqual(req.body?.code,process.env.VERSION_ACCESS_CODE))
+  if(!safeEqual(crypto.createHash('sha256').update(String(req.body?.code||'')).digest('hex'),process.env.VERSION_ACCESS_CODE_HASH))
     return res.status(401).json({error:'De toegangscode is niet juist.'});
-  if(!process.env.VERSION_ACCESS_SECRET)
+  if(!process.env.VERSION_ACCESS_CODE_HASH)
     return res.status(503).json({error:'Toegangscontrole is nog niet ingesteld.'});
   res.json({token:createVersionToken(),expiresIn:43200});
 });
