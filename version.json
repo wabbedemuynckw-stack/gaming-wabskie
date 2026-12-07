@@ -1,12 +1,13 @@
 {
-  "version": "3.7.9",
-  "title": "GAMING WABSKIE 3.7.9",
-  "description": "Alle games en knoppen hersteld na een JavaScript-fout.",
+  "version": "3.8.0",
+  "title": "GAMING WABSKIE 3.8.0",
+  "description": "Nieuwe updatewaarschuwing en instelbare automatische installatie.",
   "date": "2026-12-07",
   "changelog": [
-    "Alle populaire games zijn opnieuw zichtbaar in de catalogus.",
-    "De JavaScript-fout die de gamecatalogus en knoppen blokkeerde is hersteld.",
-    "De Sokoban-levelcode is terug op de juiste plaats gezet.",
-    "Drive Mad Level Studio, accounts, inbox en instellingen blijven behouden."
+    "Bij een nieuwe update verschijnt er 5 seconden een melding.",
+    "Automatisch installeren wacht standaard 10 minuten na de melding.",
+    "In Instellingen kan de wachttijd worden aangepast naar 1, 5, 10, 15, 30 of 60 minuten.",
+    "Automatisch updaten kan worden uitgeschakeld; dan kun je zelf op Update game drukken.",
+    "De updatecontrolefrequentie blijft apart instelbaar."
   ]
 }
