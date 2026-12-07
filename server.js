@@ -153,10 +153,10 @@ app.post('/api/feedback',auth,async(req,res)=>{
   if(!validGame(game)||!reason||message.length<8||message.length>1000)
     return res.status(400).json({error:'Vul een geldige reden en een bericht van 8 tot 1000 tekens in.'});
   const p=await pool.query('SELECT username FROM player_profiles WHERE user_id=$1',[req.player.id]);
-  if(!p.rowCount) return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});
+  const feedbackUsername=p.rows[0]?.username||'Speler';
   const recent=await pool.query(`SELECT 1 FROM game_feedback WHERE user_id=$1 AND created_at>now()-interval '7 days' LIMIT 1`,[req.player.id]);
   if(recent.rowCount) return res.status(429).json({error:'Je hebt al feedback gestuurd. Je kunt na 7 dagen opnieuw iets insturen.'});
-  await pool.query('INSERT INTO game_feedback(user_id,username,game_id,reason,message) VALUES($1,$2,$3,$4,$5)',[req.player.id,p.rows[0].username,game,reason,message]);
+  await pool.query('INSERT INTO game_feedback(user_id,username,game_id,reason,message) VALUES($1,$2,$3,$4,$5)',[req.player.id,feedbackUsername,game,reason,message]);
   res.json({ok:true});
 });
 app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
