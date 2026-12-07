@@ -1,7 +1,15 @@
 {
-  "version": "3.8.0",
-  "title": "GAMING WABSKIE 3.8.0",
-  "description": "Updategeschiedenis, terugkeren naar nieuwste versie en zichtbare update-status in oudere versies.",
+  "version": "3.7.3",
+  "title": "GAMING WABSKIE 3.7.3",
+  "description": "Schermvergrendeling verbeterd, Coin Clicker en 2048 speelbaar, automatische updates en voortgang bewaren.",
   "date": "2026-12-07",
-  "available_at": "2026-12-07T16:14:00Z"
+  "changelog": [
+    "3.8.0 verwijderd: de nieuwste bestaande versie staat bovenaan de updategeschiedenis.",
+    "Schermvergrendeling: verwijderen of wijzigen vereist de huidige code; vergeten codes herstellen via opnieuw inloggen met je account.",
+    "Coin Clicker werkt weer, met coins en klik-upgrades die worden opgeslagen.",
+    "2048 is ingebouwd en speelbaar met pijltjestoetsen of vegen, inclusief opgeslagen voortgang.",
+    "Automatisch updaten kan aan of uit; bij uitgeschakeld automatisch updaten verschijnt de knop Update game.",
+    "Updates tonen een changelog. Je voortgang wordt lokaal en voor ingelogde accounts online bewaard.",
+    "Versies die vijf of meer updates achterlopen worden automatisch bijgewerkt."
+  ]
 }
