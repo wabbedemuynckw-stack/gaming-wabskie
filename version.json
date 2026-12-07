@@ -1,15 +1,14 @@
 {
-  "version": "3.7.3",
-  "title": "GAMING WABSKIE 3.7.3",
-  "description": "Schermvergrendeling verbeterd, Coin Clicker en 2048 speelbaar, automatische updates en voortgang bewaren.",
+  "version": "3.7.4",
+  "title": "GAMING WABSKIE 3.7.4",
+  "description": "Online gebruikersnamen, klassementen en feedback-inbox toegevoegd.",
   "date": "2026-12-07",
   "changelog": [
-    "De updategeschiedenis toont de nieuwste bestaande versie bovenaan.",
-    "Schermvergrendeling: verwijderen of wijzigen vereist de huidige code; vergeten codes herstellen via opnieuw inloggen met je account.",
-    "Coin Clicker werkt weer, met coins en klik-upgrades die worden opgeslagen.",
-    "2048 is ingebouwd en speelbaar met pijltjestoetsen of vegen, inclusief opgeslagen voortgang.",
-    "Automatisch updaten kan aan of uit; bij uitgeschakeld automatisch updaten verschijnt de knop Update game.",
-    "Updates tonen een changelog. Je voortgang wordt lokaal en voor ingelogde accounts online bewaard.",
-    "Versies die vijf of meer updates achterlopen worden automatisch bijgewerkt."
+    "Nieuwe online spelersprofielen met één unieke gebruikersnaam per speler; hoofdletters tellen niet mee bij de controle.",
+    "Klassementen per spel met beste score per speler.",
+    "Feedbackknop bij de spellen; reden verplicht en maximaal één inzending per 7 dagen.",
+    "Eigenaar-inbox voor ingezonden feedback, beschermd met een privécode.",
+    "Coin Clicker, 2048 en het reactiespel sturen scores automatisch in wanneer je bent ingelogd.",
+    "Bij externe spellen kun je scores zelf insturen; die scores zijn niet automatisch controleerbaar."
   ]
 }
