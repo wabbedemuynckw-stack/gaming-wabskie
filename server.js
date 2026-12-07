@@ -80,8 +80,8 @@ function createVersionToken(){
 function verifyVersionToken(token){
   try{
     const [payload,signature]=String(token||'').split('.');
-    if(!payload||!signature||!process.env.VERSION_ACCESS_SECRET)return false;
-    const expected=crypto.createHmac('sha256',process.env.VERSION_ACCESS_SECRET).update(payload).digest();
+    if(!payload||!signature||!process.env.VERSION_ACCESS_CODE_HASH)return false;
+    const expected=crypto.createHmac('sha256',process.env.VERSION_ACCESS_CODE_HASH).update(payload).digest();
     const actual=Buffer.from(signature,'base64url');
     if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return false;
     const data=JSON.parse(Buffer.from(payload,'base64url').toString('utf8'));
@@ -89,14 +89,15 @@ function verifyVersionToken(token){
   }catch{return false}
 }
 app.post('/api/version-access',(req,res)=>{
-  if(!safeEqual(crypto.createHash('sha256').update(String(req.body?.code||'')).digest('hex'),process.env.VERSION_ACCESS_CODE_HASH))
-    return res.status(401).json({error:'De toegangscode is niet juist.'});
   if(!process.env.VERSION_ACCESS_CODE_HASH)
     return res.status(503).json({error:'Toegangscontrole is nog niet ingesteld.'});
+  const submittedHash=crypto.createHash('sha256').update(String(req.body?.code||'')).digest('hex');
+  if(!safeEqual(submittedHash,process.env.VERSION_ACCESS_CODE_HASH))
+    return res.status(401).json({error:'De toegangscode is niet juist.'});
   res.json({token:createVersionToken(),expiresIn:43200});
 });
 app.get('/api/version-access/verify',(req,res)=>{
-  const token=String(req.headers.authorization||'').replace(/^Bearer\\s+/i,'');
+  const token=String(req.headers.authorization||'').replace(/^Bearer\s+/i,'');
   res.json({valid:verifyVersionToken(token)});
 });
 
