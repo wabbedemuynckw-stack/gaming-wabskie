@@ -130,4 +130,47 @@ function compareVersions(a,b){const x=String(a).split('.').map(Number),y=String(
 function acceptUpdate(){if(pendingVersion)localStorage.setItem('gw_accepted_version',pendingVersion);closeModal('updateModal');location.reload()}
 function refuseUpdate(){if(pendingVersion)localStorage.setItem('gw_refused_'+pendingVersion,'true');closeModal('updateModal');}
 renderSwitch();renderHistory();if(checkOnStartup)checkUpdates(false);startUpdateTimer();
-</script></body></html>
+</script><script>
+(function(){
+ const isArchive=location.pathname.indexOf('/versions/')!==-1;
+ function latestUrl(){return isArchive?'../?v=3.8.0':'./?v=3.8.0'}
+ window.gwOpenLatest=function(){location.href=latestUrl()};
+ window.confirmOldVersion=function(version){
+  const path=version==='3.8.0'?latestUrl():(isArchive?(version==='1.0.0'?'v1.html':'v'+version+'.html'):(version==='1.0.0'?'versions/v1.html':'versions/v'+version+'.html'));
+  if(confirm('LET OP! Je opent versie '+version+'. Deze versie kan functies missen. Wil je doorgaan?'))location.href=path;
+ };
+ const oldRender=window.renderHistory;
+ window.renderHistory=function(){
+  if(typeof oldRender==='function')oldRender();
+  const list=document.getElementById('historyList');
+  if(list&&!list.querySelector('[data-global-version="3.8.0"]')){
+   const item=document.createElement('div');item.className='history-item';item.dataset.globalVersion='3.8.0';
+   item.innerHTML='<b>Versie 3.8.0 · Nieuwste versie</b><p class="muted">7 december 2026</p><button class="close" onclick="gwOpenLatest()">Nieuwste versie openen</button>';
+   list.prepend(item);
+  }
+ };
+ const heading=document.querySelector('#settingsModal h3');
+ if(heading&&!document.getElementById('gwGlobalUpdateStatus')){
+  const row=document.createElement('div');row.className='setting-row';row.style.display='block';
+  row.innerHTML='<b>Update-status</b><div class="muted" id="gwGlobalUpdateStatus">Update controleren…</div><div class="muted" id="gwGlobalUpdateCountdown">Planning ophalen…</div><button class="close" style="margin-top:8px" onclick="gwCheckRelease()">Controleer update-status</button> <button class="close" style="margin-top:8px" onclick="gwOpenLatest()">Open nieuwste versie</button>';
+  heading.parentNode.insertBefore(row,heading);
+ }
+ let release=null;
+ window.gwCheckRelease=async function(){
+  try{const response=await fetch('/gaming-wabskie/version.json?globalCheck='+Date.now(),{cache:'no-store'});if(!response.ok)throw new Error('status niet beschikbaar');release=await response.json();gwRenderRelease();}
+  catch(e){const el=document.getElementById('gwGlobalUpdateStatus');if(el)el.textContent='Update-status kon niet worden opgehaald.';}
+ };
+ function gwRenderRelease(){
+  const status=document.getElementById('gwGlobalUpdateStatus'),count=document.getElementById('gwGlobalUpdateCountdown');
+  if(!status||!count||!release)return;
+  const at=release.available_at?new Date(release.available_at).getTime():0,left=at-Date.now();
+  if(at&&left>0){status.textContent='Update '+release.version+' staat gepland.';const m=Math.floor(left/60000),sec=Math.floor(left%60000/1000);count.textContent='Publicatie over '+m+':'+String(sec).padStart(2,'0')+'.';}
+  else{status.textContent='Nieuwste versie: '+release.version+'.';count.textContent='De update is beschikbaar. Open de nieuwste versie om verder te gaan.';}
+ }
+ if(document.getElementById('historyList'))window.renderHistory();
+ window.gwCheckRelease();
+ setInterval(gwRenderRelease,1000);
+ setInterval(gwCheckRelease,60000);
+})();
+</script>
+</body></html>
