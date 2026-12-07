@@ -1,9 +1,12 @@
 {
-  "version": "3.9.2",
-  "title": "GAMING WABSKIE 3.9.2",
-  "description": "Eigenaar-inbox hernoemd naar Privé-inbox. Eén eigenaarcode voor alle eigenaarfuncties.",
+  "version": "3.9.3",
+  "title": "GAMING WABSKIE 3.9.3",
+  "description": "Privé-inbox bereikbaar via hoofdnavigatie, chat/contactflow verbeterd en eigenaar kan staff-schildjes beheren.",
   "date": "2026-12-07",
   "changelog": [
+    "📥 Inboxknop opent nu rechtstreeks je eigen privé-inbox; eigenaarpaneel staat apart in die inbox.",
+    "💬 Contactstappen voor chat duidelijk zichtbaar; chat is beschikbaar zodra een contactverzoek aanvaard is.",
+    "🛡️ Eigenaar kan staffleden een schildje geven of verwijderen; schildjes zichtbaar bij spelersnamen.",
     "Eigenaar-inbox heet nu Privé-inbox.",
     "Eén eigenaarcode (546810) werkt voor de privé-inbox, eigenaaracties en eigenaarinstellingen.",
     "Toegangscode om oudere gameversies te openen is 546810.",
