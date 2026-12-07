@@ -16,7 +16,7 @@ app.use((req,res,next)=>{
     res.setHeader('Vary','Origin');
   }
   res.setHeader('Access-Control-Allow-Headers','Content-Type, Authorization, X-Admin-Key');
-  res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods','GET, POST, PATCH, DELETE, OPTIONS');
   if(req.method==='OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -62,6 +62,16 @@ async function initDb(){
       reviewed_at timestamptz
     );
     CREATE INDEX IF NOT EXISTS drive_mad_levels_status_created ON drive_mad_levels(status,created_at DESC);
+    CREATE TABLE IF NOT EXISTS player_messages(
+      id bigserial PRIMARY KEY,
+      user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
+      sender_name text NOT NULL DEFAULT 'GAMING WABSKIE',
+      subject text NOT NULL,
+      message text NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      read_at timestamptz
+    );
+    CREATE INDEX IF NOT EXISTS player_messages_user_created ON player_messages(user_id,created_at DESC);
   `);
 }
 async function auth(req,res,next){
@@ -208,8 +218,45 @@ app.patch('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
   if(!q.rowCount)return res.status(404).json({error:'Dit level bestaat niet meer of is al beoordeeld.'});
   res.json({ok:true,level:q.rows[0]});
 });
+
+app.get('/api/messages',auth,async(req,res)=>{
+  const q=await pool.query(`SELECT id,sender_name,subject,message,created_at,read_at FROM player_messages WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`,[req.player.id]);
+  res.json({rows:q.rows});
+});
+app.patch('/api/messages/:id/read',auth,async(req,res)=>{
+  const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig bericht.'});
+  const q=await pool.query('UPDATE player_messages SET read_at=COALESCE(read_at,now()) WHERE id=$1 AND user_id=$2 RETURNING id',[id,req.player.id]);
+  if(!q.rowCount)return res.status(404).json({error:'Bericht niet gevonden.'});
+  res.json({ok:true});
+});
+app.delete('/api/messages/:id',auth,async(req,res)=>{
+  const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig bericht.'});
+  const q=await pool.query('DELETE FROM player_messages WHERE id=$1 AND user_id=$2 RETURNING id',[id,req.player.id]);
+  if(!q.rowCount)return res.status(404).json({error:'Bericht niet gevonden.'});
+  res.json({ok:true});
+});
+app.post('/api/admin/messages',adminOnly,async(req,res)=>{
+  const userId=String(req.body.user_id||''),subject=String(req.body.subject||'').trim(),message=String(req.body.message||'').trim();
+  if(!userId||subject.length<2||subject.length>100||message.length<2||message.length>2000)
+    return res.status(400).json({error:'Vul een speler, onderwerp en bericht in.'});
+  const q=await pool.query(`INSERT INTO player_messages(user_id,sender_name,subject,message) SELECT user_id,'GAMING WABSKIE',$2,$3 FROM player_profiles WHERE user_id=$1 RETURNING id`,[userId,subject,message]);
+  if(!q.rowCount)return res.status(404).json({error:'Speleraccount niet gevonden.'});
+  res.json({ok:true,id:q.rows[0].id});
+});
+app.delete('/api/admin/inbox/:id',adminOnly,async(req,res)=>{
+  const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig feedbackbericht.'});
+  const q=await pool.query('DELETE FROM game_feedback WHERE id=$1 RETURNING id',[id]);
+  if(!q.rowCount)return res.status(404).json({error:'Feedback niet gevonden.'});
+  res.json({ok:true});
+});
+app.delete('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
+  const id=Number(req.params.id);if(!Number.isSafeInteger(id)||id<1)return res.status(400).json({error:'Ongeldig level.'});
+  const q=await pool.query('DELETE FROM drive_mad_levels WHERE id=$1 RETURNING id',[id]);
+  if(!q.rowCount)return res.status(404).json({error:'Level niet gevonden.'});
+  res.json({ok:true});
+});
 app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
-  const q=await pool.query(`SELECT id,username,game_id AS game,reason,message,created_at
+  const q=await pool.query(`SELECT id,user_id,username,game_id AS game,reason,message,created_at
     FROM game_feedback ORDER BY created_at DESC LIMIT 200`);
   res.json({rows:q.rows});
 });
