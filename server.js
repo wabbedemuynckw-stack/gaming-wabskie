@@ -124,6 +124,7 @@ app.get('/api/version-access/verify',(req,res)=>{
 });
 
 function validGame(s){return typeof s==='string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s)}
+function validTournamentGame(s){return s==='coin-clicker'||s==='2048'}
 function adminOnly(req,res,next){
   const supplied=Buffer.from(String(req.headers['x-admin-key']||''));
   const expected=Buffer.from(String(process.env.ADMIN_INBOX_KEY||''));
@@ -152,7 +153,7 @@ app.post('/api/profile',auth,async(req,res)=>{
 });
 app.get('/api/leaderboard',async(req,res)=>{
   const game=String(req.query.game||'');
-  if(!validGame(game)) return res.status(400).json({error:'Ongeldig spel.'});
+  if(!validTournamentGame(game)) return res.status(400).json({error:'Tournament niet beschikbaar in dit spel.'});
   const q=await pool.query(`SELECT p.username,MAX(s.score)::text AS score
     FROM game_scores s JOIN player_profiles p ON p.user_id=s.user_id
     WHERE s.game_id=$1 GROUP BY p.user_id,p.username
@@ -161,7 +162,7 @@ app.get('/api/leaderboard',async(req,res)=>{
 });
 app.post('/api/scores',auth,async(req,res)=>{
   const game=String(req.body.game||''); const score=Number(req.body.score);
-  if(!validGame(game)||!Number.isSafeInteger(score)||score<0)
+  if(!validTournamentGame(game)||!Number.isSafeInteger(score)||score<0)
     return res.status(400).json({error:'Spel of score is ongeldig.'});
   const profile=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);
   if(!profile.rowCount) return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});
