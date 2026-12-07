@@ -1,12 +1,14 @@
 {
-  "version": "3.7.5",
-  "title": "GAMING WABSKIE 3.7.5",
-  "description": "Oudere versies zijn beveiligd met toegangscode en Drive Mad is hersteld.",
+  "version": "3.7.6",
+  "title": "GAMING WABSKIE 3.7.6",
+  "description": "Sokoban heeft vijf speelbare levels met een werkende volgende-levelknop. Algemene ideeën en feedback kunnen rechtstreeks worden ingestuurd.",
   "date": "2026-12-07",
   "changelog": [
-    "Oudere versies openen voortaan alleen na controle van de toegangscode.",
-    "De toegangscode wordt veilig op de server gecontroleerd; de code staat niet in de openbare websitebestanden.",
-    "Drive Mad gebruikt een nieuwe ingesloten spelbron.",
-    "De online spelersnamen, klassementen, feedback en inbox uit versie 3.7.4 blijven beschikbaar."
+    "Sokoban is vervangen door een eigen versie met vijf levels, toetsenbord- en aanraakbediening, reset en zet-terug.",
+    "Na het oplossen van een level verschijnt de knop Volgend level.",
+    "Een algemene knop Ideeën/feedback versturen is toegevoegd.",
+    "Elke ingelogde account kan feedback insturen zonder de inboxcode en zonder eerst een spelersnaam in te stellen.",
+    "De server beperkt feedback tot één bericht per account per zeven dagen; een reden is verplicht.",
+    "De privé-inbox gebruikt de nieuwe toegangscode."
   ]
 }
