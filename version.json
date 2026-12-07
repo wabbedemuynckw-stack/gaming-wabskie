@@ -1,6 +1,6 @@
 {
-  "version": "2.9.0",
-  "title": "GAMING WABSKIE 2.9",
-  "description": "Ingebouwde speelbare arcadegames, apparaatkeuze voor telefoon of pc/laptop en update-meldingen aangepast aan het apparaat.",
+  "version": "3.0.0",
+  "title": "GAMING WABSKIE 3.0",
+  "description": "Supabase-accounts, gastmodus en automatisch online opslaan van spelersvoortgang met instelbaar interval van 1 seconde tot 60 minuten.",
   "date": "2026-12-07"
 }
