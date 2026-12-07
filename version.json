@@ -1,9 +1,11 @@
 {
-  "version": "3.9.0",
-  "title": "GAMING WABSKIE 3.9.0",
-  "description": "Spelers kunnen elkaar mailen, contactverzoeken accepteren en daarna chatten. Inboxcodes zijn aanpasbaar en eigenaarfuncties zijn met aparte codes beveiligd.",
+  "version": "3.9.1",
+  "title": "GAMING WABSKIE 3.9.1",
+  "description": "Telefoon- en tabletmodus zijn nog niet beschikbaar; pc/laptop blijft beschikbaar. Toegangscode oudere versies bevestigd.",
   "date": "2026-12-07",
   "changelog": [
+    "Toegangscode om oudere gameversies te openen is 546810.",
+    "Bij apparaatkeuze komen telefoon en tablet later; voorlopig is alleen pc/laptop beschikbaar.",
     "Spelers zoeken op gebruikersnaam en sturen privé-mail; per ontvanger maximaal één mail per 5 minuten.",
     "Contactverzoeken moeten door de ontvanger worden aanvaard voordat chat beschikbaar wordt.",
     "Privéchat tussen geaccepteerde contacten, met berichtenhistorie.",
