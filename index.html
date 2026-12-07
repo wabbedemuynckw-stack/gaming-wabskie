@@ -38,7 +38,11 @@
 <script>
 const APP_VERSION='2.3.0';
 let coins=0, manifest=null, autoUpdates=localStorage.getItem('gw_auto_updates')!=='false', toastTimer=null, notifiedVersion=null;
-function openGame(url,name){document.getElementById('gameTitle').textContent=name;document.getElementById('gameFrame').src=url;document.getElementById('gameModal').classList.add('show')}\nfunction closeGame(){document.getElementById('gameModal').classList.remove('show');document.getElementById('gameFrame').src='about:blank'}\nfunction gameBackdropClose(e){if(e.target.id==='gameModal')closeGame()}\nfunction showToast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),5000)}\nfunction filterGames(category){document.querySelectorAll('#popularGamesGrid .card').forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category});document.querySelectorAll('.category-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===category))}
+function openGame(url,name){document.getElementById('gameTitle').textContent=name;document.getElementById('gameFrame').src=url;document.getElementById('gameModal').classList.add('show')}
+function closeGame(){document.getElementById('gameModal').classList.remove('show');document.getElementById('gameFrame').src='about:blank'}
+function gameBackdropClose(e){if(e.target.id==='gameModal')closeGame()}
+function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),5000)}
+function filterGames(category){document.querySelectorAll('#popularGamesGrid .card').forEach(card=>{card.hidden=category!=='all'&&card.dataset.category!==category});document.querySelectorAll('.category-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===category))}
 function addCoin(){coins++;document.getElementById('score').textContent=coins}
 function resetCoins(){coins=0;document.getElementById('score').textContent=coins}
 function openSettings(){renderHistory();document.getElementById('settingsModal').classList.add('show')}
