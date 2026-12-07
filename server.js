@@ -40,6 +40,8 @@ async function initDb(){
       UNIQUE(user_id,game_id)
     );
     CREATE INDEX IF NOT EXISTS game_scores_game_score ON game_scores(game_id,score DESC);
+    CREATE TABLE IF NOT EXISTS player_presence(user_id text PRIMARY KEY REFERENCES player_profiles(user_id) ON DELETE CASCADE,total_seconds bigint NOT NULL DEFAULT 0 CHECK(total_seconds>=0),last_seen timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS player_presence_last_seen ON player_presence(last_seen DESC);
     CREATE TABLE IF NOT EXISTS game_feedback(
       id bigserial PRIMARY KEY,
       user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
@@ -124,7 +126,7 @@ app.get('/api/version-access/verify',(req,res)=>{
 });
 
 function validGame(s){return typeof s==='string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s)}
-function validTournamentGame(s){return s==='coin-clicker'||s==='2048'}
+function validTournamentGame(s){return s==='coin-clicker'||s==='2048'||s==='reaction-clicker'}
 function adminOnly(req,res,next){
   const supplied=Buffer.from(String(req.headers['x-admin-key']||''));
   const expected=Buffer.from(String(process.env.ADMIN_INBOX_KEY||''));
@@ -151,6 +153,8 @@ app.post('/api/profile',auth,async(req,res)=>{
     console.error(e);res.status(500).json({error:'Gebruikersnaam opslaan lukte niet.'});
   }
 });
+app.post('/api/presence',auth,async(req,res)=>{const profile=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);if(!profile.rowCount)return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});const q=await pool.query(`INSERT INTO player_presence(user_id,total_seconds,last_seen) VALUES($1,0,now()) ON CONFLICT(user_id) DO UPDATE SET total_seconds=player_presence.total_seconds+CASE WHEN player_presence.last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-player_presence.last_seen)))::bigint)) ELSE 0 END,last_seen=now() RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({total_seconds:q.rows[0].total_seconds})});
+app.get('/api/online-leaderboard',async(req,res)=>{const q=await pool.query(`SELECT p.username,pp.total_seconds::text AS score FROM player_presence pp JOIN player_profiles p ON p.user_id=pp.user_id ORDER BY pp.total_seconds DESC,p.username ASC LIMIT 50`);const online=await pool.query(`SELECT count(*)::int AS count FROM player_presence WHERE last_seen>now()-interval '90 seconds'`);res.json({rows:q.rows,online_count:online.rows[0].count})});
 app.get('/api/leaderboard',async(req,res)=>{
   const game=String(req.query.game||'');
   if(!validTournamentGame(game)) return res.status(400).json({error:'Tournament niet beschikbaar in dit spel.'});
