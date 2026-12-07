@@ -1,9 +1,11 @@
 {
-  "version": "3.9.1",
-  "title": "GAMING WABSKIE 3.9.1",
-  "description": "Telefoon- en tabletmodus zijn nog niet beschikbaar; pc/laptop blijft beschikbaar. Toegangscode oudere versies bevestigd.",
+  "version": "3.9.2",
+  "title": "GAMING WABSKIE 3.9.2",
+  "description": "Eigenaar-inbox hernoemd naar Privé-inbox. Eén eigenaarcode voor alle eigenaarfuncties.",
   "date": "2026-12-07",
   "changelog": [
+    "Eigenaar-inbox heet nu Privé-inbox.",
+    "Eén eigenaarcode (546810) werkt voor de privé-inbox, eigenaaracties en eigenaarinstellingen.",
     "Toegangscode om oudere gameversies te openen is 546810.",
     "Bij apparaatkeuze komen telefoon en tablet later; voorlopig is alleen pc/laptop beschikbaar.",
     "Spelers zoeken op gebruikersnaam en sturen privé-mail; per ontvanger maximaal één mail per 5 minuten.",
