@@ -1,14 +1,14 @@
 {
-  "version": "3.8.2",
-  "title": "GAMING WABSKIE 3.8.2",
-  "description": "Drive Mad Studio verwijderd en persoonlijke spelersinboxcodes toegevoegd.",
+  "version": "3.8.3",
+  "title": "GAMING WABSKIE 3.8.3",
+  "description": "Auto Klikker-klassement hersteld, online-tijdklassement en kerstthema toegevoegd.",
   "date": "2026-12-07",
   "changelog": [
-    "Drive Mad Studio volledig verwijderd; het originele Drive Mad-spel blijft behouden.",
-    "Iedere speler heeft een eigen privé-inbox gekoppeld aan het eigen account.",
-    "Elke speler krijgt een eigen persoonlijke inboxcode.",
-    "Antwoorden op feedback verschijnen in de privé-inbox van de speler die de feedback instuurde.",
-    "De eigenaar kan feedback blijven beantwoorden via de eigenaar-inbox.",
-    "De 2048-toernooien, spelcatalogus en automatische update-instellingen blijven behouden."
+    "Auto Klikker krijgt een speelvenster en een 20-seconden-toernooi.",
+    "Auto Klikker-records worden na afloop automatisch online bewaard voor ingelogde spelers.",
+    "Auto Klikker is toegevoegd aan het online klassement.",
+    "Nieuw klassement voor meeste online tijd; actieve ingelogde spelers sturen elke 30 seconden een heartbeat.",
+    "Kerstthema toegevoegd naast standaardstijl, beschikbaar tot en met 1 januari 2027.",
+    "De bestaande spelcatalogus en Drive Mad blijven behouden."
   ]
 }
