@@ -220,6 +220,13 @@ app.patch('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
   res.json({ok:true,level:q.rows[0]});
 });
 
+app.get('/api/my-inbox-code',auth,async(req,res)=>{
+  const secret=process.env.PLAYER_INBOX_SECRET||process.env.ADMIN_INBOX_KEY||process.env.VERSION_ACCESS_CODE_HASH;
+  if(!secret)return res.status(503).json({error:'Persoonlijke inboxcode is tijdelijk niet beschikbaar.'});
+  const digest=crypto.createHmac('sha256',secret).update('player-inbox:'+req.player.id).digest('hex');
+  const code=String(BigInt('0x'+digest.slice(0,16))%10000000000n).padStart(10,'0');
+  res.set('Cache-Control','no-store');res.json({code});
+});
 app.get('/api/messages',auth,async(req,res)=>{
   const q=await pool.query(`SELECT id,sender_name,subject,message,created_at,read_at FROM player_messages WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`,[req.player.id]);
   res.json({rows:q.rows});
