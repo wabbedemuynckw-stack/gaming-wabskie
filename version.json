@@ -1,6 +1,6 @@
 {
-  "version": "3.0.0",
-  "title": "GAMING WABSKIE 3.0",
-  "description": "Supabase-accounts, gastmodus en automatisch online opslaan van spelersvoortgang met instelbaar interval van 1 seconde tot 60 minuten.",
+  "version": "3.1.0",
+  "title": "GAMING WABSKIE 3.1",
+  "description": "Elk spel opent nu zijn eigen echte gamepagina in de ingebouwde speler; accounts en online voortgangsopslag blijven beschikbaar.",
   "date": "2026-12-07"
 }
