@@ -185,9 +185,9 @@ app.post('/api/feedback',auth,async(req,res)=>{
 
 function validDriveMadLevel(data){
   if(!data||typeof data!=='object'||data.width!==12||data.height!==8||!Array.isArray(data.tiles)||data.tiles.length!==8)return false;
-  if(!data.tiles.every(row=>typeof row==='string'&&row.length===12&&/^[.#SFR]+$/.test(row)))return false;
+  if(!data.tiles.every(row=>typeof row==='string'&&row.length===12&&/^[.#SFRBJCX]+$/.test(row)))return false;
   const flat=data.tiles.join('');
-  return (flat.match(/S/g)||[]).length===1&&(flat.match(/F/g)||[]).length===1&&(flat.match(/[.#SFR]/g)||[]).length>=8;
+  return (flat.match(/S/g)||[]).length===1&&(flat.match(/F/g)||[]).length===1&&(flat.match(/[.#SFRBJCX]/g)||[]).length>=8;
 }
 app.get('/api/drive-mad/levels',async(req,res)=>{
   const q=await pool.query(`SELECT id,title,username,level_data,created_at FROM drive_mad_levels WHERE status='approved' ORDER BY reviewed_at DESC NULLS LAST,created_at DESC LIMIT 100`);
