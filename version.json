@@ -1,14 +1,14 @@
 {
-  "version": "3.7.6",
-  "title": "GAMING WABSKIE 3.7.6",
-  "description": "Sokoban heeft vijf speelbare levels met een werkende volgende-levelknop. Algemene ideeën en feedback kunnen rechtstreeks worden ingestuurd.",
+  "version": "3.7.7",
+  "title": "GAMING WABSKIE 3.7.7",
+  "description": "Bouw eigen Drive Mad-stijl levels, test ze en stuur ze naar de eigenaar voor beoordeling.",
   "date": "2026-12-07",
   "changelog": [
-    "Sokoban is vervangen door een eigen versie met vijf levels, toetsenbord- en aanraakbediening, reset en zet-terug.",
-    "Na het oplossen van een level verschijnt de knop Volgend level.",
-    "Een algemene knop Ideeën/feedback versturen is toegevoegd.",
-    "Elke ingelogde account kan feedback insturen zonder de inboxcode en zonder eerst een spelersnaam in te stellen.",
-    "De server beperkt feedback tot één bericht per account per zeven dagen; een reden is verplicht.",
-    "De privé-inbox gebruikt de nieuwe toegangscode."
+    "Nieuw: Drive Mad Level Studio om eigen levels te bouwen op een raster.",
+    "Test je level met de pijltjestoetsen of de bedieningsknoppen.",
+    "Stuur je level naar de eigenaar; maximaal vijf inzendingen tegelijk kunnen op beoordeling wachten.",
+    "De eigenaar kan levels goedkeuren of weigeren met een verplichte reden.",
+    "Goedgekeurde community-levels zijn zichtbaar in de Level Studio.",
+    "De originele Drive Mad-iframe blijft een spel van de externe uitgever; community-levels worden beheerd in GAMING WABSKIE."
   ]
 }
