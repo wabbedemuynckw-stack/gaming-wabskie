@@ -1,14 +1,14 @@
 {
-  "version": "3.8.1",
-  "title": "GAMING WABSKIE 3.8.1",
-  "description": "Drive Mad Studio uitgebreid, 2048-toernooi toegevoegd en catalogus behouden.",
+  "version": "3.8.2",
+  "title": "GAMING WABSKIE 3.8.2",
+  "description": "Drive Mad Studio verwijderd en persoonlijke spelersinboxcodes toegevoegd.",
   "date": "2026-12-07",
   "changelog": [
-    "Drive Mad zelf blijft ongewijzigd; de aparte Drive Mad Studio heeft extra bouwtegels.",
-    "Nieuwe Studio-functies: boost, sprong, checkpoint en obstakels.",
-    "De Studio-testmodus reageert op pijltjestoetsen en WASD en ondersteunt de nieuwe bouwelementen.",
-    "Een duidelijk 2048-toernooi met online klassement is toegevoegd; beste scores worden automatisch bijgehouden voor ingelogde spelers.",
-    "De bestaande spelcatalogus blijft behouden.",
-    "Instelbare automatische updates blijven beschikbaar met standaard 10 minuten wachttijd en een melding van 5 seconden."
+    "Drive Mad Studio volledig verwijderd; het originele Drive Mad-spel blijft behouden.",
+    "Iedere speler heeft een eigen privé-inbox gekoppeld aan het eigen account.",
+    "Elke speler krijgt een eigen persoonlijke inboxcode.",
+    "Antwoorden op feedback verschijnen in de privé-inbox van de speler die de feedback instuurde.",
+    "De eigenaar kan feedback blijven beantwoorden via de eigenaar-inbox.",
+    "De 2048-toernooien, spelcatalogus en automatische update-instellingen blijven behouden."
   ]
 }
