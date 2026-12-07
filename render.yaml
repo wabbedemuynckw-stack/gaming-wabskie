@@ -1,0 +1,27 @@
+databases:
+  - name: gaming-wabskie-db
+    plan: free
+    region: frankfurt
+    databaseName: gaming_wabskie_db
+    user: gaming_wabskie_db_user
+
+services:
+  - type: web
+    name: gaming-wabskie-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: gaming-wabskie-db
+          property: connectionString
+      - key: SUPABASE_URL
+        value: https://gzwaqydfrfipuwnprcxa.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        value: sb_publishable_cvNTIZGarxLDUYXkBIOboA_PnJy8wJN
+      - key: ADMIN_INBOX_KEY
+        sync: false
