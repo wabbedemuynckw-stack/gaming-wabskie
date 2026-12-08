@@ -1,11 +1,12 @@
 {
-  "version": "3.10.12",
-  "title": "GAMING WABSKIE 3.10.12",
-  "description": "Geometry Dash opent nu in Gaming Wabskie; Cookie Clicker-voortgang wordt aan je account gekoppeld.",
+  "version": "3.10.13",
+  "title": "GAMING WABSKIE 3.10.13",
+  "description": "Updateberichten zijn nu verplicht voor iedereen die Gaming Wabskie open heeft.",
   "date": "2026-12-08",
   "changelog": [
-    "Geometry Dash opent in een ingebouwd speelvenster zodat je op Gaming Wabskie blijft.",
-    "Cookie Clicker-koekjes, kliksterkte en upgrades worden mee opgeslagen in je account.",
-    "Cookie Clicker wordt automatisch lokaal opgeslagen en gesynchroniseerd na wijzigingen."
+    "Alle bezoekers krijgen automatisch een duidelijke melding zodra een nieuwe update beschikbaar is.",
+    "Update-meldingen kunnen niet meer worden uitgeschakeld.",
+    "De website controleert automatisch elke 10 seconden op nieuwe versies, ook wanneer de website al openstaat.",
+    "Bij het openen van de website wordt altijd gecontroleerd of er een update klaarstaat."
   ]
 }
