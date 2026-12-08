@@ -1,11 +1,11 @@
 {
-  "version": "3.10.28",
-  "title": "Unblocked School Games 3.10.28",
-  "description": "Nieuwe naam en logo, PolyTrack toegevoegd en betere vindbaarheid in zoekmachines.",
+  "version": "3.10.29",
+  "title": "Unblocked School Games 3.10.29",
+  "description": "Online spelers worden betrouwbaarder per account geteld en de teller staat netjes op één regel.",
   "date": "2026-12-08",
   "changelog": [
-    "De website heet nu Unblocked School Games en heeft een nieuw eigen logo en favicon.",
-    "Drive Mad (Poki-exclusive) is vervangen door PolyTrack via een niet-Poki-spelpagina, met een link naar CrazyGames als de ingesloten speler niet werkt.",
-    "Zoekmetadata, canonical URL, gestructureerde WebSite-gegevens, robots.txt en sitemap.xml toegevoegd. Google bepaalt zelf de indexering en positie."
+    "Ingelogde spelers tellen nog maar één keer, ook wanneer ze op meerdere apparaten of tabbladen spelen.",
+    "Online aantallen per versie zijn gebaseerd op unieke accounts; gasten worden per browser geteld.",
+    "De online teller staat nu netjes op één regel met een compacte versie-indeling."
   ]
 }
