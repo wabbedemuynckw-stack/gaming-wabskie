@@ -1,10 +1,10 @@
 {
-  "version": "3.10.38",
-  "title": "Unblocked School Games 3.10.38",
-  "description": "Updatemeldingen kun je met Later blijvend verbergen voor die versie. De ingestelde automatische updatewachttijd blijft doorlopen.",
+  "version": "3.10.39",
+  "title": "Unblocked School Games 3.10.39",
+  "description": "Updatecontrole hersteld: de websiteversie en updateversie komen nu overeen.",
   "date": "2026-12-08",
   "changelog": [
-    "Met Later verdwijnt de melding en verschijnt ze niet opnieuw voor dezelfde versie, ook niet bij volgende updatecontroles of na opnieuw openen.",
-    "De automatische update blijft ingepland volgens de ingestelde wachttijd; Later annuleert de update niet."
+    "Oorzaak opgelost waardoor de updateknop bleef melden dat de nieuwe versie nog niet volledig gepubliceerd was.",
+    "De interne websiteversie en version.json zijn gelijkgetrokken naar 3.10.39."
   ]
 }
