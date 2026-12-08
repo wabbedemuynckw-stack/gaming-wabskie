@@ -1,12 +1,11 @@
 {
-  "version": "3.10.11",
-  "title": "GAMING WABSKIE 3.10.11",
-  "description": "Zoekbalk toegevoegd aan de gamecatalogus; zoeken werkt samen met categorie-filters.",
+  "version": "3.10.12",
+  "title": "GAMING WABSKIE 3.10.12",
+  "description": "Geometry Dash opent nu in Gaming Wabskie; Cookie Clicker-voortgang wordt aan je account gekoppeld.",
   "date": "2026-12-08",
   "changelog": [
-    "Zoekbalk toegevoegd boven de catalogus met alle games",
-    "Zoeken op gamenaam, beschrijving en categorie",
-    "Zoekresultaten combineren correct met categorie-filters",
-    "Mobielvriendelijk invoerveld met touchscreenondersteuning"
+    "Geometry Dash opent in een ingebouwd speelvenster zodat je op Gaming Wabskie blijft.",
+    "Cookie Clicker-koekjes, kliksterkte en upgrades worden mee opgeslagen in je account.",
+    "Cookie Clicker wordt automatisch lokaal opgeslagen en gesynchroniseerd na wijzigingen."
   ]
 }
