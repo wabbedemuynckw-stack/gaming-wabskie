@@ -4,7 +4,7 @@
   "description": "Volledig versiearchief met toegang tot oudere releases.",
   "date": "2026-12-08",
   "changelog": [
-    "Het archief bevat nu echte bewaarde websiteversies van 3.7.7 tot en met 3.10.24, naast de bestaande oudere versies.",
+    "Het archief bevat nu echte bewaarde websiteversies van 3.7.7 tot en met 3.10.25, naast de bestaande oudere versies.",
     "De versiegeschiedenis toont alle beschikbare releases en elke gearchiveerde versie kan afzonderlijk worden geopend met de toegangscode.",
     "Oudere versies blijven in het archief en tonen een vaste knop om terug te keren naar de nieuwste versie. Updates worden niet automatisch uitgevoerd terwijl je een archiefversie gebruikt."
   ]
