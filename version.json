@@ -1,11 +1,11 @@
 {
-  "version": "3.10.32",
-  "title": "Unblocked School Games 3.10.32",
-  "description": "Online spelers worden per actieve versie duidelijk onder elkaar getoond.",
+  "version": "3.10.33",
+  "title": "Unblocked School Games 3.10.33",
+  "description": "Het volledige neon gaminglogo wordt gebruikt in de header, bij de gamejoystick en als browsertabbladicoon.",
   "date": "2026-12-08",
   "changelog": [
-    "Online overzicht vernieuwd: bij meerdere actieve versies staat elke versie op een aparte regel met het aantal spelers.",
-    "Duidelijke kaart met totaal aantal spelers boven de versieopsplitsing.",
-    "Online versieoverzicht blijft zichtbaar op telefoon en desktop."
+    "Hetzelfde volledige logo staat nu ook op de plek van de gamejoystick bovenaan de startpagina.",
+    "Het browsertabblad gebruikt hetzelfde logo met vernieuwde cacheversie.",
+    "Headerlogo, startpagina-logo en tabbladicoon verwijzen allemaal naar hetzelfde SVG-bestand."
   ]
 }
