@@ -1,14 +1,14 @@
 {
-  "version": "3.9.9",
-  "title": "GAMING WABSKIE 3.9.9",
-  "description": "Updates worden alleen geïnstalleerd wanneer de website actief geopend is. De website toont hoeveel spelers online zijn.",
+  "version": "3.10.0",
+  "title": "GAMING WABSKIE 3.10.0",
+  "description": "Toegangscode synchroniseert met je account tussen apparaten. De online spelersteller vernieuwt standaard elke 30 seconden en is per account instelbaar.",
   "date": "2026-12-08",
   "changelog": [
-    "Updates worden alleen gecontroleerd en geïnstalleerd wanneer Gaming Wabskie actief geopend is",
-    "Je krijgt op de website een melding zodra een nieuwe versie beschikbaar is",
-    "Automatische installatie wacht wanneer je de website verlaat en gaat verder wanneer je terugkomt",
-    "Bovenaan de website staat nu hoeveel spelers actief online zijn",
-    "Online status stopt wanneer je de website verlaat en wordt opnieuw actief wanneer je terugkomt",
-    "Automatische accountopslag loopt alleen terwijl de website actief zichtbaar is"
+    "Je snelle toegangscode wordt gekoppeld aan je account en blijft hetzelfde op andere apparaten",
+    "De toegangscode wordt als hash opgeslagen; je accountwachtwoord blijft apart",
+    "De online spelersteller vernieuwt standaard elke 30 seconden",
+    "Je kunt de vernieuwingsfrequentie van de online teller per account instellen",
+    "Beschikbare intervallen: 10, 15, 30, 60, 120 of 300 seconden",
+    "Je persoonlijke online tellerinstelling wordt met je account gesynchroniseerd"
   ]
 }
