@@ -1,11 +1,11 @@
 {
-  "version": "3.10.31",
-  "title": "Unblocked School Games 3.10.31",
-  "description": "Nieuw kleurrijk gaminglogo met neonletters, kroon, controller en racewagen.",
+  "version": "3.10.32",
+  "title": "Unblocked School Games 3.10.32",
+  "description": "Online spelers worden per actieve versie duidelijk onder elkaar getoond.",
   "date": "2026-12-08",
   "changelog": [
-    "Nieuw opvallend gaminglogo in neonblauw, paars en roze.",
-    "Gouden kroon, gamecontroller en racewagen verwerkt in de huisstijl.",
-    "Logo aangepast voor desktop, mobiel, browsertabblad en linkvoorvertoningen."
+    "Online overzicht vernieuwd: bij meerdere actieve versies staat elke versie op een aparte regel met het aantal spelers.",
+    "Duidelijke kaart met totaal aantal spelers boven de versieopsplitsing.",
+    "Online versieoverzicht blijft zichtbaar op telefoon en desktop."
   ]
 }
