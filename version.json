@@ -1,10 +1,11 @@
 {
-  "version": "3.10.41",
-  "title": "Unblocked School Games 3.10.41",
-  "description": "Het logo linksboven in de navigatiebalk is verwijderd.",
+  "version": "3.10.42",
+  "title": "Unblocked School Games 3.10.42",
+  "description": "Telefoonmodus kan nu ook handmatig worden gekozen; spelvensters en ingebouwde spelbediening zijn mobielvriendelijker gemaakt.",
   "date": "2026-12-08",
   "changelog": [
-    "Het logo linksboven in de navigatiebalk is verwijderd; het logo in de hoofdpagina blijft behouden.",
-    "Geen multiplayergames toegevoegd zolang echte realtime-multiplayer niet betrouwbaar beschikbaar en getest is."
+    "Telefoonmodus kan nu ook op een ander apparaat handmatig worden gekozen via Instellingen en blijft actief bij schermrotatie.",
+    "Spelvensters vullen het telefoonscherm beter, houden rekening met veilige schermranden en geven ingebouwde aanraakknoppen meer ruimte.",
+    "Externe spellen hebben alleen telefoonbesturing als de externe game zelf touchscreen ondersteunt; dit kan de website niet afdwingen."
   ]
 }
