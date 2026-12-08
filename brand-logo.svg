@@ -1,8 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8b5cf6"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
-<rect x="5" y="5" width="118" height="118" rx="28" fill="#101a30" stroke="#ffffff" stroke-opacity=".16" stroke-width="3"/>
-<path d="M25 69c0-15 12-27 27-27h24c15 0 27 12 27 27v12c0 8-7 14-15 14H40c-8 0-15-6-15-14z" fill="url(#g)"/>
-<path d="M42 60v22m-11-11h22" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-<circle cx="83" cy="65" r="5" fill="#fff"/><circle cx="96" cy="78" r="5" fill="#fff"/>
-<path d="M59 28l9-10 9 10" fill="none" stroke="#67e8f9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" role="img" aria-labelledby="title desc">
+<title id="title">Unblocked School Games</title><desc id="desc">Neon gaminglogo met gouden kroon, gamecontroller en racewagen.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10134c"/><stop offset=".55" stop-color="#082f70"/><stop offset="1" stop-color="#4c0878"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#67e8f9"/><stop offset="1" stop-color="#0878d8"/></linearGradient>
+ <linearGradient id="pink" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0abfc"/><stop offset="1" stop-color="#a21caf"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff3a3"/><stop offset="1" stop-color="#e99a08"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="5" y="5" width="790" height="250" rx="38" fill="url(#bg)" stroke="#20d9ff" stroke-width="5"/>
+<g opacity=".35" fill="#8b5cf6"><path d="M25 35h34v34H25zM735 185h28v28h-28zM92 202h16v16H92zM681 25h20v20h-20z"/></g>
+<g filter="url(#glow)" transform="translate(345 10)">
+ <path d="M0 52L22 12l42 30 39-35 40 35 40-30 20 40-13 62H13z" fill="url(#gold)" stroke="#fff1a6" stroke-width="6" stroke-linejoin="round"/>
+ <path d="M88 37l12 15-12 15-12-15z" fill="#e11d48" stroke="#7f1d1d" stroke-width="3"/>
+</g>
+<g font-family="Arial Black,Impact,sans-serif" font-weight="1000" text-anchor="middle" paint-order="stroke fill">
+ <text x="400" y="126" font-size="75" letter-spacing="1" fill="#fff" stroke="#061126" stroke-width="15">UNBLOCKED</text>
+ <text x="400" y="190" font-size="66" letter-spacing="3" fill="url(#blue)" stroke="#061126" stroke-width="14">SCHOOL</text>
+ <text x="400" y="239" font-size="51" letter-spacing="4" fill="url(#pink)" stroke="#061126" stroke-width="12">GAMES</text>
+</g>
+<g transform="translate(45 140)" filter="url(#glow)">
+ <path d="M15 27h50q12 0 19 10l13 22q6 13-7 18l-17 6q-8 2-13-6L45 60H20L8 78q-5 8-14 5l-16-6q-13-5-7-18L4 37q4-10 11-10z" fill="#172554" stroke="#38bdf8" stroke-width="5"/>
+ <path d="M20 42v25M8 54h24" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+ <circle cx="69" cy="48" r="6" fill="#22c55e"/><circle cx="82" cy="63" r="6" fill="#f43f5e"/>
+</g>
+<g transform="translate(650 150)" filter="url(#glow)">
+ <path d="M0 42l18-25h72l23 25-8 27H9z" fill="#ef2929" stroke="#fff" stroke-width="4"/>
+ <path d="M30 18h42l16 23H17z" fill="#172554" stroke="#7dd3fc" stroke-width="3"/>
+ <circle cx="27" cy="70" r="12" fill="#111827" stroke="#cbd5e1" stroke-width="4"/><circle cx="94" cy="70" r="12" fill="#111827" stroke="#cbd5e1" stroke-width="4"/>
+</g>
+<path d="M108 45l8-18 8 18 18 8-18 8-8 18-8-18-18-8zM690 90l6-14 6 14 14 6-14 6-6 14-6-14-14-6z" fill="#facc15" filter="url(#glow)"/>
 </svg>

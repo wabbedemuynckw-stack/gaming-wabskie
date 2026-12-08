@@ -1,11 +1,11 @@
 {
-  "version": "3.10.30",
-  "title": "Unblocked School Games 3.10.30",
-  "description": "PolyTrack opent nu rechtstreeks via de officiële gamehost van Kodub in plaats van via een onafhankelijke fansite.",
+  "version": "3.10.31",
+  "title": "Unblocked School Games 3.10.31",
+  "description": "Nieuw kleurrijk gaminglogo met neonletters, kroon, controller en racewagen.",
   "date": "2026-12-08",
   "changelog": [
-    "PolyTrack laadt rechtstreeks vanaf de officiële Kodub-gamehost (0.6.3).",
-    "De externe fansite-player is verwijderd om storende advertenties van die fansite te vermijden.",
-    "De info toont nu Kodub als officiële maker en linkt naar de officiële PolyTrack-pagina."
+    "Nieuw opvallend gaminglogo in neonblauw, paars en roze.",
+    "Gouden kroon, gamecontroller en racewagen verwerkt in de huisstijl.",
+    "Logo aangepast voor desktop, mobiel, browsertabblad en linkvoorvertoningen."
   ]
 }
