@@ -1,13 +1,11 @@
 {
-  "version": "3.10.17",
-  "title": "GAMING WABSKIE 3.10.17",
-  "description": "Telefoonweergave toont geen kleine versieaantallen, alle spelers worden automatisch bijgewerkt en het versieoverzicht ververst elke 5 seconden.",
+  "version": "3.10.18",
+  "title": "GAMING WABSKIE 3.10.18",
+  "description": "Geometry Dash speelt nu in het Gaming Wabskie-spelvenster en opent geen nieuw tabblad of andere pagina.",
   "date": "2026-12-08",
   "changelog": [
-    "Op telefoons wordt de lijst met aantallen per versie verborgen; het totale online aantal blijft zichtbaar.",
-    "Iedere bezoeker wordt automatisch en verplicht naar de nieuwste gepubliceerde gameversie bijgewerkt.",
-    "Het overzicht van actieve versies ververst nu elke 5 seconden.",
-    "De instelbare verversing van de online teller is verwijderd; de interval is vast.",
-    "Versies zonder actieve spelers blijven verborgen."
+    "Geometry Dash wordt nu rechtstreeks in het Gaming Wabskie-spelvenster geladen.",
+    "Er is geen knop of link meer die naar een andere website navigeert.",
+    "Het spelvenster ondersteunt fullscreen, toetsenbord en touchscreen."
   ]
 }
