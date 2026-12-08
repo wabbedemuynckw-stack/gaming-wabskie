@@ -142,7 +142,7 @@ app.get('/api/version-access/verify',(req,res)=>{
 });
 
 function validGame(s){return typeof s==='string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s)}
-function validTournamentGame(s){return s==='coin-clicker'||s==='2048'||s==='reaction-clicker'}
+function validTournamentGame(s){return s==='coin-clicker'||s==='2048'||s==='reaction-clicker'||s==='drive-mad'}
 function adminOnly(req,res,next){
   const supplied=Buffer.from(String(req.headers['x-admin-key']||''));
   const expected=Buffer.from(String(process.env.ADMIN_INBOX_KEY||''));
