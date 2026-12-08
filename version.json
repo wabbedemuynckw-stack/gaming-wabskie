@@ -1,12 +1,12 @@
 {
-  "version": "3.9.6",
-  "title": "GAMING WABSKIE 3.9.6",
-  "description": "Drive Mad krijgt een klassement voor het hoogste behaalde level.",
+  "version": "3.9.7",
+  "title": "GAMING WABSKIE 3.9.7",
+  "description": "Privé-inbox zonder aparte inboxcode, duidelijkere spelerszoekbalk en chatbalk.",
   "date": "2026-12-08",
   "changelog": [
-    "Drive Mad toegevoegd aan het online klassement",
-    "Spelers met een account kunnen hun hoogste voltooide level opslaan",
-    "Klassement toont de hoogste gemelde levels per gebruikersnaam",
-    "Duidelijke uitleg over toetsenbordbediening en handmatige levelregistratie"
+    "Aparte persoonlijke inboxcodes verwijderd; de privé-inbox werkt via je account",
+    "Duidelijke zoekbalk om spelers op gebruikersnaam te vinden",
+    "Chat heeft nu een vaste berichtbalk met verzendknop en Enter-toets",
+    "Chatgeschiedenis heeft een eigen scrollbaar venster"
   ]
 }
