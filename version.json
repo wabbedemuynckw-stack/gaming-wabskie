@@ -1,11 +1,11 @@
 {
-  "version": "3.10.9",
-  "title": "GAMING WABSKIE 3.10.9",
-  "description": "Geometry Dash-webport toegevoegd aan de spellencatalogus.",
+  "version": "3.10.10",
+  "title": "GAMING WABSKIE 3.10.10",
+  "description": "Geometry Dash opent via de speelpagina van de maker in een nieuw tabblad; oude niet-bereikbare iframe-link verwijderd.",
   "date": "2026-12-08",
   "changelog": [
-    "Geometry Dash-webport versie 2.2091 toegevoegd aan de spellencatalogus",
-    "Touchscreenbediening beschikbaar via de externe webport",
-    "Bronvermelding en rechtstreekse openingslink toegevoegd"
+    "Geometry Dash niet langer laden via de onbereikbare ingebedde Cloudflare-pagina",
+    "Nieuwe duidelijke startknop naar de speelpagina van de webport-maker",
+    "Game opent in een nieuw tabblad voor betere compatibiliteit"
   ]
 }
