@@ -1,11 +1,11 @@
 {
-  "version": "3.10.42",
-  "title": "Unblocked School Games 3.10.42",
-  "description": "Telefoonmodus kan nu ook handmatig worden gekozen; spelvensters en ingebouwde spelbediening zijn mobielvriendelijker gemaakt.",
+  "version": "3.10.43",
+  "title": "Unblocked School Games 3.10.43",
+  "description": "Apparaatmodus wordt automatisch vastgesteld en kan niet meer handmatig worden omgeschakeld.",
   "date": "2026-12-08",
   "changelog": [
-    "Telefoonmodus kan nu ook op een ander apparaat handmatig worden gekozen via Instellingen en blijft actief bij schermrotatie.",
-    "Spelvensters vullen het telefoonscherm beter, houden rekening met veilige schermranden en geven ingebouwde aanraakknoppen meer ruimte.",
-    "Externe spellen hebben alleen telefoonbesturing als de externe game zelf touchscreen ondersteunt; dit kan de website niet afdwingen."
+    "De website detecteert automatisch pc/laptop of telefoon en kiest altijd de bijpassende weergave.",
+    "Handmatig wisselen tussen pc-/laptopweergave en telefoonweergave is uitgeschakeld.",
+    "Opgeslagen apparaatvoorkeuren van oudere versies kunnen de automatische detectie niet meer overschrijven."
   ]
 }
