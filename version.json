@@ -1,12 +1,13 @@
 {
-  "version": "3.10.14",
-  "title": "GAMING WABSKIE 3.10.14",
-  "description": "De knop Update game haalt nu de nieuwste websitebestanden op, controleert de gepubliceerde versie en herlaadt daarna de game.",
+  "version": "3.10.15",
+  "title": "GAMING WABSKIE 3.10.15",
+  "description": "Instellingen werken opnieuw en bovenaan zie je hoeveel actieve spelers elke versie gebruiken.",
   "date": "2026-12-08",
   "changelog": [
-    "De knop Update game installeert nu de nieuwste gepubliceerde websiteversie in plaats van alleen dezelfde pagina opnieuw te openen.",
-    "Voor het herladen wordt gecontroleerd of de nieuwste versie echt beschikbaar is.",
-    "Als de publicatie nog bezig is, krijgt de speler een duidelijke melding en kan die opnieuw proberen.",
-    "De updateknop in Instellingen voert de update rechtstreeks uit."
+    "De Instellingen-knop opent opnieuw zonder JavaScript-fouten.",
+    "Instellingen herstellen werkt opnieuw met de verplichte updatecontrole.",
+    "Naast het online aantal staat nu hoeveel actieve spelers elke versie gebruiken.",
+    "Versies zonder actieve spelers worden automatisch verborgen.",
+    "Versieaantallen worden elke 30 seconden bijgewerkt en tellen ook bezoekers zonder account mee."
   ]
 }
