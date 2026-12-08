@@ -1,12 +1,13 @@
 {
-  "version": "3.10.4",
-  "title": "GAMING WABSKIE 3.10.4",
-  "description": "De gewone privé-inbox en de beveiligde eigenaar-inbox zijn nu duidelijk van elkaar gescheiden.",
+  "version": "3.10.5",
+  "title": "GAMING WABSKIE 3.10.5",
+  "description": "Nieuwe telefoonmodus met een aparte, compacte indeling en grotere aanraakbediening tijdens het spelen.",
   "date": "2026-12-08",
   "changelog": [
-    "Mijn privé-inbox voor spelers heeft geen eigenaarcode nodig",
-    "Aparte kroonknop voor de eigenaar-inbox, die wel een eigenaarcode vereist",
-    "Duidelijke uitleg en aparte vormgeving zodat spelers- en eigenaarberichten niet door elkaar lopen",
-    "De eigenaar gebruikt één codeveld voor de inbox en eigenaarfuncties"
+    "Telefoon is nu een keuze bij apparaat instellen en in Instellingen",
+    "Aparte compacte telefoonindeling met grotere spelknoppen en kaarten",
+    "Spelvensters gebruiken op telefoon bijna het volledige scherm",
+    "Sokoban-besturing is groter en 2048 ondersteunt vegen",
+    "Knop voor volledig scherm in het spelvenster"
   ]
 }
