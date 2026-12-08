@@ -1,13 +1,13 @@
 {
-  "version": "3.10.5",
-  "title": "GAMING WABSKIE 3.10.5",
-  "description": "Nieuwe telefoonmodus met een aparte, compacte indeling en grotere aanraakbediening tijdens het spelen.",
+  "version": "3.10.6",
+  "title": "GAMING WABSKIE 3.10.6",
+  "description": "Tetris heeft nu een eigen telefoonvriendelijke versie met grote aanraakknoppen.",
   "date": "2026-12-08",
   "changelog": [
-    "Telefoon is nu een keuze bij apparaat instellen en in Instellingen",
-    "Aparte compacte telefoonindeling met grotere spelknoppen en kaarten",
-    "Spelvensters gebruiken op telefoon bijna het volledige scherm",
-    "Sokoban-besturing is groter en 2048 ondersteunt vegen",
-    "Knop voor volledig scherm in het spelvenster"
+    "Tetris vervangen door een eigen speelbare versie in Gaming Wabskie",
+    "Grote aanraakknoppen voor links, rechts, draaien, omlaag en snel laten vallen",
+    "Tetris werkt op telefoon zonder afhankelijk te zijn van toetsenbordbediening van een externe game",
+    "Bestaande eigen spellen nagekeken: 2048 met vegen, Sokoban met richtingsknoppen en klikspellen met aanraken",
+    "Externe ingesloten spellen blijven afhankelijk van de aanraakbediening die hun uitgever aanbiedt"
   ]
 }
