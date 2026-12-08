@@ -40,7 +40,8 @@ async function initDb(){
       UNIQUE(user_id,game_id)
     );
     CREATE INDEX IF NOT EXISTS game_scores_game_score ON game_scores(game_id,score DESC);
-    CREATE TABLE IF NOT EXISTS player_presence(user_id text PRIMARY KEY REFERENCES player_profiles(user_id) ON DELETE CASCADE,total_seconds bigint NOT NULL DEFAULT 0 CHECK(total_seconds>=0),last_seen timestamptz NOT NULL DEFAULT now());
+    CREATE TABLE IF NOT EXISTS player_presence(user_id text PRIMARY KEY,total_seconds bigint NOT NULL DEFAULT 0 CHECK(total_seconds>=0),last_seen timestamptz NOT NULL DEFAULT now());
+    ALTER TABLE player_presence DROP CONSTRAINT IF EXISTS player_presence_user_id_fkey;
     CREATE INDEX IF NOT EXISTS player_presence_last_seen ON player_presence(last_seen DESC);
     CREATE TABLE IF NOT EXISTS game_feedback(
       id bigserial PRIMARY KEY,
@@ -248,7 +249,7 @@ app.post('/api/profile',auth,async(req,res)=>{
     console.error(e);res.status(500).json({error:'Gebruikersnaam opslaan lukte niet.'});
   }
 });
-app.post('/api/presence',auth,async(req,res)=>{const profile=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);if(!profile.rowCount)return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});const q=await pool.query(`INSERT INTO player_presence(user_id,total_seconds,last_seen) VALUES($1,0,now()) ON CONFLICT(user_id) DO UPDATE SET total_seconds=player_presence.total_seconds+CASE WHEN player_presence.last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-player_presence.last_seen)))::bigint)) ELSE 0 END,last_seen=now() RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({total_seconds:q.rows[0].total_seconds})});
+app.post('/api/presence',auth,async(req,res)=>{const q=await pool.query(`INSERT INTO player_presence(user_id,total_seconds,last_seen) VALUES($1,0,now()) ON CONFLICT(user_id) DO UPDATE SET total_seconds=player_presence.total_seconds+CASE WHEN player_presence.last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-player_presence.last_seen)))::bigint)) ELSE 0 END,last_seen=now() RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({total_seconds:q.rows[0].total_seconds})});
 app.post('/api/presence/offline',auth,async(req,res)=>{const q=await pool.query(`UPDATE player_presence SET total_seconds=total_seconds+CASE WHEN last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-last_seen)))::bigint)) ELSE 0 END,last_seen=now()-interval '91 seconds' WHERE user_id=$1 RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({ok:true,total_seconds:q.rows[0]?.total_seconds||'0'})});
 app.get('/api/online-leaderboard',async(req,res)=>{const q=await pool.query(`SELECT p.username,pp.total_seconds::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff FROM player_presence pp JOIN player_profiles p ON p.user_id=pp.user_id ORDER BY pp.total_seconds DESC,p.username ASC LIMIT 50`);const online=await pool.query(`SELECT count(*)::int AS count FROM player_presence WHERE last_seen>now()-interval '90 seconds'`);res.set('Cache-Control','no-store');res.json({rows:q.rows,online_count:online.rows[0].count})});
 app.get('/api/leaderboard',async(req,res)=>{
