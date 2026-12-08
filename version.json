@@ -1,11 +1,11 @@
 {
-  "version": "3.10.29",
-  "title": "Unblocked School Games 3.10.29",
-  "description": "Online spelers worden betrouwbaarder per account geteld en de teller staat netjes op één regel.",
+  "version": "3.10.30",
+  "title": "Unblocked School Games 3.10.30",
+  "description": "PolyTrack opent nu rechtstreeks via de officiële gamehost van Kodub in plaats van via een onafhankelijke fansite.",
   "date": "2026-12-08",
   "changelog": [
-    "Ingelogde spelers tellen nog maar één keer, ook wanneer ze op meerdere apparaten of tabbladen spelen.",
-    "Online aantallen per versie zijn gebaseerd op unieke accounts; gasten worden per browser geteld.",
-    "De online teller staat nu netjes op één regel met een compacte versie-indeling."
+    "PolyTrack laadt rechtstreeks vanaf de officiële Kodub-gamehost (0.6.3).",
+    "De externe fansite-player is verwijderd om storende advertenties van die fansite te vermijden.",
+    "De info toont nu Kodub als officiële maker en linkt naar de officiële PolyTrack-pagina."
   ]
 }
