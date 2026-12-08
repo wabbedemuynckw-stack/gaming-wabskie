@@ -1,14 +1,12 @@
 {
-  "version": "3.10.0",
-  "title": "GAMING WABSKIE 3.10.0",
-  "description": "Toegangscode synchroniseert met je account tussen apparaten. De online spelersteller vernieuwt standaard elke 30 seconden en is per account instelbaar.",
+  "version": "3.10.1",
+  "title": "GAMING WABSKIE 3.10.1",
+  "description": "Online teller telt alle ingelogde accounts, ook zonder gebruikersnaam, en werkt de eigen status direct bij.",
   "date": "2026-12-08",
   "changelog": [
-    "Je snelle toegangscode wordt gekoppeld aan je account en blijft hetzelfde op andere apparaten",
-    "De toegangscode wordt als hash opgeslagen; je accountwachtwoord blijft apart",
-    "De online spelersteller vernieuwt standaard elke 30 seconden",
-    "Je kunt de vernieuwingsfrequentie van de online teller per account instellen",
-    "Beschikbare intervallen: 10, 15, 30, 60, 120 of 300 seconden",
-    "Je persoonlijke online tellerinstelling wordt met je account gesynchroniseerd"
+    "Online teller telt nu ieder ingelogd account, ook als je nog geen gebruikersnaam hebt gekozen",
+    "Je eigen online status wordt meteen bijgewerkt wanneer je de website opent of inlogt",
+    "Meerdere geopende tabbladen tellen elkaar niet langer onterecht als offline",
+    "Accounts worden automatisch offline na 90 seconden zonder heartbeat"
   ]
 }
