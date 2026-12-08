@@ -1,11 +1,11 @@
 {
-  "version": "3.10.21",
-  "title": "GAMING WABSKIE 3.10.21",
-  "description": "Geometry Dash bevat nu de 22 hoofdlevels via Web Dashers en versieaantallen worden correct getoond.",
+  "version": "3.10.22",
+  "title": "GAMING WABSKIE 3.10.22",
+  "description": "Updatepublicatie hersteld en Cars Racing Masters toegevoegd via de officiële Poki-spelpagina.",
   "date": "2026-12-08",
   "changelog": [
-    "Geometry Dash gebruikt nu Web Dashers met de 22 hoofdlevels; de Tower is niet toegevoegd.",
-    "De versieaantallen staan bovenaan op pc en versies met 0 spelers worden verborgen.",
-    "De teller vernieuwt elke 5 seconden en blijft verborgen in telefoonweergave."
+    "Probleem opgelost waardoor versie 3.10.21 niet kon worden geïnstalleerd: de interne app-versie liep achter op version.json.",
+    "Cars Racing Masters toegevoegd aan de catalogus; de knop opent de officiële Poki-spelpagina in een nieuw tabblad.",
+    "De game wordt niet gekopieerd of opnieuw gehost; Poki vermeldt Tuki Tuki Games als ontwikkelaar."
   ]
 }
