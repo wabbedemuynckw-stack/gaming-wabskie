@@ -33,7 +33,7 @@
 <div class="modal-backdrop" id="updateModal"><div class="modal"><div class="eyebrow">NIEUWE UPDATE BESCHIKBAAR</div><h2 id="updateTitle">GAMING WABSKIE heeft een update!</h2><p id="updateDescription">Er staat een nieuwe versie klaar.</p><div class="update-actions"><button class="action" onclick="acceptUpdate()">Accepteren en herladen</button><button class="close" onclick="refuseUpdate()">Weigeren</button></div><p class="muted">Je kiest zelf of je de updatemelding accepteert.</p></div></div>
 <script>
 const APP_VERSION='2.0.0';
-let coins=0, manifest=null, autoUpdates=localStorage.getItem('gw_auto_updates')!=='false', pendingVersion=null;
+let coins=0, manifest=null, autoUpdates=false, pendingVersion=null;
 function addCoin(){coins++;document.getElementById('score').textContent=coins}
 function resetCoins(){coins=0;document.getElementById('score').textContent=coins}
 function openSettings(){renderHistory();document.getElementById('settingsModal').classList.add('show')}
