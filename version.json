@@ -1,15 +1,14 @@
 {
-  "version": "3.9.8",
-  "title": "GAMING WABSKIE 3.9.8",
-  "description": "Privé-inbox zonder aparte inboxcode, verbeterde spelerszoekbalk en chatbalk, en accountinstellingen die tussen apparaten synchroniseren.",
+  "version": "3.9.9",
+  "title": "GAMING WABSKIE 3.9.9",
+  "description": "Updates worden alleen geïnstalleerd wanneer de website actief geopend is. De website toont hoeveel spelers online zijn.",
   "date": "2026-12-08",
   "changelog": [
-    "Aparte persoonlijke inboxcode verwijderd; de privé-inbox werkt via je account",
-    "Duidelijke zoekbalk om spelers op gebruikersnaam te vinden",
-    "Chatvenster heeft een vaste berichtbalk met verzendknop en Enter-toets",
-    "Chatgeschiedenis heeft een eigen scrollvenster en het chatvenster blijft verborgen tot je een contact opent",
-    "Website-thema en update-instellingen worden per account online opgeslagen en op andere apparaten hersteld",
-    "Automatische opslaan-interval en apparaatkeuze synchroniseren ook met je account",
-    "Snelle toegangscode blijft bewust alleen op het apparaat opgeslagen voor de veiligheid"
+    "Updates worden alleen gecontroleerd en geïnstalleerd wanneer Gaming Wabskie actief geopend is",
+    "Je krijgt op de website een melding zodra een nieuwe versie beschikbaar is",
+    "Automatische installatie wacht wanneer je de website verlaat en gaat verder wanneer je terugkomt",
+    "Bovenaan de website staat nu hoeveel spelers actief online zijn",
+    "Online status stopt wanneer je de website verlaat en wordt opnieuw actief wanneer je terugkomt",
+    "Automatische accountopslag loopt alleen terwijl de website actief zichtbaar is"
   ]
 }
