@@ -46,7 +46,7 @@
 <div class="modal-backdrop" id="gameModal" onclick="gameBackdropClose(event)"><div class="modal" style="width:min(1000px,100%)"><div class="modal-head"><div><div class="eyebrow">GAMING WABSKIE PLAYER</div><h2 id="gameTitle">Game</h2></div><button class="close" onclick="closeGame()">Sluiten ✕</button></div><iframe id="gameFrame" class="game-frame" title="Gamevenster" src="about:blank" allow="fullscreen; autoplay; gamepad" referrerpolicy="no-referrer"></iframe><p class="game-note">Blijft dit venster leeg? Dan blokkeert de gamesite weergave binnen een andere website. Je blijft wel op GAMING WABSKIE.</p></div></div><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
 const APP_VERSION='3.2.1';
-let coins=0, manifest=null, autoUpdates=localStorage.getItem('gw_auto_updates')!=='false', toastTimer=null, notifiedVersion=null, updateTimer=null, checkOnStartup=localStorage.getItem('gw_check_startup')!=='false', updateNotices=localStorage.getItem('gw_update_notices')!=='false', updateInterval=Number(localStorage.getItem('gw_update_interval')||5);
+let coins=0, manifest=null, autoUpdates=false, toastTimer=null, notifiedVersion=null, updateTimer=null, checkOnStartup=false, updateNotices=false, updateInterval=Number(localStorage.getItem('gw_update_interval')||5);
 function openGame(url,name){window.open(url,'_blank','noopener,noreferrer')}
 function closeGame(){document.getElementById('gameModal').classList.remove('show');document.getElementById('gameFrame').src='about:blank'}
 function gameBackdropClose(e){if(e.target.id==='gameModal')closeGame()}
