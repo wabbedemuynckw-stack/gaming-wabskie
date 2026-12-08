@@ -80,7 +80,7 @@ async function initDb(){
     CREATE INDEX IF NOT EXISTS player_messages_user_created ON player_messages(user_id,created_at DESC);
     ALTER TABLE player_messages ADD COLUMN IF NOT EXISTS sender_user_id text REFERENCES player_profiles(user_id) ON DELETE SET NULL;
     CREATE INDEX IF NOT EXISTS player_messages_sender_rate ON player_messages(sender_user_id,user_id,created_at DESC);
-    CREATE TABLE IF NOT EXISTS player_inbox_codes(user_id text PRIMARY KEY REFERENCES player_profiles(user_id) ON DELETE CASCADE,code_hash text NOT NULL,code_hint text NOT NULL,updated_at timestamptz NOT NULL DEFAULT now());
+    DROP TABLE IF EXISTS player_inbox_codes;
     CREATE TABLE IF NOT EXISTS site_owner(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),user_id text UNIQUE NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,claimed_at timestamptz NOT NULL DEFAULT now());
     CREATE TABLE IF NOT EXISTS game_staff(user_id text PRIMARY KEY REFERENCES player_profiles(user_id) ON DELETE CASCADE,granted_at timestamptz NOT NULL DEFAULT now(),granted_by text NOT NULL REFERENCES player_profiles(user_id));
     CREATE TABLE IF NOT EXISTS player_mail_limits(sender_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,recipient_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,last_sent_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(sender_id,recipient_id));
