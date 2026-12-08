@@ -1,11 +1,11 @@
 {
-  "version": "3.10.26",
-  "title": "GAMING WABSKIE 3.10.26",
-  "description": "Volledig versiearchief met toegang tot oudere releases.",
+  "version": "3.10.27",
+  "title": "GAMING WABSKIE 3.10.27",
+  "description": "Info per game, Geometry Dash-laadfallback en betrouwbaardere online sessieteller.",
   "date": "2026-12-08",
   "changelog": [
-    "Het archief bevat nu echte bewaarde websiteversies van 3.7.7 tot en met 3.10.25, naast de bestaande oudere versies.",
-    "De versiegeschiedenis toont alle beschikbare releases en elke gearchiveerde versie kan afzonderlijk worden geopend met de toegangscode.",
-    "Oudere versies blijven in het archief en tonen een vaste knop om terug te keren naar de nieuwste versie. Updates worden niet automatisch uitgevoerd terwijl je een archiefversie gebruikt."
+    "Info-knop bij elke game en in het speelvenster, met gamegegevens en uitleg van het eigenaarskroontje en staff-schildje.",
+    "Geometry Dash blijft ingesloten via de oorspronkelijke Web Dashers-pagina en toont een duidelijke fallback als het laden bij een browser niet lukt.",
+    "De online teller gebruikt één actieve browsersessie per browserprofiel, ook bij meerdere tabbladen. Bij een serverstoring toont hij geen verzonnen aantal."
   ]
 }
