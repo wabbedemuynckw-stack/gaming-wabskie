@@ -1,12 +1,12 @@
 {
-  "version": "3.10.3",
-  "title": "GAMING WABSKIE 3.10.3",
-  "description": "Chatten is makkelijker bereikbaar, met een overzicht van chats, emotes en controle op ongepaste gebruikersnamen.",
+  "version": "3.10.4",
+  "title": "GAMING WABSKIE 3.10.4",
+  "description": "De gewone privé-inbox en de beveiligde eigenaar-inbox zijn nu duidelijk van elkaar gescheiden.",
   "date": "2026-12-08",
   "changelog": [
-    "Nieuwe chatknop naast Instellingen om snel je chats te openen",
-    "Overzicht van bestaande gesprekken en eenvoudige manier om een nieuwe chat te starten",
-    "Emotes toegevoegd aan chatberichten en gesprekken verversen automatisch",
-    "Ongepaste en beledigende gebruikersnamen worden door de server geweigerd"
+    "Mijn privé-inbox voor spelers heeft geen eigenaarcode nodig",
+    "Aparte kroonknop voor de eigenaar-inbox, die wel een eigenaarcode vereist",
+    "Duidelijke uitleg en aparte vormgeving zodat spelers- en eigenaarberichten niet door elkaar lopen",
+    "De eigenaar gebruikt één codeveld voor de inbox en eigenaarfuncties"
   ]
 }
