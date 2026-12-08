@@ -203,12 +203,12 @@ async function deletePlayerMessage(id){if(!confirm('Dit privébericht verwijdere
 
 
 
-const APP_VERSION='3.10.22';
+const APP_VERSION='3.10.23';
 const SUPABASE_URL='https://gzwaqydfrfipuwnprcxa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cvNTIZGarxLDUYXkBIOboA_PnJy8wJN';
 let supabaseClient=null,currentUser=null,gwChatUsername=null,saveTimer=null,saveIntervalSeconds=Number(localStorage.getItem('gw_save_interval')||300),saveBusy=false,saveQueued=false,authReady=false;
 let coins=0, manifest=null, miniTimer=null, miniScore=0, miniTime=20, selectedDevice=['computer','phone'].includes(localStorage.getItem('gw_device'))?localStorage.getItem('gw_device'):'', pendingVersion=null, autoUpdates=localStorage.getItem('gw_auto_updates')!=='false', toastTimer=null, notifiedVersion=null, updateTimer=null, onlineCountTimer=null, onlineRefreshSeconds=Number(localStorage.getItem('gw_online_refresh_seconds')||30), checkOnStartup=true, updateNotices=true, updateInterval=1/6, autoUpdateDelay=Number(localStorage.getItem('gw_auto_update_delay')||5), autoInstallTimer=null;
-function openGame(url,name,creditUrl='https://playbolt.app/',creditName='Game-uitgever'){if(name==='Cars Racing Masters'){const popup=window.open(url,'_blank');if(popup)popup.opener=null;else showToast('Pop-up geblokkeerd. Sta pop-ups toe om Cars Racing Masters op Poki te openen.');return}const frame=document.getElementById('externalGameFrame'),sokoban=document.getElementById('sokobanPanel'),tetris=document.getElementById('tetrisPanel'),cookie=document.getElementById('cookieClickerPanel'),geometryDash=document.getElementById('geometryDashPanel');document.getElementById('driveMadLeaderboardPanel').hidden=name!=='Drive Mad';document.getElementById('gameTitle').textContent=name;document.getElementById('gameIntro').textContent='Je speelt nu: '+name+'.';const credit=document.getElementById('gameCredit');credit.replaceChildren(document.createTextNode((name==='Sokoban'||name==='Tetris'||name==='Cookie Clicker')?'GAMING WABSKIE · eigen versie':'Game aangeboden door '));tetris.hidden=true;sokoban.hidden=true;cookie.hidden=true;geometryDash.hidden=true;frame.hidden=false;if(name==='Geometry Dash'){stopTetris();stopCookieClicker();frame.hidden=true;geometryDash.hidden=false;document.getElementById('gameLoading').hidden=true;const gdFrame=document.getElementById('geometryDashFrame');if(gdFrame.src==='about:blank')gdFrame.src='https://web-dashers.github.io/';document.getElementById('gameModal').classList.add('show');return}if(name==='Cookie Clicker'){stopTetris();frame.hidden=true;cookie.hidden=false;document.getElementById('gameLoading').hidden=true;document.getElementById('gameModal').classList.add('show');startCookieClicker();return}if(name==='Sokoban'){stopTetris();sokoban.hidden=false;frame.hidden=true;document.getElementById('gameLoading').hidden=true;document.getElementById('gameModal').classList.add('show');loadSokobanLevel(0);return}if(name==='Tetris'){stopTetris();frame.hidden=true;tetris.hidden=false;document.getElementById('gameLoading').hidden=true;document.getElementById('gameModal').classList.add('show');startTetris();return}document.getElementById('gameLoading').hidden=false;const link=document.createElement('a');link.href=creditUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=creditName;link.style.color='#67e8f9';credit.append(link);frame.title=name;frame.src='about:blank';document.getElementById('gameModal').classList.add('show');requestAnimationFrame(()=>{frame.src=url})}
+function openGame(url,name,creditUrl='https://playbolt.app/',creditName='Game-uitgever'){const frame=document.getElementById('externalGameFrame'),sokoban=document.getElementById('sokobanPanel'),tetris=document.getElementById('tetrisPanel'),cookie=document.getElementById('cookieClickerPanel'),geometryDash=document.getElementById('geometryDashPanel');document.getElementById('driveMadLeaderboardPanel').hidden=name!=='Drive Mad';document.getElementById('gameTitle').textContent=name;document.getElementById('gameIntro').textContent='Je speelt nu: '+name+'.';const credit=document.getElementById('gameCredit');credit.replaceChildren(document.createTextNode((name==='Sokoban'||name==='Tetris'||name==='Cookie Clicker')?'GAMING WABSKIE · eigen versie':'Game aangeboden door '));tetris.hidden=true;sokoban.hidden=true;cookie.hidden=true;geometryDash.hidden=true;frame.hidden=false;if(name==='Geometry Dash'){stopTetris();stopCookieClicker();frame.hidden=true;geometryDash.hidden=false;document.getElementById('gameLoading').hidden=true;const gdFrame=document.getElementById('geometryDashFrame');if(gdFrame.src==='about:blank')gdFrame.src='https://web-dashers.github.io/';document.getElementById('gameModal').classList.add('show');return}if(name==='Cookie Clicker'){stopTetris();frame.hidden=true;cookie.hidden=false;document.getElementById('gameLoading').hidden=true;document.getElementById('gameModal').classList.add('show');startCookieClicker();return}if(name==='Sokoban'){stopTetris();sokoban.hidden=false;frame.hidden=true;document.getElementById('gameLoading').hidden=true;document.getElementById('gameModal').classList.add('show');loadSokobanLevel(0);return}if(name==='Tetris'){stopTetris();frame.hidden=true;tetris.hidden=false;document.getElementById('gameLoading').hidden=true;document.getElementById('gameModal').classList.add('show');startTetris();return}document.getElementById('gameLoading').hidden=false;const link=document.createElement('a');link.href=creditUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent=creditName;link.style.color='#67e8f9';credit.append(link);frame.title=name;frame.src='about:blank';document.getElementById('gameModal').classList.add('show');requestAnimationFrame(()=>{frame.src=url})}
 function toggleGameFullscreen(){const target=document.getElementById('gameModal').querySelector('.modal');if(!document.fullscreenElement){target.requestFullscreen?.().catch(()=>showToast('Volledig scherm wordt niet ondersteund door deze browser.'))}else{document.exitFullscreen?.()}}
 function closeGame(){if(document.fullscreenElement)document.exitFullscreen?.();stopTetris();stopCookieClicker();const frame=document.getElementById('externalGameFrame');frame.src='about:blank';document.getElementById('driveMadLeaderboardPanel').hidden=true;document.getElementById('sokobanPanel').hidden=true;document.getElementById('tetrisPanel').hidden=true;document.getElementById('cookieClickerPanel').hidden=true;document.getElementById('geometryDashPanel').hidden=true;document.getElementById('geometryDashFrame').src='about:blank';frame.hidden=false;document.getElementById('gameModal').classList.remove('show')}
 
@@ -293,7 +293,7 @@ function gameBackdropClose(e){if(e.target.id==='gameModal')closeGame()}
 function showToast(message){const t=document.getElementById('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),5000)}
 
 const catalogGames=[
-{n:'Cars Racing Masters',e:'🏎️',c:'racing',d:'Race in een futuristische stad, kies je auto en gebruik boosts en power-ups. Opent de officiële spelpagina van Poki in een nieuw tabblad.',u:'https://poki.com/nl/g/cars-racing-masters',p:'https://poki.com/nl/g/cars-racing-masters',by:'Poki · Tuki Tuki Games',ext:true},
+{n:'Cars Racing Masters',e:'🏎️',c:'racing',d:'Race in een futuristische stad, kies je auto en gebruik boosts en power-ups. Opent in het speelvenster van Gaming Wabskie.',u:'https://poki.com/nl/g/cars-racing-masters',p:'https://poki.com/nl/g/cars-racing-masters',by:'Poki · Tuki Tuki Games',ext:true},
 {n:'Cookie Clicker',e:'🍪',c:'casual',d:'Bak koekjes, koop upgrades en verdien steeds meer koekjes per seconde.',u:'gw-cookie-clicker',p:'',by:'GAMING WABSKIE'},
 {n:'Geometry Dash',e:'🔷',c:'arcade',d:'Speel Geometry Dash rechtstreeks in Gaming Wabskie. Het spel blijft in het spelvenster en ondersteunt toetsenbord en touchscreen.',u:'gw-geometry-dash',p:'',by:'Onofficiële webport · Ale7208'},
 {n:'Drive Mad',e:'🚙',c:'racing',d:'Rijd met je auto over hindernissen en probeer rechtop de finish te halen.',u:'https://gamesofyear.com/embed/drive-mad/',p:'https://gamesofyear.com/game/drive-mad/',by:'DrivingGames.io'},
@@ -361,7 +361,7 @@ document.addEventListener('keydown',e=>{if(document.getElementById('gameModal')?
 
 
 let activeGameCategory='all',gameSearchQuery='';
-function renderGameCatalog(){const grid=document.getElementById('popularGamesGrid');grid.innerHTML=catalogGames.map(g=>'<article class="card" data-category="'+g.c+'" data-search="'+(g.n+' '+g.d+' '+g.c).toLowerCase().replace(/&/g,'&amp;')+'"><div class="cover">'+g.e+'</div><div class="tag">'+(g.ext?'OFFICIËLE POKI-PAGINA':'EMBEDBAAR · '+g.c.toUpperCase())+'</div><h3>'+g.n+'</h3><p>'+g.d+'</p><button class="action" onclick="openGame(\''+g.u+'\',\''+g.n+'\',\''+g.p+'\',\''+g.by+'\')">'+(g.ext?'Open op Poki ↗':'Spelen →')+'</button></article>').join('');applyCatalogFilters()}
+function renderGameCatalog(){const grid=document.getElementById('popularGamesGrid');grid.innerHTML=catalogGames.map(g=>'<article class="card" data-category="'+g.c+'" data-search="'+(g.n+' '+g.d+' '+g.c).toLowerCase().replace(/&/g,'&amp;')+'"><div class="cover">'+g.e+'</div><div class="tag">'+(g.ext?'SPELEN IN GAMING WABSKIE':'EMBEDBAAR · '+g.c.toUpperCase())+'</div><h3>'+g.n+'</h3><p>'+g.d+'</p><button class="action" onclick="openGame(\''+g.u+'\',\''+g.n+'\',\''+g.p+'\',\''+g.by+'\')">'+'Spelen →'+'</button></article>').join('');applyCatalogFilters()}
 function applyCatalogFilters(){document.querySelectorAll('#popularGamesGrid .card').forEach(card=>{const categoryMatch=activeGameCategory==='all'||card.dataset.category===activeGameCategory;const searchMatch=!gameSearchQuery||card.dataset.search.includes(gameSearchQuery);card.hidden=!(categoryMatch&&searchMatch)});document.querySelectorAll('.category-btn').forEach(btn=>btn.classList.toggle('active',btn.dataset.filter===activeGameCategory))}
 function searchGames(value){gameSearchQuery=String(value||'').trim().toLocaleLowerCase('nl-BE');applyCatalogFilters()}
 function filterGames(category){activeGameCategory=category;applyCatalogFilters()}
@@ -392,7 +392,70 @@ async function confirmOldVersion(version){
  }catch(e){alert(e.message||'De toegang kon niet gecontroleerd worden.');}
 }
 function renderHistory(){
- const items=[['3.10.22','Updatepublicatie hersteld en Cars Racing Masters toegevoegd via de officiële Poki-spelpagina','8 december 2026'],['3.9.8','Privé-inbox zonder code, chatbalk, spelers zoeken en accountinstellingen synchroniseren','8 december 2026'],['3.9.7','Privé-inbox zonder aparte inboxcode, spelers zoeken en chatbalk','8 december 2026'],['3.9.0','Spelersmail, chat met wederzijdse toestemming, inboxcode wijzigen en aparte eigenaarcodes','7 december 2026'],['3.8.6','Tijdelijke toestemming voor oudere gameversies en automatische updates standaard na 5 minuten','7 december 2026'],['3.8.0','Update-melding 5 seconden zichtbaar en automatische installatie met instelbare wachttijd','7 december 2026'],['3.7.9','Alle games en knoppen hersteld','7 december 2026'],['3.7.6','Sokoban-levels, algemene feedbackknop en nieuwe inboxcode','7 december 2026'],['3.7.5','Toegangscode voor alle oudere versies en Drive Mad hersteld','7 december 2026'],['3.7.4','Online gebruikersnamen, klassementen en feedback-inbox','7 december 2026'],['3.7.3','Schermvergrendeling, speelbare games en slimmer updatebeheer','7 december 2026'],['3.7.2','Lokale toegangscode en geplande updatevrijgave','7 december 2026'],['3.7.1','JavaScript-syntaxfout hersteld waardoor knoppen weer reageren','7 december 2026'],['3.7.0','Vorige versie','7 december 2026'],['3.2.8','Updatevenster blokkeert de website niet meer','7 december 2026'],['3.2.7','Probleem opgelost waardoor knoppen niet meer reageerden','7 december 2026'],['3.2.6','Nieuwe accounts en updatecontrole verbeterd','7 december 2026'],['3.2.5','Verplichte updates en verbeterde updatecontrole','7 december 2026'],['3.2.4','Updateknop in Instellingen','7 december 2026'],['3.2.3','Drive Mad toegevoegd','7 december 2026'],['3.2.2','Kleine verbeteringen en bugfixes','7 december 2026'],['3.2.1','Update-status en gamecatalogus bijgewerkt','7 december 2026'],['3.2.0','Poki-links vervangen door ingesloten games','7 december 2026'],['3.1.0','Elk spel opent in de ingebouwde speler','7 december 2026'],['3.0.0','Accounts, gastmodus en online opslag','7 december 2026'],['2.9.0','Ingebouwde games en apparaatkeuze','7 december 2026'],['2.8.0','Games openen in de ingebouwde speler','7 december 2026'],['2.7.0','Games openen op hun eigen website','7 december 2026'],['2.6.0','Oudere versies openen vanuit updategeschiedenis','7 december 2026'],['2.5.0','Waarschuwing bij oudere versies','7 december 2026'],['2.4.0','Populaire games en extra instellingen','7 december 2026'],['2.3.0','Games openen in de ingebouwde speler','7 december 2026'],['2.2.0','Vier populaire spellen toegevoegd','7 december 2026'],['2.1.0','Gamecategorieën en filters','7 december 2026'],['2.0.0','Populaire games en instellingen','7 december 2026'],['1.0.0','Eerste versie van GAMING WABSKIE','Eerste websiteversie']];
+ const recent=[
+ ['3.10.23','Versiegeschiedenis uitgebreid, versieteller verbeterd en Cars Racing Masters opent in het ingebouwde speelvenster','8 december 2026'],
+ ['3.10.22','Updatepublicatie hersteld en Cars Racing Masters toegevoegd','8 december 2026'],
+ ['3.10.21','Geometry Dash bijgewerkt en versiecontrole verbeterd','8 december 2026'],
+ ['3.10.20','Geometry Dash bijgewerkt','8 december 2026'],
+ ['3.10.19','Update-instellingen en installatiecontrole verbeterd','8 december 2026'],
+ ['3.10.18','Geometry Dash in het speelvenster toegevoegd','8 december 2026'],
+ ['3.10.17','Verplichte updates en telefoonweergave verbeterd','8 december 2026'],
+ ['3.10.16','Online tellingen consistenter gemaakt','8 december 2026'],
+ ['3.10.15','Instellingen en versieteller toegevoegd','8 december 2026'],
+ ['3.10.14','Probleem met update-installatie opgelost','8 december 2026'],
+ ['3.10.13','Update-meldingen verbeterd','8 december 2026'],
+ ['3.10.12','Spelvoortgang en gamefuncties bijgewerkt','8 december 2026'],
+ ['3.10.11','Gamecatalogus en website verbeterd','8 december 2026'],
+ ['3.10.10','Gamecatalogus en website verbeterd','8 december 2026'],
+ ['3.10.8','Cookie Clicker toegevoegd','8 december 2026'],
+ ['3.10.7','Cookie Clicker en opslag verbeterd','8 december 2026'],
+ ['3.10.6','Tetris-bediening voor aanraken verbeterd','8 december 2026'],
+ ['3.10.5','Algemene verbeteringen','8 december 2026'],
+ ['3.10.4','Algemene verbeteringen','8 december 2026'],
+ ['3.10.3','Algemene verbeteringen','8 december 2026'],
+ ['3.10.2','Terugknop voor oudere versies toegevoegd','8 december 2026'],
+ ['3.10.1','Online teller verbeterd','8 december 2026'],
+ ['3.10.0','Nieuwe versie met verbeteringen','8 december 2026'],
+ ['3.9.9','Website en accounts verbeterd','8 december 2026']
+ ];
+ const previous=[
+ ['3.9.8','Privé-inbox zonder code, chatbalk, spelers zoeken en accountinstellingen synchroniseren','8 december 2026'],
+ ['3.9.7','Privé-inbox zonder aparte inboxcode, spelers zoeken en chatbalk','8 december 2026'],
+ ['3.9.0','Spelersmail, chat met wederzijdse toestemming, inboxcode wijzigen en aparte eigenaarcodes','7 december 2026'],
+ ['3.8.6','Tijdelijke toestemming voor oudere gameversies en automatische updates standaard na 5 minuten','7 december 2026'],
+ ['3.8.0','Update-melding 5 seconden zichtbaar en automatische installatie met instelbare wachttijd','7 december 2026'],
+ ['3.7.9','Alle games en knoppen hersteld','7 december 2026'],
+ ['3.7.6','Sokoban-levels, algemene feedbackknop en nieuwe inboxcode','7 december 2026'],
+ ['3.7.5','Toegangscode voor alle oudere versies en Drive Mad hersteld','7 december 2026'],
+ ['3.7.4','Online gebruikersnamen, klassementen en feedback-inbox','7 december 2026'],
+ ['3.7.3','Schermvergrendeling, speelbare games en slimmer updatebeheer','7 december 2026'],
+ ['3.7.2','Lokale toegangscode en geplande updatevrijgave','7 december 2026'],
+ ['3.7.1','JavaScript-syntaxfout hersteld waardoor knoppen weer reageren','7 december 2026'],
+ ['3.7.0','Vorige versie','7 december 2026'],
+ ['3.2.8','Updatevenster blokkeert de website niet meer','7 december 2026'],
+ ['3.2.7','Probleem opgelost waardoor knoppen niet meer reageerden','7 december 2026'],
+ ['3.2.6','Nieuwe accounts en updatecontrole verbeterd','7 december 2026'],
+ ['3.2.5','Verplichte updates en verbeterde updatecontrole','7 december 2026'],
+ ['3.2.4','Updateknop in Instellingen','7 december 2026'],
+ ['3.2.3','Drive Mad toegevoegd','7 december 2026'],
+ ['3.2.2','Kleine verbeteringen en bugfixes','7 december 2026'],
+ ['3.2.1','Update-status en gamecatalogus bijgewerkt','7 december 2026'],
+ ['3.2.0','Poki-links vervangen door ingesloten games','7 december 2026'],
+ ['3.1.0','Elk spel opent in de ingebouwde speler','7 december 2026'],
+ ['3.0.0','Accounts, gastmodus en online opslag','7 december 2026'],
+ ['2.9.0','Ingebouwde games en apparaatkeuze','7 december 2026'],
+ ['2.8.0','Games openen in de ingebouwde speler','7 december 2026'],
+ ['2.7.0','Games openen op hun eigen website','7 december 2026'],
+ ['2.6.0','Oudere versies openen vanuit updategeschiedenis','7 december 2026'],
+ ['2.5.0','Waarschuwing bij oudere versies','7 december 2026'],
+ ['2.4.0','Populaire games en extra instellingen','7 december 2026'],
+ ['2.3.0','Games openen in de ingebouwde speler','7 december 2026'],
+ ['2.2.0','Vier populaire spellen toegevoegd','7 december 2026'],
+ ['2.1.0','Gamecategorieën en filters','7 december 2026'],
+ ['2.0.0','Populaire games en instellingen','7 december 2026'],
+ ['1.0.0','Eerste versie van GAMING WABSKIE','Eerste websiteversie']
+ ];
+ const items=[...recent,...previous];
  document.getElementById('historyList').innerHTML=items.map(x=>'<div class="history-item"><b>Versie '+x[0]+' · '+x[1]+'</b><p class="muted">'+x[2]+'</p>'+(x[0]===APP_VERSION?'<span class="status">Actieve versie</span>':(ARCHIVED_VERSIONS.includes(x[0])?'<button class="close" onclick="confirmOldVersion(\''+x[0]+'\')">Versie '+x[0]+' openen</button>':'<span class="muted">Archief nog niet beschikbaar</span>'))+'</div>').join('');
  document.getElementById('currentVersion').textContent=APP_VERSION;
 }
