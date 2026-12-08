@@ -1,11 +1,11 @@
 {
-  "version": "3.10.27",
-  "title": "GAMING WABSKIE 3.10.27",
-  "description": "Info per game, Geometry Dash-laadfallback en betrouwbaardere online sessieteller.",
+  "version": "3.10.28",
+  "title": "Unblocked School Games 3.10.28",
+  "description": "Nieuwe naam en logo, PolyTrack toegevoegd en betere vindbaarheid in zoekmachines.",
   "date": "2026-12-08",
   "changelog": [
-    "Info-knop bij elke game en in het speelvenster, met gamegegevens en uitleg van het eigenaarskroontje en staff-schildje.",
-    "Geometry Dash blijft ingesloten via de oorspronkelijke Web Dashers-pagina en toont een duidelijke fallback als het laden bij een browser niet lukt.",
-    "De online teller gebruikt één actieve browsersessie per browserprofiel, ook bij meerdere tabbladen. Bij een serverstoring toont hij geen verzonnen aantal."
+    "De website heet nu Unblocked School Games en heeft een nieuw eigen logo en favicon.",
+    "Drive Mad (Poki-exclusive) is vervangen door PolyTrack via een niet-Poki-spelpagina, met een link naar CrazyGames als de ingesloten speler niet werkt.",
+    "Zoekmetadata, canonical URL, gestructureerde WebSite-gegevens, robots.txt en sitemap.xml toegevoegd. Google bepaalt zelf de indexering en positie."
   ]
 }
