@@ -202,7 +202,7 @@ async function deletePlayerMessage(id){if(!confirm('Dit privébericht verwijdere
 
 
 
-const APP_VERSION='3.10.8';
+const APP_VERSION='3.10.9';
 const SUPABASE_URL='https://gzwaqydfrfipuwnprcxa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cvNTIZGarxLDUYXkBIOboA_PnJy8wJN';
 let supabaseClient=null,currentUser=null,gwChatUsername=null,saveTimer=null,saveIntervalSeconds=Number(localStorage.getItem('gw_save_interval')||300),saveBusy=false,saveQueued=false,authReady=false;
@@ -291,6 +291,7 @@ function showToast(message){const t=document.getElementById('toast');t.textConte
 
 const catalogGames=[
 {n:'Cookie Clicker',e:'🍪',c:'casual',d:'Bak koekjes, koop upgrades en verdien steeds meer koekjes per seconde.',u:'gw-cookie-clicker',p:'',by:'GAMING WABSKIE'},
+{n:'Geometry Dash',e:'🔷',c:'arcade',d:'Spring op het ritme door levels in de Geometry Dash-webport (versie 2.2091). Ook met touchscreen.',u:'https://gd-webport.pages.dev/',p:'https://ale720.itch.io/geometry-dash-webport',by:'Ale7208 · onofficiële webport'},
 {n:'Drive Mad',e:'🚙',c:'racing',d:'Rijd met je auto over hindernissen en probeer rechtop de finish te halen.',u:'https://gamesofyear.com/embed/drive-mad/',p:'https://gamesofyear.com/game/drive-mad/',by:'DrivingGames.io'},
 {n:'Tetris',e:'🧱',c:'puzzle',d:'Maak volledige rijen met vallende blokken.',u:'https://playbolt.app/play/tetris/',p:'https://playbolt.app/',by:'PlayBolt'},
 {n:'Breakout',e:'🏓',c:'arcade',d:'Stuiter de bal en breek alle blokken.',u:'https://playbolt.app/play/breakout/',p:'https://playbolt.app/',by:'PlayBolt'},
