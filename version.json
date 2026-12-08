@@ -1,14 +1,11 @@
 {
-  "version": "3.10.7",
-  "title": "GAMING WABSKIE 3.10.7",
-  "description": "Nieuw eigen Cookie Clicker-spel met upgrades en automatische koekjesproductie.",
+  "version": "3.10.8",
+  "title": "GAMING WABSKIE 3.10.8",
+  "description": "Accountgebonden melding wanneer een nieuwe website-update klaarstaat.",
   "date": "2026-12-08",
   "changelog": [
-    "Nieuw eigen Cookie Clicker-spel toegevoegd aan de catalogus",
-    "Klik op een groot koekje om koekjes te verdienen",
-    "Koop cursors, oma's, boerderijen, fabrieken en banken voor automatische productie",
-    "Upgrade je klik om meer koekjes per tik te verdienen",
-    "Koekjes en upgrades worden automatisch op dit apparaat bewaard",
-    "Aangepaste aanraakbediening voor telefoons"
+    "Je account krijgt nu een melding wanneer een nieuwe versie van GAMING WABSKIE is geladen terwijl je offline was",
+    "De melding verschijnt bij je volgende aanmelding en wordt per account en versie bijgehouden",
+    "Updatecontrole blijft werken wanneer de website actief is"
   ]
 }
