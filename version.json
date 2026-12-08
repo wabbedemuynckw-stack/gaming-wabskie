@@ -1,11 +1,12 @@
 {
-  "version": "3.10.10",
-  "title": "GAMING WABSKIE 3.10.10",
-  "description": "Geometry Dash opent via de speelpagina van de maker in een nieuw tabblad; oude niet-bereikbare iframe-link verwijderd.",
+  "version": "3.10.11",
+  "title": "GAMING WABSKIE 3.10.11",
+  "description": "Zoekbalk toegevoegd aan de gamecatalogus; zoeken werkt samen met categorie-filters.",
   "date": "2026-12-08",
   "changelog": [
-    "Geometry Dash niet langer laden via de onbereikbare ingebedde Cloudflare-pagina",
-    "Nieuwe duidelijke startknop naar de speelpagina van de webport-maker",
-    "Game opent in een nieuw tabblad voor betere compatibiliteit"
+    "Zoekbalk toegevoegd boven de catalogus met alle games",
+    "Zoeken op gamenaam, beschrijving en categorie",
+    "Zoekresultaten combineren correct met categorie-filters",
+    "Mobielvriendelijk invoerveld met touchscreenondersteuning"
   ]
 }
