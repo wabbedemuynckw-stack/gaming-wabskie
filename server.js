@@ -43,6 +43,8 @@ async function initDb(){
     CREATE TABLE IF NOT EXISTS player_presence(user_id text PRIMARY KEY,total_seconds bigint NOT NULL DEFAULT 0 CHECK(total_seconds>=0),last_seen timestamptz NOT NULL DEFAULT now());
     ALTER TABLE player_presence DROP CONSTRAINT IF EXISTS player_presence_user_id_fkey;
     CREATE INDEX IF NOT EXISTS player_presence_last_seen ON player_presence(last_seen DESC);
+    CREATE TABLE IF NOT EXISTS site_version_presence(session_id text PRIMARY KEY,version text NOT NULL,last_seen timestamptz NOT NULL DEFAULT now());
+    CREATE INDEX IF NOT EXISTS site_version_presence_seen ON site_version_presence(last_seen DESC);
     CREATE TABLE IF NOT EXISTS game_feedback(
       id bigserial PRIMARY KEY,
       user_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,
@@ -304,6 +306,8 @@ app.post('/api/profile',auth,async(req,res)=>{
 });
 app.post('/api/presence',auth,async(req,res)=>{const q=await pool.query(`INSERT INTO player_presence(user_id,total_seconds,last_seen) VALUES($1,0,now()) ON CONFLICT(user_id) DO UPDATE SET total_seconds=player_presence.total_seconds+CASE WHEN player_presence.last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-player_presence.last_seen)))::bigint)) ELSE 0 END,last_seen=now() RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({total_seconds:q.rows[0].total_seconds})});
 app.post('/api/presence/offline',auth,async(req,res)=>{const q=await pool.query(`UPDATE player_presence SET total_seconds=total_seconds+CASE WHEN last_seen>now()-interval '90 seconds' THEN LEAST(60,GREATEST(0,FLOOR(EXTRACT(EPOCH FROM(now()-last_seen)))::bigint)) ELSE 0 END,last_seen=now()-interval '91 seconds' WHERE user_id=$1 RETURNING total_seconds::text`,[req.player.id]);res.set('Cache-Control','no-store');res.json({ok:true,total_seconds:q.rows[0]?.total_seconds||'0'})});
+app.post('/api/version-presence',async(req,res)=>{const sessionId=String(req.body?.sessionId||''),version=String(req.body?.version||'');if(!/^[A-Za-z0-9_-]{16,80}$/.test(sessionId)||!/^[0-9]+\.[0-9]+\.[0-9]+$/.test(version))return res.status(400).json({error:'Ongeldige versie-aanwezigheid.'});await pool.query('INSERT INTO site_version_presence(session_id,version,last_seen) VALUES($1,$2,now()) ON CONFLICT(session_id) DO UPDATE SET version=EXCLUDED.version,last_seen=now()',[sessionId,version]);res.set('Cache-Control','no-store');res.json({ok:true})});
+app.get('/api/version-presence',async(req,res)=>{const q=await pool.query("SELECT version,count(*)::int AS count FROM site_version_presence WHERE last_seen>now()-interval '90 seconds' GROUP BY version ORDER BY version DESC");res.set('Cache-Control','no-store');res.json({versions:q.rows})});
 app.get('/api/online-leaderboard',async(req,res)=>{const q=await pool.query(`SELECT p.username,pp.total_seconds::text AS score,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff FROM player_presence pp JOIN player_profiles p ON p.user_id=pp.user_id ORDER BY pp.total_seconds DESC,p.username ASC LIMIT 50`);const online=await pool.query(`SELECT count(*)::int AS count FROM player_presence WHERE last_seen>now()-interval '90 seconds'`);res.set('Cache-Control','no-store');res.json({rows:q.rows,online_count:online.rows[0].count})});
 app.get('/api/leaderboard',async(req,res)=>{
   const game=String(req.query.game||'');
