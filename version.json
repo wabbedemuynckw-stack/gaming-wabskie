@@ -1,11 +1,11 @@
 {
-  "version": "3.9.4",
-  "title": "GAMING WABSKIE 3.9.3",
-  "description": "Duidelijkere navigatie en overzichtelijkere instellingen.",
-  "date": "2026-12-07",
+  "version": "3.9.5",
+  "title": "GAMING WABSKIE 3.9.5",
+  "description": "Oudere versies openen nu correct en blijven op hun gekozen versie.",
+  "date": "2026-12-08",
   "changelog": [
-    "Duidelijke navigatie naar Onze games, Alle games, Klassementen en Community",
-    "De gamecatalogus heeft een duidelijkere uitleg",
-    "Instellingen zijn gegroepeerd in Uiterlijk, Updates, Account en privacy en Geavanceerd"
+    "Oudere versies openen alleen als er een echt archiefbestand bestaat",
+    "Oudere versies blijven op hun gekozen versie en worden niet automatisch naar de nieuwste versie doorgestuurd",
+    "Versies zonder opgeslagen archief worden duidelijk als niet beschikbaar getoond"
   ]
 }
