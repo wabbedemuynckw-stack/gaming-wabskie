@@ -1,11 +1,11 @@
 {
-  "version": "3.10.8",
-  "title": "GAMING WABSKIE 3.10.8",
-  "description": "Accountgebonden melding wanneer een nieuwe website-update klaarstaat.",
+  "version": "3.10.9",
+  "title": "GAMING WABSKIE 3.10.9",
+  "description": "Geometry Dash-webport toegevoegd aan de spellencatalogus.",
   "date": "2026-12-08",
   "changelog": [
-    "Je account krijgt nu een melding wanneer een nieuwe versie van GAMING WABSKIE is geladen terwijl je offline was",
-    "De melding verschijnt bij je volgende aanmelding en wordt per account en versie bijgehouden",
-    "Updatecontrole blijft werken wanneer de website actief is"
+    "Geometry Dash-webport versie 2.2091 toegevoegd aan de spellencatalogus",
+    "Touchscreenbediening beschikbaar via de externe webport",
+    "Bronvermelding en rechtstreekse openingslink toegevoegd"
   ]
 }
