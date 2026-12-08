@@ -1,13 +1,14 @@
 {
-  "version": "3.10.6",
-  "title": "GAMING WABSKIE 3.10.6",
-  "description": "Tetris heeft nu een eigen telefoonvriendelijke versie met grote aanraakknoppen.",
+  "version": "3.10.7",
+  "title": "GAMING WABSKIE 3.10.7",
+  "description": "Nieuw eigen Cookie Clicker-spel met upgrades en automatische koekjesproductie.",
   "date": "2026-12-08",
   "changelog": [
-    "Tetris vervangen door een eigen speelbare versie in Gaming Wabskie",
-    "Grote aanraakknoppen voor links, rechts, draaien, omlaag en snel laten vallen",
-    "Tetris werkt op telefoon zonder afhankelijk te zijn van toetsenbordbediening van een externe game",
-    "Bestaande eigen spellen nagekeken: 2048 met vegen, Sokoban met richtingsknoppen en klikspellen met aanraken",
-    "Externe ingesloten spellen blijven afhankelijk van de aanraakbediening die hun uitgever aanbiedt"
+    "Nieuw eigen Cookie Clicker-spel toegevoegd aan de catalogus",
+    "Klik op een groot koekje om koekjes te verdienen",
+    "Koop cursors, oma's, boerderijen, fabrieken en banken voor automatische productie",
+    "Upgrade je klik om meer koekjes per tik te verdienen",
+    "Koekjes en upgrades worden automatisch op dit apparaat bewaard",
+    "Aangepaste aanraakbediening voor telefoons"
   ]
 }
