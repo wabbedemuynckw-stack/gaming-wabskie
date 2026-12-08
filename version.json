@@ -1,11 +1,11 @@
 {
-  "version": "3.10.33",
-  "title": "Unblocked School Games 3.10.33",
-  "description": "Het volledige neon gaminglogo wordt gebruikt in de header, bij de gamejoystick en als browsertabbladicoon.",
+  "version": "3.10.34",
+  "title": "Unblocked School Games 3.10.34",
+  "description": "PolyTrack opent rechtstreeks op de officiële website van Kodub omdat die website insluiten in andere sites weigert.",
   "date": "2026-12-08",
   "changelog": [
-    "Hetzelfde volledige logo staat nu ook op de plek van de gamejoystick bovenaan de startpagina.",
-    "Het browsertabblad gebruikt hetzelfde logo met vernieuwde cacheversie.",
-    "Headerlogo, startpagina-logo en tabbladicoon verwijzen allemaal naar hetzelfde SVG-bestand."
+    "PolyTrack opent nu rechtstreeks in een nieuw tabblad op de officiële Kodub-website.",
+    "Geen vastlopend of leeg ingesloten PolyTrack-venster meer wanneer de maker iframe-weergave blokkeert.",
+    "Andere games blijven zoals voordien in het ingebouwde speelvenster werken."
   ]
 }
