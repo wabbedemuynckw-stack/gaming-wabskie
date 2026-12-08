@@ -1,12 +1,13 @@
 {
-  "version": "3.9.7",
-  "title": "GAMING WABSKIE 3.9.7",
-  "description": "Privé-inbox zonder aparte inboxcode, duidelijkere spelerszoekbalk en chatbalk.",
+  "version": "3.9.8",
+  "title": "GAMING WABSKIE 3.9.8",
+  "description": "Chat- en inboxverbeteringen en accountinstellingen die tussen apparaten synchroniseren.",
   "date": "2026-12-08",
   "changelog": [
-    "Aparte persoonlijke inboxcodes verwijderd; de privé-inbox werkt via je account",
+    "Privé-inbox zonder aparte persoonlijke inboxcode; inbox werkt via je account",
     "Duidelijke zoekbalk om spelers op gebruikersnaam te vinden",
-    "Chat heeft nu een vaste berichtbalk met verzendknop en Enter-toets",
-    "Chatgeschiedenis heeft een eigen scrollbaar venster"
+    "Chatbalk met verzendknop en Enter-toets plus scrollbare chatgeschiedenis",
+    "Thema- en update-instellingen worden aan je account gekoppeld en op andere apparaten geladen",
+    "Instellingen van een nieuw account worden ook opgeslagen voor gebruik op andere apparaten"
   ]
 }
