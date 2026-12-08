@@ -1,12 +1,12 @@
 {
-  "version": "3.10.13",
-  "title": "GAMING WABSKIE 3.10.13",
-  "description": "Updateberichten zijn nu verplicht voor iedereen die Gaming Wabskie open heeft.",
+  "version": "3.10.14",
+  "title": "GAMING WABSKIE 3.10.14",
+  "description": "De knop Update game haalt nu de nieuwste websitebestanden op, controleert de gepubliceerde versie en herlaadt daarna de game.",
   "date": "2026-12-08",
   "changelog": [
-    "Alle bezoekers krijgen automatisch een duidelijke melding zodra een nieuwe update beschikbaar is.",
-    "Update-meldingen kunnen niet meer worden uitgeschakeld.",
-    "De website controleert automatisch elke 10 seconden op nieuwe versies, ook wanneer de website al openstaat.",
-    "Bij het openen van de website wordt altijd gecontroleerd of er een update klaarstaat."
+    "De knop Update game installeert nu de nieuwste gepubliceerde websiteversie in plaats van alleen dezelfde pagina opnieuw te openen.",
+    "Voor het herladen wordt gecontroleerd of de nieuwste versie echt beschikbaar is.",
+    "Als de publicatie nog bezig is, krijgt de speler een duidelijke melding en kan die opnieuw proberen.",
+    "De updateknop in Instellingen voert de update rechtstreeks uit."
   ]
 }
