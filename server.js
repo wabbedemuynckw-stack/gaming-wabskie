@@ -320,20 +320,6 @@ app.patch('/api/admin/drive-mad/levels/:id',adminOnly,async(req,res)=>{
 });
 
 app.post('/api/version-requests',auth,async(req,res)=>{const version=String(req.body?.version||'').trim(),reason=String(req.body?.reason||'').trim();if(!/^\d+\.\d+\.\d+$/.test(version)||reason.length<8||reason.length>500)return res.status(400).json({error:'Vul een versie zoals 3.7.0 en een reden van 8 tot 500 tekens in.'});const p=await pool.query('SELECT username FROM player_profiles WHERE user_id=$1',[req.player.id]);if(!p.rowCount)return res.status(409).json({error:'Kies eerst je unieke gebruikersnaam.'});const recent=await pool.query("SELECT 1 FROM version_requests WHERE user_id=$1 AND created_at>now()-interval '24 hours' LIMIT 1",[req.player.id]);if(recent.rowCount)return res.status(429).json({error:'Je kunt één verzoek per 24 uur sturen.'});const q=await pool.query('INSERT INTO version_requests(user_id,username,requested_version,reason) VALUES($1,$2,$3,$4) RETURNING id',[req.player.id,p.rows[0].username,version,reason]);res.json({ok:true,id:q.rows[0].id})});
-app.get('/api/my-inbox-code',auth,async(req,res)=>{
-  let q=await pool.query('SELECT code_hint FROM player_inbox_codes WHERE user_id=$1',[req.player.id]);
-  if(q.rowCount){res.set('Cache-Control','no-store');return res.json({hasCode:true,hint:q.rows[0].code_hint});}
-  const code=String(crypto.randomInt(0,10000000000)).padStart(10,'0'),hash=crypto.createHash('sha256').update(code).digest('hex'),hint=code.slice(-4);
-  const inserted=await pool.query('INSERT INTO player_inbox_codes(user_id,code_hash,code_hint) VALUES($1,$2,$3) ON CONFLICT(user_id) DO NOTHING RETURNING code_hint',[req.player.id,hash,hint]);
-  if(inserted.rowCount){res.set('Cache-Control','no-store');return res.json({hasCode:true,code,hint,generated:true});}
-  q=await pool.query('SELECT code_hint FROM player_inbox_codes WHERE user_id=$1',[req.player.id]);res.set('Cache-Control','no-store');res.json({hasCode:true,hint:q.rows[0].code_hint});
-});
-app.patch('/api/my-inbox-code',auth,async(req,res)=>{
-  const code=String(req.body?.code||'').trim();if(!/^[A-Za-z0-9_-]{6,32}$/.test(code))return res.status(400).json({error:'Kies een code van 6 tot 32 tekens met letters, cijfers, _ of -.'});
-  const hash=crypto.createHash('sha256').update(code).digest('hex'),hint=code.slice(-4);
-  await pool.query(`INSERT INTO player_inbox_codes(user_id,code_hash,code_hint) VALUES($1,$2,$3) ON CONFLICT(user_id) DO UPDATE SET code_hash=EXCLUDED.code_hash,code_hint=EXCLUDED.code_hint,updated_at=now()`,[req.player.id,hash,hint]);
-  res.json({ok:true,hint});
-});
 app.get('/api/messages',auth,async(req,res)=>{
   const q=await pool.query(`SELECT id,sender_name,subject,message,created_at,read_at FROM player_messages WHERE user_id=$1 ORDER BY created_at DESC LIMIT 100`,[req.player.id]);
   res.json({rows:q.rows});
