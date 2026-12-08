@@ -1,10 +1,10 @@
 {
-  "version": "3.10.39",
-  "title": "Unblocked School Games 3.10.39",
-  "description": "Updatecontrole hersteld: de websiteversie en updateversie komen nu overeen.",
+  "version": "3.10.41",
+  "title": "Unblocked School Games 3.10.41",
+  "description": "Het logo linksboven in de navigatiebalk is verwijderd.",
   "date": "2026-12-08",
   "changelog": [
-    "Oorzaak opgelost waardoor de updateknop bleef melden dat de nieuwe versie nog niet volledig gepubliceerd was.",
-    "De interne websiteversie en version.json zijn gelijkgetrokken naar 3.10.39."
+    "Het logo linksboven in de navigatiebalk is verwijderd; het logo in de hoofdpagina blijft behouden.",
+    "Geen multiplayergames toegevoegd zolang echte realtime-multiplayer niet betrouwbaar beschikbaar en getest is."
   ]
 }
