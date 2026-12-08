@@ -1,13 +1,13 @@
 {
-  "version": "3.10.15",
-  "title": "GAMING WABSKIE 3.10.15",
-  "description": "Instellingen werken opnieuw en bovenaan zie je hoeveel actieve spelers elke versie gebruiken.",
+  "version": "3.10.16",
+  "title": "GAMING WABSKIE 3.10.16",
+  "description": "Instellingen werken opnieuw en de online teller toont samen met de actieve versies één consistent totaal.",
   "date": "2026-12-08",
   "changelog": [
     "De Instellingen-knop opent opnieuw zonder JavaScript-fouten.",
     "Instellingen herstellen werkt opnieuw met de verplichte updatecontrole.",
-    "Naast het online aantal staat nu hoeveel actieve spelers elke versie gebruiken.",
+    "Naast het online aantal staat hoeveel actieve spelers elke versie gebruiken.",
     "Versies zonder actieve spelers worden automatisch verborgen.",
-    "Versieaantallen worden elke 30 seconden bijgewerkt en tellen ook bezoekers zonder account mee."
+    "De online teller en versieaantallen gebruiken hetzelfde actuele totaal, ook voor bezoekers zonder account."
   ]
 }
