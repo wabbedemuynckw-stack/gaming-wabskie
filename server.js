@@ -90,7 +90,9 @@ async function initDb(){
     CREATE TABLE IF NOT EXISTS player_contacts(user_a text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,user_b text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,created_at timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(user_a,user_b),CHECK(user_a<user_b));
     CREATE TABLE IF NOT EXISTS player_chat_messages(id bigserial PRIMARY KEY,sender_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,recipient_id text NOT NULL REFERENCES player_profiles(user_id) ON DELETE CASCADE,message text NOT NULL,created_at timestamptz NOT NULL DEFAULT now(),read_at timestamptz,CHECK(sender_id<>recipient_id));
     CREATE INDEX IF NOT EXISTS player_chat_messages_pair ON player_chat_messages(sender_id,recipient_id,created_at DESC);
+    CREATE TABLE IF NOT EXISTS player_update_notices(user_id text PRIMARY KEY,last_notified_version text NOT NULL,updated_at timestamptz NOT NULL DEFAULT now());
   `);
+  await pool.query(`INSERT INTO player_update_notices(user_id,last_notified_version) SELECT user_id,'3.10.7' FROM player_profiles ON CONFLICT(user_id) DO NOTHING`);
 }
 async function auth(req,res,next){
   try{
@@ -167,6 +169,27 @@ app.get('/health',(req,res)=>res.json({ok:true,service:'gaming-wabskie-api'}));
 app.get('/api/profile',auth,async(req,res)=>{
   const q=await pool.query('SELECT p.username,p.created_at,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff FROM player_profiles p WHERE p.user_id=$1',[req.player.id]);
   res.json({profile:q.rows[0]||null});
+});
+app.post('/api/update-notice/check',auth,async(req,res)=>{
+  const version=String(req.body?.version||'').trim();
+  if(!/^\\d+\\.\\d+\\.\\d+$/.test(version))return res.status(400).json({error:'Ongeldig versienummer.'});
+  const client=await pool.connect();
+  try{
+    await client.query('BEGIN');
+    let q=await client.query('SELECT last_notified_version FROM player_update_notices WHERE user_id=$1 FOR UPDATE',[req.player.id]);
+    if(!q.rowCount){
+      await client.query('INSERT INTO player_update_notices(user_id,last_notified_version) VALUES($1,$2)',[req.player.id,version]);
+      await client.query('COMMIT');
+      return res.json({notify:false,version});
+    }
+    const previous=q.rows[0].last_notified_version;
+    const notify=previous!==version;
+    if(notify)await client.query('UPDATE player_update_notices SET last_notified_version=$2,updated_at=now() WHERE user_id=$1',[req.player.id,version]);
+    await client.query('COMMIT');
+    res.set('Cache-Control','no-store');
+    res.json({notify,previous_version:previous,version});
+  }catch(e){await client.query('ROLLBACK');console.error('Update notice check',e);res.status(500).json({error:'Updatebericht kon niet worden gecontroleerd.'});}
+  finally{client.release();}
 });
 app.post('/api/owner/claim',auth,ownerPrivateOnly,async(req,res)=>{
   const p=await pool.query('SELECT 1 FROM player_profiles WHERE user_id=$1',[req.player.id]);
