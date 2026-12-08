@@ -1,9 +1,10 @@
 {
-  "version": "3.10.35",
-  "title": "Unblocked School Games 3.10.35",
-  "description": "PolyTrack opent rechtstreeks op de officiële website van Kodub omdat die website insluiten in andere sites weigert.",
+  "version": "3.10.36",
+  "title": "Unblocked School Games 3.10.36",
+  "description": "PolyTrack opent nu opnieuw in het ingebouwde spelvenster via een host die de game als iframe aanbiedt.",
   "date": "2026-12-08",
   "changelog": [
-    "Het logo bovenaan de website is iets groter gemaakt op computer en telefoon."
+    "PolyTrack wordt weer in Gaming Wabskie zelf geopend en niet meer in een nieuw tabblad.",
+    "De PolyTrack-speler gebruikt een andere host omdat de officiële Kodub-pagina insluiten weigert."
   ]
 }
