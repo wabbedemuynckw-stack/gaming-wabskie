@@ -1,11 +1,11 @@
 {
-  "version": "3.10.20",
-  "title": "GAMING WABSKIE 3.10.20",
-  "description": "Geometry Dash gebruikt nu de officiële browserdemo van RobTop in het spelvenster.",
+  "version": "3.10.21",
+  "title": "GAMING WABSKIE 3.10.21",
+  "description": "Geometry Dash bevat nu de 22 hoofdlevels via Web Dashers en versieaantallen worden correct getoond.",
   "date": "2026-12-08",
   "changelog": [
-    "Geometry Dash gebruikt niet langer de onbereikbare gd-webport.pages.dev-host.",
-    "Het spelvenster laadt nu de officiële Geometry Dash-browserdemo op geometrydash.com.",
-    "De demo bevat Stereo Madness (level 1); dit is niet de volledige Geometry Dash-versie."
+    "Geometry Dash gebruikt nu Web Dashers met de 22 hoofdlevels; de Tower is niet toegevoegd.",
+    "De versieaantallen staan bovenaan op pc en versies met 0 spelers worden verborgen.",
+    "De teller vernieuwt elke 5 seconden en blijft verborgen in telefoonweergave."
   ]
 }
