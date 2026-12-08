@@ -1,11 +1,11 @@
 {
-  "version": "3.10.25",
-  "title": "GAMING WABSKIE 3.10.25",
-  "description": "Eigen City Racer en automatische apparaatdetectie.",
+  "version": "3.10.26",
+  "title": "GAMING WABSKIE 3.10.26",
+  "description": "Volledig versiearchief met toegang tot oudere releases.",
   "date": "2026-12-08",
   "changelog": [
-    "Cars Racing Masters is vervangen door Wabskie City Racer: een eigen racespel dat rechtstreeks in Gaming Wabskie speelbaar is, met toetsenbord- en aanraakbediening.",
-    "De website herkent automatisch of je een telefoon of pc/laptop gebruikt. Een verkeerde handmatige apparaatkeuze wordt automatisch gecorrigeerd.",
-    "De apparaatcontrole wordt opnieuw uitgevoerd wanneer je het scherm draait, het venster verandert of terugkeert naar de website."
+    "Het archief bevat nu echte bewaarde websiteversies van 3.7.7 tot en met 3.10.24, naast de bestaande oudere versies.",
+    "De versiegeschiedenis toont alle beschikbare releases en elke gearchiveerde versie kan afzonderlijk worden geopend met de toegangscode.",
+    "Oudere versies blijven in het archief en tonen een vaste knop om terug te keren naar de nieuwste versie. Updates worden niet automatisch uitgevoerd terwijl je een archiefversie gebruikt."
   ]
 }

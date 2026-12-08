@@ -203,7 +203,7 @@ async function deletePlayerMessage(id){if(!confirm('Dit privébericht verwijdere
 
 
 
-const APP_VERSION='3.10.25';
+const APP_VERSION='3.10.26';
 const SUPABASE_URL='https://gzwaqydfrfipuwnprcxa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cvNTIZGarxLDUYXkBIOboA_PnJy8wJN';
 let supabaseClient=null,currentUser=null,gwChatUsername=null,saveTimer=null,saveIntervalSeconds=Number(localStorage.getItem('gw_save_interval')||300),saveBusy=false,saveQueued=false,authReady=false;
@@ -392,7 +392,7 @@ function scheduleAutoInstall(){clearTimeout(autoInstallTimer);if(!authReady||doc
 function toggleStartup(){checkOnStartup=true;localStorage.setItem('gw_check_startup','true');document.getElementById('startupSwitch')?.classList.add('on');showToast('Updatecontrole bij openen is verplicht.')}
 function toggleNotices(){updateNotices=true;localStorage.setItem('gw_update_notices','true');document.getElementById('noticeSwitch')?.classList.add('on');showToast('Update-meldingen zijn verplicht en kunnen niet worden uitgeschakeld.')}
 function resetUpdateSettings(){autoUpdates=true;checkOnStartup=true;updateNotices=true;updateInterval=1/6;autoUpdateDelay=5;localStorage.setItem('gw_auto_updates','true');localStorage.setItem('gw_check_startup','true');localStorage.setItem('gw_update_notices','true');localStorage.setItem('gw_update_interval','0.1666667');localStorage.setItem('gw_auto_update_delay','5');localStorage.removeItem('gw_auto_update_at');renderSwitch();document.getElementById('autoUpdateDelay').value='5';startUpdateTimer();saveSettingsEverywhere();showToast('Update-instellingen hersteld.')}
-const ARCHIVED_VERSIONS=["1.0.0","2.0.0","2.1.0","2.2.0","2.3.0","2.4.0","2.5.0","2.6.0","2.7.0","2.8.0","2.9.0","3.0.0","3.1.0","3.2.0","3.2.1","3.2.2","3.2.3","3.2.4","3.2.5","3.2.6","3.2.7","3.2.8","3.7.0","3.7.1","3.7.2","3.7.3","3.7.4","3.7.5","3.7.6"];
+const ARCHIVED_VERSIONS=["3.10.25","3.10.24","3.10.23","3.10.22","3.10.21","3.10.20","3.10.19","3.10.18","3.10.17","3.10.16","3.10.15","3.10.14","3.10.13","3.10.12","3.10.11","3.10.10","3.10.9","3.10.8","3.10.7","3.10.6","3.10.5","3.10.4","3.10.3","3.10.2","3.10.1","3.10.0","3.9.9","3.9.8","3.9.7","3.9.6","3.9.5","3.9.4","3.9.3","3.9.2","3.9.1","3.9.0","3.8.6","3.8.5","3.8.4","3.8.3","3.8.2","3.8.1","3.8.0","3.7.9","3.7.8","3.7.7","3.7.6","3.7.5","3.7.4","3.7.3","3.7.2","3.7.1","3.7.0","3.2.8","3.2.7","3.2.6","3.2.5","3.2.4","3.2.3","3.2.2","3.2.1","3.2.0","3.1.0","3.0.0","2.9.0","2.8.0","2.7.0","2.6.0","2.5.0","2.4.0","2.3.0","2.2.0","2.1.0","2.0.0","1.0.0"];
 async function confirmOldVersion(version){
  if(!ARCHIVED_VERSIONS.includes(String(version))){alert('Deze versie is nog niet als echt archief opgeslagen en kan daarom niet geopend worden.');return;}
  const path=version==='1.0.0'?'versions/v1.html':'versions/v'+version+'.html';
@@ -405,73 +405,8 @@ async function confirmOldVersion(version){
  }catch(e){alert(e.message||'De toegang kon niet gecontroleerd worden.');}
 }
 function renderHistory(){
- const recent=[
- ['3.10.25','Eigen City Racer toegevoegd en automatische apparaatdetectie verbeterd','8 december 2026'],
- ['3.10.24','Gedeelde gamecatalogus en fallback voor externe spellen','8 december 2026'],
- ['3.10.23','Versiegeschiedenis uitgebreid, versieteller verbeterd en externe racegame in speelvenster','8 december 2026'],
- ['3.10.22','Updatepublicatie hersteld en Cars Racing Masters toegevoegd','8 december 2026'],
- ['3.10.21','Geometry Dash bijgewerkt en versiecontrole verbeterd','8 december 2026'],
- ['3.10.20','Geometry Dash bijgewerkt','8 december 2026'],
- ['3.10.19','Update-instellingen en installatiecontrole verbeterd','8 december 2026'],
- ['3.10.18','Geometry Dash in het speelvenster toegevoegd','8 december 2026'],
- ['3.10.17','Verplichte updates en telefoonweergave verbeterd','8 december 2026'],
- ['3.10.16','Online tellingen consistenter gemaakt','8 december 2026'],
- ['3.10.15','Instellingen en versieteller toegevoegd','8 december 2026'],
- ['3.10.14','Probleem met update-installatie opgelost','8 december 2026'],
- ['3.10.13','Update-meldingen verbeterd','8 december 2026'],
- ['3.10.12','Spelvoortgang en gamefuncties bijgewerkt','8 december 2026'],
- ['3.10.11','Gamecatalogus en website verbeterd','8 december 2026'],
- ['3.10.10','Gamecatalogus en website verbeterd','8 december 2026'],
- ['3.10.8','Cookie Clicker toegevoegd','8 december 2026'],
- ['3.10.7','Cookie Clicker en opslag verbeterd','8 december 2026'],
- ['3.10.6','Tetris-bediening voor aanraken verbeterd','8 december 2026'],
- ['3.10.5','Algemene verbeteringen','8 december 2026'],
- ['3.10.4','Algemene verbeteringen','8 december 2026'],
- ['3.10.3','Algemene verbeteringen','8 december 2026'],
- ['3.10.2','Terugknop voor oudere versies toegevoegd','8 december 2026'],
- ['3.10.1','Online teller verbeterd','8 december 2026'],
- ['3.10.0','Nieuwe versie met verbeteringen','8 december 2026'],
- ['3.9.9','Website en accounts verbeterd','8 december 2026']
- ];
- const previous=[
- ['3.9.8','Privé-inbox zonder code, chatbalk, spelers zoeken en accountinstellingen synchroniseren','8 december 2026'],
- ['3.9.7','Privé-inbox zonder aparte inboxcode, spelers zoeken en chatbalk','8 december 2026'],
- ['3.9.0','Spelersmail, chat met wederzijdse toestemming, inboxcode wijzigen en aparte eigenaarcodes','7 december 2026'],
- ['3.8.6','Tijdelijke toestemming voor oudere gameversies en automatische updates standaard na 5 minuten','7 december 2026'],
- ['3.8.0','Update-melding 5 seconden zichtbaar en automatische installatie met instelbare wachttijd','7 december 2026'],
- ['3.7.9','Alle games en knoppen hersteld','7 december 2026'],
- ['3.7.6','Sokoban-levels, algemene feedbackknop en nieuwe inboxcode','7 december 2026'],
- ['3.7.5','Toegangscode voor alle oudere versies en Drive Mad hersteld','7 december 2026'],
- ['3.7.4','Online gebruikersnamen, klassementen en feedback-inbox','7 december 2026'],
- ['3.7.3','Schermvergrendeling, speelbare games en slimmer updatebeheer','7 december 2026'],
- ['3.7.2','Lokale toegangscode en geplande updatevrijgave','7 december 2026'],
- ['3.7.1','JavaScript-syntaxfout hersteld waardoor knoppen weer reageren','7 december 2026'],
- ['3.7.0','Vorige versie','7 december 2026'],
- ['3.2.8','Updatevenster blokkeert de website niet meer','7 december 2026'],
- ['3.2.7','Probleem opgelost waardoor knoppen niet meer reageerden','7 december 2026'],
- ['3.2.6','Nieuwe accounts en updatecontrole verbeterd','7 december 2026'],
- ['3.2.5','Verplichte updates en verbeterde updatecontrole','7 december 2026'],
- ['3.2.4','Updateknop in Instellingen','7 december 2026'],
- ['3.2.3','Drive Mad toegevoegd','7 december 2026'],
- ['3.2.2','Kleine verbeteringen en bugfixes','7 december 2026'],
- ['3.2.1','Update-status en gamecatalogus bijgewerkt','7 december 2026'],
- ['3.2.0','Poki-links vervangen door ingesloten games','7 december 2026'],
- ['3.1.0','Elk spel opent in de ingebouwde speler','7 december 2026'],
- ['3.0.0','Accounts, gastmodus en online opslag','7 december 2026'],
- ['2.9.0','Ingebouwde games en apparaatkeuze','7 december 2026'],
- ['2.8.0','Games openen in de ingebouwde speler','7 december 2026'],
- ['2.7.0','Games openen op hun eigen website','7 december 2026'],
- ['2.6.0','Oudere versies openen vanuit updategeschiedenis','7 december 2026'],
- ['2.5.0','Waarschuwing bij oudere versies','7 december 2026'],
- ['2.4.0','Populaire games en extra instellingen','7 december 2026'],
- ['2.3.0','Games openen in de ingebouwde speler','7 december 2026'],
- ['2.2.0','Vier populaire spellen toegevoegd','7 december 2026'],
- ['2.1.0','Gamecategorieën en filters','7 december 2026'],
- ['2.0.0','Populaire games en instellingen','7 december 2026'],
- ['1.0.0','Eerste versie van GAMING WABSKIE','Eerste websiteversie']
- ];
- const items=[...recent,...previous];
- document.getElementById('historyList').innerHTML=items.map(x=>'<div class="history-item"><b>Versie '+x[0]+' · '+x[1]+'</b><p class="muted">'+x[2]+'</p>'+(x[0]===APP_VERSION?'<span class="status">Actieve versie</span>':(ARCHIVED_VERSIONS.includes(x[0])?'<button class="close" onclick="confirmOldVersion(\''+x[0]+'\')">Versie '+x[0]+' openen</button>':'<span class="muted">Archief nog niet beschikbaar</span>'))+'</div>').join('');
+ const items=[["3.10.26","Volledig versiearchief uitgebreid en oudere versies opnieuw toegankelijk","8 december 2026",true],["3.10.25","Eigen City Racer en automatische apparaatdetectie","8 december 2026"],["3.10.24","Gedeelde gamecatalogus en fallback voor externe spellen","8 december 2026"],["3.10.23","Versieteller verbeterd en spelcatalogus bijgewerkt","8 december 2026"],["3.10.22","Updatepublicatie hersteld en racegame toegevoegd","8 december 2026"],["3.10.21","Geometry Dash en versieaantallen verbeterd","8 december 2026"],["3.10.20","Geometry Dash bijgewerkt","8 december 2026"],["3.10.19","Update-instellingen en installatiecontrole verbeterd","8 december 2026"],["3.10.18","Geometry Dash in het speelvenster toegevoegd","8 december 2026"],["3.10.17","Verplichte updates en telefoonweergave verbeterd","8 december 2026"],["3.10.16","Online tellingen consistenter gemaakt","8 december 2026"],["3.10.15","Instellingen en versieteller toegevoegd","8 december 2026"],["3.10.14","Update-installatie hersteld","8 december 2026"],["3.10.13","Update-meldingen verbeterd","8 december 2026"],["3.10.12","Geometry Dash en Cookie Clicker bijgewerkt","8 december 2026"],["3.10.11","Zoeken in de gamecatalogus toegevoegd","8 december 2026"],["3.10.10","Geometry Dash starten verbeterd","8 december 2026"],["3.10.9","Geometry Dash-browsergame toegevoegd","8 december 2026"],["3.10.8","Updateberichten voor accounts toegevoegd","8 december 2026"],["3.10.7","Cookie Clicker toegevoegd","8 december 2026"],["3.10.6","Tetris-bediening voor aanraken verbeterd","8 december 2026"],["3.10.5","Telefoonindeling en aanraakbediening toegevoegd","8 december 2026"],["3.10.4","Privé-inbox en chat verbeterd","8 december 2026"],["3.10.3","Chatcentrum en staff-schildjes toegevoegd","8 december 2026"],["3.10.2","Terugknop naar nieuwste versie toegevoegd","8 december 2026"],["3.10.1","Online teller verbeterd","8 december 2026"],["3.10.0","Toegangscodes en online teller gesynchroniseerd","8 december 2026"],["3.9.9","Online aanwezigheid en spelersstatus verbeterd","8 december 2026"],["3.9.8","Accountinstellingen synchroniseren","8 december 2026"],["3.9.7","Privé-inbox, spelers zoeken en chat verbeterd","8 december 2026"],["3.9.6","Drive Mad-klassement toegevoegd","8 december 2026"],["3.9.5","Navigatie door oudere versies hersteld","8 december 2026"],["3.9.4","Website duidelijker en eenvoudiger gemaakt","7 december 2026"],["3.9.3","Chat en staff-schildjes toegevoegd","7 december 2026"],["3.9.2","Privé-inbox en eigenaarcode toegevoegd","7 december 2026"],["3.9.1","Apparaatopties en toegang tot oudere versies verbeterd","7 december 2026"],["3.9.0","Berichten, contacten en chat toegevoegd","7 december 2026"],["3.8.6","Tijdelijke toegang tot oudere versies en automatische updates","7 december 2026"],["3.8.5","Algemene verbeteringen en bugfixes","7 december 2026"],["3.8.4","Algemene verbeteringen en bugfixes","7 december 2026"],["3.8.3","Toernooien, online tijdklassement en kerstthema","7 december 2026"],["3.8.2","Drive Mad Studio verwijderd en inboxcode toegevoegd","7 december 2026"],["3.8.1","Drive Mad Studio en 2048-toernooi bijgewerkt","7 december 2026"],["3.8.0","Instelbare automatische updates toegevoegd","7 december 2026"],["3.7.9","Alle games hersteld en JavaScript-fouten opgelost","7 december 2026"],["3.7.8","Algemene verbeteringen en bugfixes","7 december 2026"],["3.7.7","Releasegeschiedenis en algemene verbeteringen","7 december 2026"],["3.7.6","Sokoban-levels, feedbackknop en inboxcode","7 december 2026"],["3.7.5","Toegangscode voor oudere versies en Drive Mad hersteld","7 december 2026"],["3.7.4","Gebruikersnamen, klassementen en feedback-inbox","7 december 2026"],["3.7.3","Schermvergrendeling en speelbare games verbeterd","7 december 2026"],["3.7.2","Lokale toegangscode en geplande updatevrijgave","7 december 2026"],["3.7.1","JavaScript-fout hersteld","7 december 2026"],["3.7.0","Vorige versie","7 december 2026"],["3.2.8","Updatevenster verbeterd","7 december 2026"],["3.2.7","Knoppenfout opgelost","7 december 2026"],["3.2.6","Nieuwe accounts en updatecontrole verbeterd","7 december 2026"],["3.2.5","Verplichte updates en updatecontrole verbeterd","7 december 2026"],["3.2.4","Updateknop in Instellingen","7 december 2026"],["3.2.3","Drive Mad toegevoegd","7 december 2026"],["3.2.2","Kleine verbeteringen en bugfixes","7 december 2026"],["3.2.1","Update-status en gamecatalogus bijgewerkt","7 december 2026"],["3.2.0","Poki-links vervangen door ingesloten games","7 december 2026"],["3.1.0","Games openen in de ingebouwde speler","7 december 2026"],["3.0.0","Accounts, gastmodus en online opslag","7 december 2026"],["2.9.0","Ingebouwde games en apparaatkeuze","7 december 2026"],["2.8.0","Games openen in de ingebouwde speler","7 december 2026"],["2.7.0","Games openen op hun eigen website","7 december 2026"],["2.6.0","Oudere versies openen vanuit updategeschiedenis","7 december 2026"],["2.5.0","Waarschuwing bij oudere versies","7 december 2026"],["2.4.0","Populaire games en extra instellingen","7 december 2026"],["2.3.0","Games openen in de ingebouwde speler","7 december 2026"],["2.2.0","Vier populaire spellen toegevoegd","7 december 2026"],["2.1.0","Gamecategorieën en filters","7 december 2026"],["2.0.0","Populaire games en instellingen","7 december 2026"],["1.0.0","Eerste versie van GAMING WABSKIE","Eerste websiteversie"]];
+ document.getElementById('historyList').innerHTML=items.map(x=>'<div class="history-item"><b>Versie '+x[0]+' · '+x[1]+'</b><p class="muted">'+x[2]+'</p>'+(x[0]===APP_VERSION?'<span class="status">Actieve versie</span>':(ARCHIVED_VERSIONS.includes(x[0])?'<button class="close" onclick="confirmOldVersion(\''+x[0]+'\')">Versie '+x[0]+' openen</button>':'<span class="muted">Archief niet beschikbaar</span>'))+'</div>').join('');
  document.getElementById('currentVersion').textContent=APP_VERSION;
 }
 function updateReleaseCountdown(){const el=document.getElementById('releaseCountdown');if(!el)return;const at=manifest?.available_at?new Date(manifest.available_at).getTime():0,left=at-Date.now();if(at&&left>0){const mins=Math.floor(left/60000),secs=Math.floor(left%60000/1000);el.textContent='Update wordt klaar over '+mins+':'+String(secs).padStart(2,'0')+'.';}else{el.textContent=manifest?.version&&compareVersions(manifest.version,APP_VERSION)>0?'De update is klaar om te installeren.':'Er is geen update aan het wachten.';}}
