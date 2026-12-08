@@ -1,12 +1,10 @@
 {
-  "version": "3.10.1",
-  "title": "GAMING WABSKIE 3.10.1",
-  "description": "Online teller telt alle ingelogde accounts, ook zonder gebruikersnaam, en werkt de eigen status direct bij.",
+  "version": "3.10.2",
+  "title": "GAMING WABSKIE 3.10.2",
+  "description": "In iedere oudere versie staat nu altijd een knop om terug te keren naar de nieuwste versie.",
   "date": "2026-12-08",
   "changelog": [
-    "Online teller telt nu ieder ingelogd account, ook als je nog geen gebruikersnaam hebt gekozen",
-    "Je eigen online status wordt meteen bijgewerkt wanneer je de website opent of inlogt",
-    "Meerdere geopende tabbladen tellen elkaar niet langer onterecht als offline",
-    "Accounts worden automatisch offline na 90 seconden zonder heartbeat"
+    "In alle gearchiveerde versies staat nu een vaste knop Terug naar nieuwste versie",
+    "De terugknop blijft zichtbaar nadat je de toegangscode voor een oudere versie hebt ingevoerd"
   ]
 }
