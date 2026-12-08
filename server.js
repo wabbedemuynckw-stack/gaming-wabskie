@@ -207,6 +207,23 @@ app.post('/api/contact-requests',auth,async(req,res)=>{
   if(!q.rowCount){const prior=await pool.query('SELECT status FROM player_contact_requests WHERE requester_id=$1 AND recipient_id=$2',[req.player.id,recipient]);return res.status(409).json({error:prior.rows[0]?.status==='pending'?'Je verzoek wacht al op antwoord.':'Je bent al met deze speler verbonden.'});}
   res.json({ok:true,id:q.rows[0].id});
 });
+app.get('/api/chats',auth,async(req,res)=>{
+  const q=await pool.query(`
+    SELECT p.username,m.message AS last_message,m.created_at AS last_message_at,
+      (SELECT count(*)::int FROM player_chat_messages unread
+       WHERE unread.sender_id=p.user_id AND unread.recipient_id=$1 AND unread.read_at IS NULL) AS unread_count
+    FROM player_contacts c
+    JOIN player_profiles p ON p.user_id=CASE WHEN c.user_a=$1 THEN c.user_b ELSE c.user_a END
+    LEFT JOIN LATERAL (
+      SELECT message,created_at FROM player_chat_messages
+      WHERE (sender_id=$1 AND recipient_id=p.user_id) OR (sender_id=p.user_id AND recipient_id=$1)
+      ORDER BY created_at DESC LIMIT 1
+    ) m ON true
+    WHERE c.user_a=$1 OR c.user_b=$1
+    ORDER BY m.created_at DESC NULLS LAST,p.username ASC
+  `,[req.player.id]);
+  res.set('Cache-Control','no-store');res.json({rows:q.rows});
+});
 app.get('/api/contacts',auth,async(req,res)=>{
   const [incoming,outgoing,contacts]=await Promise.all([
     pool.query(`SELECT r.id,p.username,EXISTS(SELECT 1 FROM site_owner o WHERE o.user_id=p.user_id) AS is_owner,EXISTS(SELECT 1 FROM game_staff st WHERE st.user_id=p.user_id) AS is_staff,r.created_at FROM player_contact_requests r JOIN player_profiles p ON p.user_id=r.requester_id WHERE r.recipient_id=$1 AND r.status='pending' ORDER BY r.created_at DESC`,[req.player.id]),
@@ -235,10 +252,23 @@ app.post('/api/chat/:username',auth,async(req,res)=>{
   const other=target.rows[0].user_id,[a,b]=[req.player.id,other].sort();const allowed=await pool.query('SELECT 1 FROM player_contacts WHERE user_a=$1 AND user_b=$2',[a,b]);if(!allowed.rowCount)return res.status(403).json({error:'Chatten kan pas nadat jullie allebei het contact hebben aanvaard.'});
   const q=await pool.query('INSERT INTO player_chat_messages(sender_id,recipient_id,message) VALUES($1,$2,$3) RETURNING id,created_at',[req.player.id,other,message]);res.json({ok:true,message:q.rows[0]});
 });
+function normalizeUsernameForModeration(value){
+  return String(value||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    .replace(/[0]/g,'o').replace(/[1!|]/g,'i').replace(/[3]/g,'e')
+    .replace(/[4@]/g,'a').replace(/[5$]/g,'s').replace(/[7]/g,'t')
+    .replace(/[^a-z0-9]/g,'');
+}
+function isBlockedUsername(value){
+  const normalized=normalizeUsernameForModeration(value);
+  const blocked=['neger','nigger','nigga','fuck','fack','shit','bitch','cunt','asshole','faggot','kanker','tering','tyfus','mongool','retard','hoer','slet','lul','kut','dick'];
+  return blocked.some(word=>normalized.includes(word));
+}
 app.post('/api/profile',auth,async(req,res)=>{
   const username=String(req.body.username||'').trim();
   if(!/^[A-Za-z0-9_]{3,16}$/.test(username))
     return res.status(400).json({error:'Kies 3 tot 16 tekens: alleen letters, cijfers en _.'});
+  if(isBlockedUsername(username))
+    return res.status(400).json({error:'Deze gebruikersnaam is niet toegestaan. Kies een nette naam zonder scheldwoorden of beledigende termen.'});
   try{
     const q=await pool.query(`INSERT INTO player_profiles(user_id,username) VALUES($1,$2)
       ON CONFLICT(user_id) DO UPDATE SET username=EXCLUDED.username
