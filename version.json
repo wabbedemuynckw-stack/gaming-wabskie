@@ -1,11 +1,11 @@
 {
-  "version": "3.11.17",
-  "title": "Unblocked School Games 3.11.17",
-  "description": "WebCraft is nu grotendeels vertaald naar het Nederlands.",
+  "version": "3.11.18",
+  "title": "Unblocked School Games 3.11.18",
+  "description": "Herstelupdate: terug naar de stabiele spelwebsite met alle games en knoppen.",
   "date": "2026-12-09",
   "changelog": [
-    "WebCraft gebruikt nu een Nederlandse interface: menu’s, wereldinstellingen, inventaris, blok- en itemnamen, biomen en belangrijke meldingen zijn vertaald.",
-    "De game blijft een onafhankelijke Minecraft-achtige browsergame; niet elke tekst of naam is al volledig vertaald."
+    "Herstel van de website na een fout in versie 3.11.17. De oorspronkelijke gamecatalogus, knoppen en spelvensters zijn teruggezet.",
+    "Octane Arena blijft de Rocket League-vervanger uit versie 3.11.16. De Nederlandse Minecraft-test is tijdelijk teruggedraaid totdat die veilig kan worden geïntegreerd."
   ],
   "force_update": true
 }
