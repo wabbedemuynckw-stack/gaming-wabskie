@@ -1,12 +1,12 @@
 {
-  "version": "3.11.11",
-  "title": "Unblocked School Games 3.11.11",
-  "description": "Gamecatalogus en knoppen hersteld; eenmalige verplichte update voor alle bestaande versies.",
+  "version": "3.11.12",
+  "title": "Unblocked School Games 3.11.12",
+  "description": "Minecraft laadt nu zonder classic.minecraft.net en schakelt bij trage wifi automatisch over naar een lichte lokale bouwmodus.",
   "date": "2026-12-09",
   "changelog": [
-    "JavaScript-fout in de gamecatalogus hersteld; spelknoppen worden weer correct gekoppeld.",
-    "Eenmalige verplichte update zodat bestaande versies automatisch naar 3.11.11 gaan.",
-    "Chess en Rocket League blijven in de catalogus; Rocket League is alleen beschikbaar op pc/laptop."
+    "Minecraft start nu in de eigen website in plaats van te wachten op classic.minecraft.net.",
+    "Als de 3D-bibliotheek door trage wifi niet binnen 4,5 seconden laadt, schakelt Minecraft over naar een lichte lokale bouwmodus.",
+    "De lichte modus gebruikt geen externe gamepagina en werkt met een eenvoudige blokkenwereld."
   ],
   "force_update": true
 }
