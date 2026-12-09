@@ -7,7 +7,7 @@ export const I = {
   STICK: 256, COAL: 257, CHARCOAL: 258, IRON_INGOT: 259, GOLD_INGOT: 260,
   DIAMOND: 261, APPLE: 262, BREAD: 263, WHEAT: 264, PORKCHOP: 265, COOKED_PORKCHOP: 266,
   STRING: 267, BOWL: 268, CLAY_BALL: 269, BRICK: 270, FLINT: 271, LEATHER: 272,
-  BONE: 273, GUNPOWDER: 274, PAPER: 275, BOOK: 276, CHARRED: 277, BEEF: 278, CHICKEN: 279, WHEAT_SEEDS: 280,
+  BONE: 273, GUNPOWDER: 274, PAPER: 275, BOOK: 276, CHARRED: 277, BEEF: 278, CHICKEN: 279, WHEAT_SEEDS: 280, COOKED_BEEF: 281, COOKED_CHICKEN: 282,
 
   // Tools: tier 0 wood, 1 stone, 2 iron, 3 gold(fast/weak treated as 0 dmg but tier flag), 4 diamond.
   WOODEN_PICKAXE: 300, WOODEN_AXE: 301, WOODEN_SHOVEL: 302, WOODEN_SWORD: 303, WOODEN_HOE: 304,
@@ -53,6 +53,8 @@ export const ITEMS = {
   [I.COOKED_PORKCHOP]: food('Gebakken varkensvlees', 'cooked_porkchop', 8, 12.8),
   [I.BEEF]: food('Rauw rundvlees', 'porkchop', 3, 1.8),
   [I.CHICKEN]: food('Rauwe kip', 'porkchop', 2, 1.2),
+  [I.COOKED_BEEF]: food('Gebakken rundvlees', 'cooked_porkchop', 8, 12.8),
+  [I.COOKED_CHICKEN]: food('Gebakken kip', 'cooked_porkchop', 6, 7.2),
 
   [I.WOODEN_PICKAXE]: tool('Houten houweel','wooden_pickaxe','pickaxe',0,2,2),
   [I.WOODEN_AXE]:     tool('Houten bijl','wooden_axe','axe',0,2,3),
