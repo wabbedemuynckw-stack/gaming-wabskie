@@ -7,7 +7,7 @@ export const I = {
   STICK: 256, COAL: 257, CHARCOAL: 258, IRON_INGOT: 259, GOLD_INGOT: 260,
   DIAMOND: 261, APPLE: 262, BREAD: 263, WHEAT: 264, PORKCHOP: 265, COOKED_PORKCHOP: 266,
   STRING: 267, BOWL: 268, CLAY_BALL: 269, BRICK: 270, FLINT: 271, LEATHER: 272,
-  BONE: 273, GUNPOWDER: 274, PAPER: 275, BOOK: 276, CHARRED: 277, BEEF: 278, CHICKEN: 279,
+  BONE: 273, GUNPOWDER: 274, PAPER: 275, BOOK: 276, CHARRED: 277, BEEF: 278, CHICKEN: 279, WHEAT_SEEDS: 280,
 
   // Tools: tier 0 wood, 1 stone, 2 iron, 3 gold(fast/weak treated as 0 dmg but tier flag), 4 diamond.
   WOODEN_PICKAXE: 300, WOODEN_AXE: 301, WOODEN_SHOVEL: 302, WOODEN_SWORD: 303, WOODEN_HOE: 304,
@@ -45,6 +45,7 @@ export const ITEMS = {
   [I.PAPER]:   mat('Papier', 'paper'),
   [I.BOOK]:    mat('Boek', 'book'),
   [I.WHEAT]:   mat('Tarwe', 'wheat'),
+  [I.WHEAT_SEEDS]: mat('Tarwezaadjes', 'wheat'),
 
   [I.APPLE]:   food('Appel', 'apple', 4, 2.4),
   [I.BREAD]:   food('Brood', 'bread', 5, 6),
