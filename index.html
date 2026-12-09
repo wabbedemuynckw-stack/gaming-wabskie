@@ -453,11 +453,11 @@ function rlBuild(){
  rlResize();
 }
 function rlResize(){if(!rlRenderer)return;const c=rlRenderer.domElement,r=c.getBoundingClientRect();if(!r.width||!r.height)return;rlCamera.aspect=r.width/r.height;rlCamera.updateProjectionMatrix();rlRenderer.setSize(r.width,r.height,false)}
-function rlReset(){rlPlayer.position.set(0,.1,20);rlPlayer.rotation.y=Math.PI;rlBot.position.set(0,.1,-20);rlBot.rotation.y=0;rlBall.position.set(0,1.65,0);rlPV.set(0,0,0);rlBV.set(0,0,0);rlBallV.set(0,0,0);rlJump=rlBotJump=0;rlBoost=100}
+function rlReset(){rlPlayer.position.set(0,.1,20);rlPlayer.rotation.y=0;rlBot.position.set(0,.1,-20);rlBot.rotation.y=Math.PI;rlBall.position.set(0,1.65,0);rlPV.set(0,0,0);rlBV.set(0,0,0);rlBallV.set(0,0,0);rlJump=rlBotJump=0;rlBoost=100}
 function rlDrive(car,v,bot,dt){
  let gas=0,turn=0,jump=false,boost=false;
  if(bot){const dx=rlBall.position.x-car.position.x,dz=rlBall.position.z-car.position.z,desired=Math.atan2(dx,-dz);let diff=Math.atan2(Math.sin(desired-car.rotation.y),Math.cos(desired-car.rotation.y));turn=Math.max(-1,Math.min(1,diff*2));gas=.95;boost=Math.abs(diff)<.45;jump=rlBall.position.y>3&&Math.abs(dz)<8}
- else{gas=(rlKeys.KeyW||rlKeys.KeyZ||rlKeys.ArrowUp?1:0)-(rlKeys.KeyS||rlKeys.ArrowDown?.7:0);turn=(rlKeys.KeyA||rlKeys.KeyQ||rlKeys.ArrowLeft?1:0)-(rlKeys.KeyD||rlKeys.ArrowRight?1:0);jump=!!rlKeys.Space;boost=!!(rlKeys.ShiftLeft||rlKeys.ShiftRight)&&rlBoost>0}
+ else{gas=(rlKeys.KeyW||rlKeys.KeyZ||rlKeys.ArrowUp?1:0)-(rlKeys.KeyS||rlKeys.ArrowDown ? .7 : 0);turn=(rlKeys.KeyA||rlKeys.KeyQ||rlKeys.ArrowLeft?1:0)-(rlKeys.KeyD||rlKeys.ArrowRight?1:0);jump=!!rlKeys.Space;boost=!!(rlKeys.ShiftLeft||rlKeys.ShiftRight)&&rlBoost>0}
  const speed=Math.hypot(v.x,v.z);car.rotation.y+=turn*(.7+Math.min(speed/20,1)*1.5)*dt*(gas<0?-.7:1);
  if(boost){gas=1;if(!bot)rlBoost=Math.max(0,rlBoost-35*dt)}else if(!bot)rlBoost=Math.min(100,rlBoost+12*dt);
  const force=boost?42:25;v.x+=Math.sin(car.rotation.y)*gas*force*dt;v.z-=Math.cos(car.rotation.y)*gas*force*dt;v.multiplyScalar(Math.pow(.987,dt*60));const max=boost?36:23,sp=Math.hypot(v.x,v.z);if(sp>max)v.multiplyScalar(max/sp);
