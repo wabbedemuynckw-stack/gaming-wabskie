@@ -1,11 +1,11 @@
 {
-  "version": "3.11.5",
-  "title": "Unblocked School Games 3.11.5",
-  "description": "Chess en Basketball Stars zijn beschikbaar in de gamecatalogus.",
+  "version": "3.11.6",
+  "title": "Unblocked School Games 3.11.6",
+  "description": "Officiële Rocket League toegevoegd als PC-only gamepagina.",
   "date": "2026-12-09",
   "changelog": [
-    "Chess toegevoegd onder Strategie.",
-    "Basketball Stars toegevoegd onder Sport.",
-    "Beide spellen zijn bereikbaar vanuit de gamecatalogus en het speelvenster."
+    "Officiële Rocket League toegevoegd onder Sport als PC-only optie.",
+    "Solo Free Play en online multiplayer zijn beschikbaar in de officiële game.",
+    "De kaart wordt verborgen op telefoons; installatie via Epic Games Launcher is vereist."
   ]
 }
