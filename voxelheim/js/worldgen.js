@@ -18,7 +18,7 @@ export const BIOME = {
   OCEAN: 0, BEACH: 1, DESERT: 2, PLAINS: 3, FOREST: 4, BIRCH_FOREST: 5,
   TAIGA: 6, SNOWY: 7, MOUNTAINS: 8, SAVANNA: 9,
 };
-export const BIOME_NAME = ['Ocean','Beach','Desert','Plains','Forest','Birch Forest','Taiga','Snowy Tundra','Mountains','Savanna'];
+export const BIOME_NAME = ['Oceaan','Strand','Woestijn','Vlakte','Bos','Berkenbos','Taiga','Besneeuwde toendra','Bergen','Savanne'];
 
 // A NoiseField bundles all the seeded noise layers we need. Built once per seed and cached.
 let CACHE = null;
