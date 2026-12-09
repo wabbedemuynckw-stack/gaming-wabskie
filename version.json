@@ -1,13 +1,14 @@
 {
-  "version": "3.11.20",
-  "title": "Unblocked School Games 3.11.20",
-  "description": "Basketbal vervangen door een lokaal gehoste 5-tegen-5 browsergame.",
+  "version": "3.11.21",
+  "title": "Unblocked School Games 3.11.21",
+  "description": "Minecraft-achtige game vervangen door Skyloam; basketbal vervangen door Swishes.io.",
   "date": "2026-12-09",
   "changelog": [
-    "Basketball Stars vervangen door Basketbal 5-tegen-5 (Double Dribble).",
-    "De volledige HTML5-game wordt nu vanaf Gaming Wabskie zelf geladen, niet via GameDistribution.",
-    "Vijf-tegen-vijf, computertegenstanders, lokale 2-spelerstand, oefenmodus en kampioenschap.",
-    "Canvas-renderer als terugval wanneer WebGPU niet beschikbaar is; toetsenbord, gamepad en aanraakbediening."
+    "Minecraft vervangen door Skyloam: inventory, hotbar, crafting, receptenboek, kisten, ovens, Survival en Creative.",
+    "Skyloam ondersteunt singleplayer en peer-to-peer multiplayer met uitnodigingscode; host kan maximaal 7 vrienden uitnodigen.",
+    "Basketbal vervangen door Swishes.io: online 1v1, 2v2 en 3v3, privépartijen en offline AI-wedstrijden inclusief 5-tegen-5.",
+    "Beide games openen in het bestaande spelvenster; de vorige lokale games blijven als bestanden in het archief behouden.",
+    "Opmerking: serververgrendeling voor Skyloam is niet bevestigd; peer-to-peer kan op sommige schoolnetwerken geblokkeerd zijn."
   ],
   "force_update": true
 }
