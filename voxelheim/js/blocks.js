@@ -15,7 +15,7 @@ export const B = {
   CRAFTING_TABLE: 32, FURNACE: 33, STONE_BRICKS: 34, MOSSY_COBBLE: 35,
   OBSIDIAN: 36, GLOWSTONE: 37, BRICKS: 38, BOOKSHELF: 39, WOOL: 40,
   LAVA: 41, MUSHROOM_BROWN: 42, MUSHROOM_RED: 43, CLAY: 44, DIRT_PATH: 45,
-  PUMPKIN: 46, MELON: 47, OAK_LEAVES_FLOWER: 48, BIRCH_PLANKS: 49, SPRUCE_PLANKS: 50,
+  PUMPKIN: 46, MELON: 47, OAK_LEAVES_FLOWER: 48, BIRCH_PLANKS: 49, SPRUCE_PLANKS: 50, FARMLAND: 51, WHEAT_CROP: 52,
 };
 
 // Compact factory to keep the table readable.
@@ -67,7 +67,7 @@ export const BLOCKS = {
   [B.ICE]:      blk('IJs',      { tex:{all:'ice'}, opaque:false, hardness:0.5, tool:'pickaxe', drops:0 }),
   [B.SANDSTONE]:blk('Zandsteen',{ tex:{top:'sandstone_top', bottom:'sandstone_bottom', side:'sandstone'}, hardness:0.8, tool:'pickaxe', minTier:1 }),
   [B.CACTUS]:   blk('Cactus',   { tex:{top:'cactus_top', bottom:'cactus_bottom', side:'cactus_side'}, shape:'cactus', opaque:false, hardness:0.4 }),
-  [B.TALL_GRASS]: blk('Gras', { tex:{all:'tall_grass'}, shape:'cross', solid:false, opaque:false, collide:false, hardness:0, drops:0 }),
+  [B.TALL_GRASS]: blk('Gras', { tex:{all:'tall_grass'}, shape:'cross', solid:false, opaque:false, collide:false, hardness:0, drops:280 }),
   [B.DEAD_BUSH]:  blk('Dode struik', { tex:{all:'dead_bush'}, shape:'cross', solid:false, opaque:false, collide:false, hardness:0, drops:0 }),
   [B.DANDELION]:  blk('Paardenbloem', { tex:{all:'dandelion'}, shape:'cross', solid:false, opaque:false, collide:false, hardness:0 }),
   [B.POPPY]:      blk('Klaproos', { tex:{all:'poppy'}, shape:'cross', solid:false, opaque:false, collide:false, hardness:0 }),
@@ -87,6 +87,8 @@ export const BLOCKS = {
   [B.DIRT_PATH]:blk('Aardepad', { tex:{top:'dirt_path_top', bottom:'dirt', side:'dirt_path_side'}, hardness:0.6, tool:'shovel', drops:B.DIRT }),
   [B.PUMPKIN]:  blk('Pompoen', { tex:{top:'pumpkin_top', bottom:'pumpkin_top', side:'pumpkin_side', front:'pumpkin_face'}, hardness:1, tool:'axe' }),
   [B.MELON]:    blk('Meloen', { tex:{top:'melon_top', bottom:'melon_top', side:'melon_side'}, hardness:1, tool:'axe' }),
+  [B.FARMLAND]: blk('Akkergrond', { tex:{top:'dirt_path_top', bottom:'dirt', side:'dirt_path_side'}, hardness:0.6, tool:'shovel' }),
+  [B.WHEAT_CROP]: blk('Tarwe', { tex:{all:'tall_grass'}, shape:'cross', solid:false, opaque:false, collide:false, hardness:0, drops:280 }),
 };
 
 // ---- Fast lookup tables (built once) ---------------------------------------
