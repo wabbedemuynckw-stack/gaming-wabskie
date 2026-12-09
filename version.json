@@ -1,11 +1,11 @@
 {
-  "version": "3.11.8",
-  "title": "Unblocked School Games 3.11.8",
-  "description": "Minecraft opent nu de officiële Minecraft Classic-browsergame van Mojang.",
+  "version": "3.11.9",
+  "title": "Unblocked School Games 3.11.9",
+  "description": "Chess is speelbaar in het websitevenster en Rocket League staat in de catalogus voor pc/laptop.",
   "date": "2026-12-09",
   "changelog": [
-    "Minecraft opent rechtstreeks de officiële Minecraft Classic-browsergame van Mojang in het spelvenster.",
-    "De oude eenvoudige 3D-blokkenbouwer is niet langer de standaard Minecraft-game.",
-    "Er staat een rechtstreekse officiële link klaar als insluiten in de browser wordt geweigerd."
+    "Chess staat in de categorie Strategie en opent in het spelvenster.",
+    "Rocket League staat in de categorie Sport en wordt alleen op pc/laptop getoond.",
+    "De Rocket League-knop opent de officiële gamepagina van Epic Games; installatie is nodig."
   ]
 }
