@@ -294,6 +294,75 @@ function leafFor(logId) {
   return B.OAK_LEAVES;
 }
 
+function villageHouseFlat(f, x, z) {
+  let lo = 999, hi = -999;
+  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+    const p = columnInfo(f, x + dx, z + dz);
+    if (![BIOME.PLAINS, BIOME.SAVANNA, BIOME.FOREST, BIOME.BIRCH_FOREST].includes(p.biome) || p.height < SEA_LEVEL) return null;
+    lo = Math.min(lo, p.height); hi = Math.max(hi, p.height);
+  }
+  if (hi - lo > 2) return null;
+  return hi + 1;
+}
+
+function stampVillageHouse(f, cx, cz, blocks, x, z) {
+  const base = villageHouseFlat(f, x, z);
+  if (base == null) return false;
+  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+    setLocal(blocks, x + dx - cx * CHUNK, base, z + dz - cz * CHUNK, B.OAK_PLANKS);
+    for (let h = 1; h <= 2; h++) {
+      const edge = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+      if (!edge) {
+        setLocal(blocks, x + dx - cx * CHUNK, base + h, z + dz - cz * CHUNK, B.AIR);
+      } else if (dz === -2 && dx === 0) {
+        setLocal(blocks, x + dx - cx * CHUNK, base + h, z + dz - cz * CHUNK, B.AIR);
+      } else if (h === 2 && ((Math.abs(dx) === 2 && dz === 0) || (Math.abs(dz) === 2 && dx === 0))) {
+        setLocal(blocks, x + dx - cx * CHUNK, base + h, z + dz - cz * CHUNK, B.GLASS);
+      } else {
+        const corner = Math.abs(dx) === 2 && Math.abs(dz) === 2;
+        setLocal(blocks, x + dx - cx * CHUNK, base + h, z + dz - cz * CHUNK, corner ? B.OAK_LOG : B.OAK_PLANKS);
+      }
+    }
+  }
+  for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
+    setLocal(blocks, x + dx - cx * CHUNK, base + 3, z + dz - cz * CHUNK, B.SPRUCE_PLANKS);
+  }
+  setLocal(blocks, x - cx * CHUNK, base + 2, z - 1 - cz * CHUNK, B.TORCH);
+  return true;
+}
+
+// Small, deliberately uncommon settlements: three huts, a central path and a well.
+// The same region hash is used by every chunk, so buildings line up at chunk edges.
+function stampVillages(f, cx, cz, blocks, seed) {
+  const ox = cx * CHUNK, oz = cz * CHUNK;
+  const minRX = Math.floor((ox - 24) / 128), maxRX = Math.floor((ox + CHUNK + 24) / 128);
+  const minRZ = Math.floor((oz - 24) / 128), maxRZ = Math.floor((oz + CHUNK + 24) / 128);
+  for (let rz = minRZ; rz <= maxRZ; rz++) for (let rx = minRX; rx <= maxRX; rx++) {
+    if (hash2i(rx, rz, seed + 701) > 0.07) continue;
+    const ax = rx * 128 + 16 + Math.floor(hash2i(rx, rz, seed + 702) * 96);
+    const az = rz * 128 + 16 + Math.floor(hash2i(rx, rz, seed + 703) * 96);
+    if (ax < ox - 24 || ax > ox + CHUNK + 24 || az < oz - 24 || az > oz + CHUNK + 24) continue;
+    const home = columnInfo(f, ax, az);
+    if (![BIOME.PLAINS, BIOME.SAVANNA, BIOME.FOREST, BIOME.BIRCH_FOREST].includes(home.biome) || home.height < SEA_LEVEL) continue;
+    const houses = [[ax - 9, az - 4], [ax + 7, az - 4], [ax - 1, az + 9]];
+    let built = 0;
+    for (const [hx, hz] of houses) if (stampVillageHouse(f, cx, cz, blocks, hx, hz)) built++;
+    if (!built) continue;
+    // Paths are stamped on the natural surface and act as a clear village marker for NPC spawning.
+    for (let t = -7; t <= 7; t++) {
+      const p1 = columnInfo(f, ax + t, az - 1);
+      const p2 = columnInfo(f, ax, az + t);
+      setLocal(blocks, ax + t - ox, p1.height, az - 1 - oz, B.STONE_BRICKS);
+      setLocal(blocks, ax - ox, p2.height, az + t - oz, B.STONE_BRICKS);
+    }
+    const well = columnInfo(f, ax, az);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      const id = dx === 0 && dz === 0 ? B.WATER : B.STONE_BRICKS;
+      setLocal(blocks, ax + dx - ox, well.height + 1, az + dz - oz, id);
+    }
+  }
+}
+
 function decorate(f, cx, cz, blocks, heightMap, biomeMap, seed) {
   // Trees: scan this chunk plus a 3-block margin so overhanging canopies fill in.
   const M = 3;
@@ -352,6 +421,7 @@ function decorate(f, cx, cz, blocks, heightMap, biomeMap, seed) {
       }
     }
   }
+  stampVillages(f, cx, cz, blocks, seed);
 }
 
 // Convenience for tests/debug: surface height at world x,z.
