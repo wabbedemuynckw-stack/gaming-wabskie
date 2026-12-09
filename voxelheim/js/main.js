@@ -27,6 +27,27 @@ import { Save } from './save.js';
 import * as UI from './ui.js';
 
 const SEED = 20260705;
+const ACHIEVEMENT_KEY = 'gaming-wabskie-voxel-achievements-v1';
+const ACHIEVEMENT_NAMES = {
+  firstBlock: 'Eerste blok gehakt',
+  firstOre: 'Schatzoeker',
+  firstAnimal: 'Boerderijhulp',
+  firstTrade: 'Handelaar',
+  firstHarvest: 'Eerste oogst',
+};
+let unlockedAchievements = new Set();
+try { unlockedAchievements = new Set(JSON.parse(localStorage.getItem(ACHIEVEMENT_KEY) || '[]')); } catch {}
+function unlockAchievement(id) {
+  if (!ACHIEVEMENT_NAMES[id] || unlockedAchievements.has(id)) return;
+  unlockedAchievements.add(id);
+  try { localStorage.setItem(ACHIEVEMENT_KEY, JSON.stringify([...unlockedAchievements])); } catch {}
+  UI.showToast('Prestatie ontgrendeld: ' + ACHIEVEMENT_NAMES[id]);
+}
+function showAchievements() {
+  const unlocked = [...unlockedAchievements].map(id => ACHIEVEMENT_NAMES[id]).filter(Boolean);
+  UI.showToast('Prestaties (' + unlocked.length + '/5): ' + (unlocked.length ? unlocked.join(' · ') : 'Nog geen prestaties'));
+}
+
 
 // ---- Renderer / scene / camera --------------------------------------------
 const canvas = document.getElementById('game');
@@ -192,6 +213,9 @@ interaction.onOpenFurnace = (pos) => {
 interaction.onBlockBroken = (id, x, y, z) => {
   particles.blockBreak(x + 0.5, y + 0.5, z + 0.5, id);
   heldSwing = 1;
+  unlockAchievement('firstBlock');
+  if ([B.COAL_ORE, B.IRON_ORE, B.GOLD_ORE, B.DIAMOND_ORE, B.REDSTONE_ORE].includes(id)) unlockAchievement('firstOre');
+  if (id === B.WHEAT_CROP) { drops.spawn(x + 0.5, y + 0.5, z + 0.5, I.WHEAT, 1); unlockAchievement('firstHarvest'); }
   if (id === B.FURNACE) {
     const f = furnaces.remove(x, y, z);
     if (f) for (const s of [f.slots.input, f.slots.fuel, f.slots.output])
@@ -254,13 +278,29 @@ const controls = new Controls(canvas, {
     if (UI.isOverlayOpen() || !controls.locked) return;
     if (button === 0) {
       const mob = mobs.raycast(eyeOrigin(), lookDir(), REACH);
-      if (mob) { mobs.hit(mob, attackDamage(inventory.selectedId()), player.pos); }
+      if (mob) {
+        const damage = attackDamage(inventory.selectedId());
+        const isAnimal = ['pig', 'sheep', 'cow', 'chicken'].includes(mob.type);
+        const willDie = mob.health <= damage;
+        mobs.hit(mob, damage, player.pos);
+        if (isAnimal && willDie) unlockAchievement('firstAnimal');
+      }
     }
-    if (button === 2) { const villager = mobs.raycast(eyeOrigin(), lookDir(), REACH); if (villager?.type === 'villager') { UI.showToast(mobs.trade(villager, inventory)); return; } interaction.useOrPlace(); }
+    if (button === 2) {
+      const villager = mobs.raycast(eyeOrigin(), lookDir(), REACH);
+      if (villager?.type === 'villager') {
+        const result = mobs.trade(villager, inventory);
+        UI.showToast(result);
+        if (result.startsWith('Ruil geslaagd')) unlockAchievement('firstTrade');
+        return;
+      }
+      interaction.useOrPlace();
+    }
     if (button === 1) interaction.pickBlock();
   },
   onWheel(dir) { if (!UI.isOverlayOpen()) { inventory.scroll(dir); UI.setSelectedSlot(inventory.selected); } },
   onKey(code) {
+    if (code === 'KeyH') showAchievements();
     if (code.startsWith('Digit')) {
       const n = +code.slice(5); if (n >= 1 && n <= 9) { inventory.select(n - 1); UI.setSelectedSlot(inventory.selected); }
     }
