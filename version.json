@@ -1,13 +1,11 @@
 {
   "version": "3.11.4",
   "title": "Unblocked School Games 3.11.4",
-  "description": "Chess en Basketball Stars toegevoegd aan de gamecatalogus.",
+  "description": "Chess en Basketball Stars toegevoegd. Update is live.",
   "date": "2026-12-09",
-  "available_at": "2026-12-09T13:15:00+01:00",
   "changelog": [
-    "Chess toegevoegd: speel schaak tegen de computer in het spelvenster.",
-    "Basketball Stars toegevoegd aan de sportcategorie.",
-    "Nieuwe sportfilter toegevoegd aan de gamecatalogus.",
-    "De update-aankondiging toont de geplande vrijgave om 13:15 uur."
+    "Chess toegevoegd aan de gamecatalogus.",
+    "Basketball Stars toegevoegd met een aparte sportcategorie.",
+    "Update 3.11.4 is live vanaf 13:15 uur."
   ]
 }
