@@ -433,39 +433,43 @@ function minecraftReset(){
  if(minecraftScene)minecraftRebuild();minecraftMarkDirty();minecraftSave(true);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&minecraftDirty)minecraftSave(false)});
-let rlActive=false,rlFrame=0,rlLast=0,rlTime=90,rlBlue=0,rlOrange=0,rlKeys={},rlPlayer,rlBot,rlBall,rlGoalFlash=0;
-function rlPress(k,on){rlKeys[k]=on}
-function rlResetPositions(){rlPlayer={x:235,y:300,vx:0,vy:0,a:0,boost:100};rlBot={x:765,y:300,vx:0,vy:0,a:Math.PI,boost:100};rlBall={x:500,y:300,vx:0,vy:0,r:17};}
-function rlDraw(){
- const c=document.getElementById('rocketLeagueCanvas');if(!c)return;const x=c.getContext('2d'),w=c.width,h=c.height;x.clearRect(0,0,w,h);
- x.fillStyle='#1b573b';x.fillRect(0,0,w,h);x.strokeStyle='#d9f2df';x.lineWidth=4;x.strokeRect(35,35,w-70,h-70);x.beginPath();x.moveTo(w/2,35);x.lineTo(w/2,h-35);x.stroke();x.beginPath();x.arc(w/2,h/2,85,0,Math.PI*2);x.stroke();
- x.fillStyle='#0d2d4b';x.fillRect(0,h*.36,42,h*.28);x.fillStyle='#4a2617';x.fillRect(w-42,h*.36,42,h*.28);
- for(let i=0;i<8;i++){x.fillStyle=i%2?'#ffffff18':'#ffffff09';x.fillRect(45+i*114,38,57,h-76)}
- function car(o,color){x.save();x.translate(o.x,o.y);x.rotate(o.a);x.fillStyle='#07111d';x.fillRect(-24,-17,48,34);x.fillStyle=color;x.beginPath();x.roundRect(-23,-14,46,28,8);x.fill();x.fillStyle='#b9e7ff';x.fillRect(-7,-10,17,20);x.fillStyle='#fef3c7';x.fillRect(17,-9,4,6);x.fillRect(17,3,4,6);if(o.boost>0&&rlKeys.Shift&&o===rlPlayer){x.fillStyle='#f59e0b';x.beginPath();x.moveTo(-22,-7);x.lineTo(-42,0);x.lineTo(-22,7);x.fill()}x.restore()}
- car(rlPlayer,'#2563eb');car(rlBot,'#ea580c');
- x.fillStyle='#f8fafc';x.beginPath();x.arc(rlBall.x,rlBall.y,rlBall.r,0,Math.PI*2);x.fill();x.strokeStyle='#64748b';x.lineWidth=3;x.stroke();x.fillStyle='#334155';x.beginPath();x.arc(rlBall.x,rlBall.y,6,0,Math.PI*2);x.fill();
- if(rlGoalFlash>0){x.fillStyle='#ffffff';x.font='bold 42px system-ui';x.textAlign='center';x.fillText('GOAL!',w/2,90);x.textAlign='left';}
+let rlActive=false,rlFrame=0,rlThree=null,rlScene=null,rlCamera=null,rlRenderer=null,rlPlayer=null,rlBot=null,rlBall=null,rlPV=null,rlBV=null,rlBallV=null,rlKeys={},rlTime=180,rlBlue=0,rlOrange=0,rlBoost=100,rlJump=0,rlBotJump=0,rlMouse=false,rlCamYaw=0,rlLast=0;
+function rlMat(c,r=.6,m=.1){return new rlThree.MeshStandardMaterial({color:c,roughness:r,metalness:m})}
+function rlPart(g,w,h,d,mat,x,y,z){const o=new rlThree.Mesh(new rlThree.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);g.add(o);return o}
+function rlCar(color){const g=new rlThree.Group(),paint=rlMat(color,.35,.3),glass=rlMat(0x9bd5ed,.2),rubber=rlMat(0x121820),rim=rlMat(0xc5d0dc,.25,.7);rlPart(g,2.1,.65,3.8,paint,0,.7,0);rlPart(g,1.55,.72,1.8,glass,0,1.28,-.25);for(const x of [-1,1])for(const z of [-1.25,1.25]){const w=new rlThree.Mesh(new rlThree.CylinderGeometry(.42,.42,.28,16),rubber);w.rotation.z=Math.PI/2;w.position.set(x,.4,z);g.add(w);const h=new rlThree.Mesh(new rlThree.CylinderGeometry(.2,.2,.3,12),rim);h.rotation.z=Math.PI/2;h.position.copy(w.position);g.add(h)}rlPart(g,1.8,.14,.3,paint,0,1.25,1.55);return g}
+function rlBuild(){
+ const T=rlThree;rlScene=new T.Scene();rlScene.background=new T.Color(0x8dbbd4);rlScene.fog=new T.Fog(0x8dbbd4,80,150);rlCamera=new T.PerspectiveCamera(68,1,.1,220);
+ rlRenderer=new T.WebGLRenderer({canvas:document.getElementById('rocketLeagueCanvas'),antialias:true});rlRenderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));rlRenderer.shadowMap.enabled=true;
+ rlScene.add(new T.HemisphereLight(0xe4f3ff,0x354334,2));const sun=new T.DirectionalLight(0xfff0d7,2.7);sun.position.set(-25,45,20);sun.castShadow=true;rlScene.add(sun);
+ const turf=rlMat(0x287a4a),stripe=rlMat(0x236b43),white=rlMat(0xf1f5f9),blue=rlMat(0x2689ed),orange=rlMat(0xf28b35),wall=rlMat(0x3c5368);
+ const floor=new T.Mesh(new T.BoxGeometry(76,.8,112),turf);floor.position.y=-.45;floor.receiveShadow=true;rlScene.add(floor);
+ for(let z=-50;z<52;z+=8){const q=new T.Mesh(new T.BoxGeometry(76,.02,4),stripe);q.position.set(0,-.02,z);rlScene.add(q)}
+ const line=(w,d,x,y,z,mat=white)=>rlPart(rlScene,w,.025,d,mat,x,y,z);
+ line(72,.12,0,.04,0);line(.12,108,0,.04,0);const ring=new T.Mesh(new T.TorusGeometry(9,.08,8,64),white);ring.rotation.x=Math.PI/2;ring.position.y=.04;rlScene.add(ring);
+ for(const side of [-1,1]){rlPart(rlScene,.4,5,112,wall,side*38,2.5,0);const gm=side<0?blue:orange,z=side*55;rlPart(rlScene,.35,7,.35,gm,-7,3.5,z);rlPart(rlScene,.35,7,.35,gm,7,3.5,z);rlPart(rlScene,14,.35,.35,gm,0,7,z);const net=new T.Mesh(new T.BoxGeometry(14,6,5),new T.MeshBasicMaterial({color:side<0?0x4ca6ff:0xffa45d,wireframe:true,transparent:true,opacity:.35}));net.position.set(0,3,z-side*2.5);rlScene.add(net)}
+ rlPlayer=rlCar(0x1678ed);rlBot=rlCar(0xf07c22);rlScene.add(rlPlayer,rlBot);
+ rlBall=new T.Mesh(new T.SphereGeometry(1.65,32,24),rlMat(0xf4f5f6,.3));rlBall.castShadow=true;rlScene.add(rlBall);
+ for(let i=0;i<8;i++){const p=new T.Mesh(new T.SphereGeometry(1.67,8,6,i*Math.PI/4,.38,.55,.7),rlMat(0x263344));rlScene.add(p);(rlBall.userData.patches??=[]).push(p)}
+ rlResize();
 }
-function rlClamp(o){o.x=Math.max(58,Math.min(942,o.x));o.y=Math.max(58,Math.min(542,o.y))}
-function rlCarBall(o){const dx=rlBall.x-o.x,dy=rlBall.y-o.y,d=Math.hypot(dx,dy),min=36;if(d<min&&d>0){const nx=dx/d,ny=dy/d;rlBall.x=o.x+nx*min;rlBall.y=o.y+ny*min;rlBall.vx+=nx*3.1+o.vx*.48;rlBall.vy+=ny*3.1+o.vy*.48;o.vx-=nx*.25;o.vy-=ny*.25}}
-function rlTick(t){
- if(!rlActive)return;const dt=Math.min(.032,(t-rlLast)/1000||.016);rlLast=t;
- rlTime=Math.max(0,rlTime-dt);const speed=rlKeys.Shift&&rlPlayer.boost>0?340:235;if(rlKeys.Shift&&rlPlayer.boost>0)rlPlayer.boost=Math.max(0,rlPlayer.boost-35*dt);else rlPlayer.boost=Math.min(100,rlPlayer.boost+12*dt);
- let ax=0,ay=0;if(rlKeys.ArrowUp||rlKeys.w||rlKeys.W||rlKeys.z||rlKeys.Z)ay-=1;if(rlKeys.ArrowDown||rlKeys.s||rlKeys.S)ay+=1;if(rlKeys.ArrowLeft||rlKeys.a||rlKeys.A||rlKeys.q||rlKeys.Q)ax-=1;if(rlKeys.ArrowRight||rlKeys.d||rlKeys.D)ax+=1;
- if(ax||ay){const m=Math.hypot(ax,ay);rlPlayer.vx+=ax/m*speed*dt;rlPlayer.vy+=ay/m*speed*dt;rlPlayer.a=Math.atan2(rlPlayer.vy,rlPlayer.vx)}
- rlPlayer.vx*=Math.pow(.91,dt*60);rlPlayer.vy*=Math.pow(.91,dt*60);rlPlayer.x+=rlPlayer.vx*dt;rlPlayer.y+=rlPlayer.vy*dt;rlClamp(rlPlayer);
- const dx=rlBall.x-rlBot.x,dy=rlBall.y-rlBot.y,target=Math.atan2(dy,dx);rlBot.a=target;rlBot.vx+=Math.cos(target)*190*dt;rlBot.vy+=Math.sin(target)*190*dt;rlBot.vx*=Math.pow(.92,dt*60);rlBot.vy*=Math.pow(.92,dt*60);rlBot.x+=rlBot.vx*dt;rlBot.y+=rlBot.vy*dt;rlClamp(rlBot);
- rlCarBall(rlPlayer);rlCarBall(rlBot);rlBall.x+=rlBall.vx*dt;rlBall.y+=rlBall.vy*dt;rlBall.vx*=Math.pow(.992,dt*60);rlBall.vy*=Math.pow(.992,dt*60);
- if(rlBall.y<52||rlBall.y>548){rlBall.y=Math.max(52,Math.min(548,rlBall.y));rlBall.vy*=-.82}
- if(rlBall.x<43){if(rlBall.y>216&&rlBall.y<384){rlOrange++;rlGoalFlash=1.2;rlResetPositions()}else{rlBall.x=43;rlBall.vx=Math.abs(rlBall.vx)*.82}}
- if(rlBall.x>957){if(rlBall.y>216&&rlBall.y<384){rlBlue++;rlGoalFlash=1.2;rlResetPositions()}else{rlBall.x=957;rlBall.vx=-Math.abs(rlBall.vx)*.82}}
- rlGoalFlash=Math.max(0,rlGoalFlash-dt);document.getElementById('rlBlueScore').textContent=rlBlue;document.getElementById('rlOrangeScore').textContent=rlOrange;document.getElementById('rlClock').textContent='0'+Math.floor(rlTime/60)+':'+String(Math.ceil(rlTime%60)).padStart(2,'0');
- rlDraw();if(rlTime<=0){rlActive=false;document.getElementById('rlClock').textContent='EINDE';document.getElementById('gameIntro').textContent='Wedstrijd afgelopen! Eindstand '+rlBlue+' - '+rlOrange+'. Klik op Opnieuw starten voor een nieuwe match.';return}rlFrame=requestAnimationFrame(rlTick)
+function rlResize(){if(!rlRenderer)return;const c=rlRenderer.domElement,r=c.getBoundingClientRect();if(!r.width||!r.height)return;rlCamera.aspect=r.width/r.height;rlCamera.updateProjectionMatrix();rlRenderer.setSize(r.width,r.height,false)}
+function rlReset(){rlPlayer.position.set(0,.1,20);rlPlayer.rotation.y=Math.PI;rlBot.position.set(0,.1,-20);rlBot.rotation.y=0;rlBall.position.set(0,1.65,0);rlPV.set(0,0,0);rlBV.set(0,0,0);rlBallV.set(0,0,0);rlJump=rlBotJump=0;rlBoost=100}
+function rlDrive(car,v,bot,dt){
+ let gas=0,turn=0,jump=false,boost=false;
+ if(bot){const dx=rlBall.position.x-car.position.x,dz=rlBall.position.z-car.position.z,desired=Math.atan2(dx,-dz);let diff=Math.atan2(Math.sin(desired-car.rotation.y),Math.cos(desired-car.rotation.y));turn=Math.max(-1,Math.min(1,diff*2));gas=.95;boost=Math.abs(diff)<.45;jump=rlBall.position.y>3&&Math.abs(dz)<8}
+ else{gas=(rlKeys.KeyW||rlKeys.KeyZ||rlKeys.ArrowUp?1:0)-(rlKeys.KeyS||rlKeys.ArrowDown?.7:0);turn=(rlKeys.KeyA||rlKeys.KeyQ||rlKeys.ArrowLeft?1:0)-(rlKeys.KeyD||rlKeys.ArrowRight?1:0);jump=!!rlKeys.Space;boost=!!(rlKeys.ShiftLeft||rlKeys.ShiftRight)&&rlBoost>0}
+ const speed=Math.hypot(v.x,v.z);car.rotation.y+=turn*(.7+Math.min(speed/20,1)*1.5)*dt*(gas<0?-.7:1);
+ if(boost){gas=1;if(!bot)rlBoost=Math.max(0,rlBoost-35*dt)}else if(!bot)rlBoost=Math.min(100,rlBoost+12*dt);
+ const force=boost?42:25;v.x+=Math.sin(car.rotation.y)*gas*force*dt;v.z-=Math.cos(car.rotation.y)*gas*force*dt;v.multiplyScalar(Math.pow(.987,dt*60));const max=boost?36:23,sp=Math.hypot(v.x,v.z);if(sp>max)v.multiplyScalar(max/sp);
+ car.position.x=Math.max(-34,Math.min(34,car.position.x+v.x*dt));car.position.z=Math.max(-51,Math.min(51,car.position.z+v.z*dt));
+ let y=bot?rlBotJump:rlJump;if(jump&&y<=.02)y=10;y=Math.max(0,y-24*dt);car.position.y=y+.1;if(bot)rlBotJump=y;else rlJump=y;
 }
-function startRocketLeague(){stopRocketLeague();rlActive=true;rlTime=90;rlBlue=0;rlOrange=0;rlKeys={};rlResetPositions();rlLast=performance.now();rlDraw();rlFrame=requestAnimationFrame(rlTick)}
+function rlHit(car,v){const dx=rlBall.position.x-car.position.x,dy=rlBall.position.y-car.position.y-.8,dz=rlBall.position.z-car.position.z,d=Math.hypot(dx,dy,dz);if(d<2.8&&d>.001){const p=14+Math.hypot(v.x,v.z)*.55;rlBall.position.set(car.position.x+dx/d*2.8,car.position.y+.8+dy/d*2.8,car.position.z+dz/d*2.8);rlBallV.x+=dx/d*p;rlBallV.y+=Math.max(2,dy/d*p+2);rlBallV.z+=dz/d*p}}
+function rlTick(t){if(!rlActive)return;const dt=Math.min(.035,(t-rlLast)/1000||.016);rlLast=t;rlTime=Math.max(0,rlTime-dt);rlDrive(rlPlayer,rlPV,false,dt);rlDrive(rlBot,rlBV,true,dt);rlHit(rlPlayer,rlPV);rlHit(rlBot,rlBV);rlBallV.y-=19*dt;rlBall.position.addScaledVector(rlBallV,dt);rlBallV.multiplyScalar(Math.pow(.996,dt*60));if(rlBall.position.y<1.65){rlBall.position.y=1.65;rlBallV.y=Math.abs(rlBallV.y)*.65;if(rlBallV.y<.8)rlBallV.y=0}if(Math.abs(rlBall.position.x)>35){rlBall.position.x=Math.sign(rlBall.position.x)*35;rlBallV.x*=-.75}if(rlBall.position.z<-55&&Math.abs(rlBall.position.x)<7){rlBlue++;rlReset()}else if(rlBall.position.z>55&&Math.abs(rlBall.position.x)<7){rlOrange++;rlReset()}else if(Math.abs(rlBall.position.z)>54){rlBall.position.z=Math.sign(rlBall.position.z)*54;rlBallV.z*=-.75}rlBall.userData.patches.forEach(p=>{p.position.copy(rlBall.position);p.rotation.copy(rlBall.rotation)});document.getElementById('rlBlueScore').textContent=rlBlue;document.getElementById('rlOrangeScore').textContent=rlOrange;document.getElementById('rlClock').textContent=Math.floor(rlTime/60)+':'+String(Math.ceil(rlTime%60)).padStart(2,'0');const a=rlPlayer.rotation.y+rlCamYaw,desired=new rlThree.Vector3(rlPlayer.position.x-Math.sin(a)*13,rlPlayer.position.y+7,rlPlayer.position.z+Math.cos(a)*13);rlCamera.position.lerp(desired,.13);rlCamera.lookAt(rlPlayer.position.x,rlPlayer.position.y+1,rlPlayer.position.z-4);rlRenderer.render(rlScene,rlCamera);if(rlTime<=0){rlActive=false;document.getElementById('rlClock').textContent='EINDE';document.getElementById('gameIntro').textContent='Wedstrijd afgelopen: '+rlBlue+' - '+rlOrange+'. Start opnieuw voor een nieuwe match.';return}rlFrame=requestAnimationFrame(rlTick)}
+async function startRocketLeague(){stopRocketLeague();document.getElementById('gameIntro').textContent='3D-arena laden…';try{if(!rlThree)rlThree=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');if(!rlRenderer)rlBuild();else rlResize();rlPV=new rlThree.Vector3();rlBV=new rlThree.Vector3();rlBallV=new rlThree.Vector3();rlTime=180;rlBlue=rlOrange=0;rlCamYaw=0;rlKeys={};rlReset();rlActive=true;rlLast=performance.now();document.getElementById('gameIntro').textContent='WASD of ZQSD sturen · spatie springen · Shift boost · sleep met rechtermuisknop om de camera te draaien.';const c=rlRenderer.domElement;c.oncontextmenu=e=>e.preventDefault();c.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button===2)rlMouse=true};c.onpointerup=()=>rlMouse=false;c.onpointermove=e=>{if(rlMouse)rlCamYaw-=e.movementX*.004};window.addEventListener('resize',rlResize);rlFrame=requestAnimationFrame(rlTick)}catch(e){document.getElementById('gameIntro').textContent='De 3D-game kon niet laden: '+e.message}}
 function stopRocketLeague(){rlActive=false;if(rlFrame)cancelAnimationFrame(rlFrame);rlKeys={}}
-document.addEventListener('keydown',e=>{if(!rlActive)return;const k=e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();rlKeys[k]=true;if(k.toLowerCase()==='r')startRocketLeague()});
-document.addEventListener('keyup',e=>{if(rlKeys[e.key])rlKeys[e.key]=false});
+document.addEventListener('keydown',e=>{if(!rlActive)return;rlKeys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyR')startRocketLeague()});
+document.addEventListener('keyup',e=>{rlKeys[e.code]=false});
 let racerRunning=false,racerFrame=0,racerLast=0,racerSpawn=0,racerScore=0,racerPlayerLane=1,racerTraffic=[],racerBest=Number(localStorage.getItem('gw_city_racer_best')||0);
 function racerCanvas(){return document.getElementById('cityRacerCanvas')}
 function racerSteer(dir){if(!racerRunning)return;racerPlayerLane=Math.max(0,Math.min(2,racerPlayerLane+dir))}
