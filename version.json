@@ -1,13 +1,13 @@
 {
-  "version": "3.11.13",
-  "title": "Unblocked School Games 3.11.13",
-  "description": "Rocket League blijft nu in de website als eigen car-soccer-game. Minecraft laadt opgeslagen werelden vóór het starten en de bouwmodus ondersteunt stapelbare blokken en draaien.",
+  "version": "3.11.14",
+  "title": "Unblocked School Games 3.11.14",
+  "description": "Minecraft krijgt een uitgebreidere 3D-wereld met heuvels, bomen en bladeren. Rocket League is nu een 3D-car-soccer-arena met achtervolgingscamera, springen, boost en botsingen.",
   "date": "2026-12-09",
   "changelog": [
-    "Rocket League opent niet langer de Epic Games-website; speel de eigen car-soccer-game rechtstreeks in het spelvenster.",
-    "Rocket League heeft een tegenstander, balfysica, doelpunten, boost, score en toetsenbord- en aanraakbesturing.",
-    "Minecraft laadt je opgeslagen wereld vóór het starten van de 3D-wereld.",
-    "De Minecraft-bouwmodus ondersteunt nu blokken stapelen, blokken verwijderen, de wereld draaien en toetsenbordbesturing."
+    "Minecraft gebruikt nu de 3D-wereld op pc en touchscreen in plaats van automatisch de eenvoudige 2D-bouwmodus te kiezen.",
+    "Nieuwe Minecraft-werelden hebben hoogteverschillen, bomen en bladeren.",
+    "Minecraft ondersteunt AZERTY-beweging en een extra bladblokken-type.",
+    "Rocket League is omgebouwd tot een 3D-arena met auto's, doelnetten, balfysica, springen, boost, achtervolgingscamera en AI-tegenstander."
   ],
   "force_update": true
 }
