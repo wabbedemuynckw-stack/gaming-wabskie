@@ -1,13 +1,14 @@
 {
-  "version": "3.11.22",
-  "title": "Unblocked School Games 3.11.22",
-  "description": "Basketbalgame vervangen door Hardwood Legends.",
+  "version": "3.11.23",
+  "title": "Unblocked School Games 3.11.23",
+  "description": "Minecraft vervangen door een eigen browserwereld en basketbal vernieuwd.",
   "date": "2026-12-09",
   "changelog": [
-    "Basketbalgame vervangen door Hardwood Legends, lokaal gehost op de eigen website.",
-    "Nieuwe basketbalgame bevat 1v1, 2v2, 3v3, 5v5, MyCareer, oefenmodus en peer-to-peer multiplayer.",
-    "MIT-licentie van Hardwood Legends toegevoegd.",
-    "De oude Swishes.io-embed verwijderd omdat de externe website verbinding weigerde."
+    "Nieuwe eigen Voxelheim-browsergame met 10 biomen, grotten, ertsen, bomen, Survival en Creative.",
+    "Voxelheim heeft dieren, crafting, ovens en lokale wereldopslag; dorpen, dorpsbewoners en online vrienden worden verder ontwikkeld.",
+    "Minecraft-startscherm, bediening en inventarismenu vertaald naar het Nederlands.",
+    "Basketbalgame vervangen door Hoop Duel: 1-tegen-1 tegen een bot of 2 spelers op hetzelfde toestel.",
+    "Beide spellen worden lokaal vanaf Gaming Wabskie geladen in plaats van een externe iframe."
   ],
   "force_update": true
 }
