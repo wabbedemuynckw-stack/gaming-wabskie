@@ -256,7 +256,7 @@ const controls = new Controls(canvas, {
       const mob = mobs.raycast(eyeOrigin(), lookDir(), REACH);
       if (mob) { mobs.hit(mob, attackDamage(inventory.selectedId()), player.pos); }
     }
-    if (button === 2) interaction.useOrPlace();
+    if (button === 2) { const villager = mobs.raycast(eyeOrigin(), lookDir(), REACH); if (villager?.type === 'villager') { UI.showToast(mobs.trade(villager, inventory)); return; } interaction.useOrPlace(); }
     if (button === 1) interaction.pickBlock();
   },
   onWheel(dir) { if (!UI.isOverlayOpen()) { inventory.scroll(dir); UI.setSelectedSlot(inventory.selected); } },
