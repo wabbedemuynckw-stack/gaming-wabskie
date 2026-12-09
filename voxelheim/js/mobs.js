@@ -40,6 +40,20 @@ function sheepModel() {
   return g;
 }
 
+function villagerModel() {
+  const g = new THREE.Group();
+  const robe = box(0.62, 0.9, 0.42, 0x806044); robe.position.y = 0.62; g.add(robe);
+  const head = box(0.48, 0.48, 0.48, 0xc99568); head.position.y = 1.35; g.add(head);
+  const nose = box(0.13, 0.2, 0.18, 0xb77b50); nose.position.set(0, 1.3, 0.31); g.add(nose);
+  const arms = [];
+  for (const x of [-0.38, 0.38]) {
+    const arm = box(0.18, 0.65, 0.2, 0x806044);
+    arm.position.set(x, 0.82, 0.12); arm.rotation.x = -0.75; g.add(arm); arms.push(arm);
+  }
+  g.userData = { legs: [], arms, height: 1.65, width: 0.62, head };
+  return g;
+}
+
 function zombieModel() {
   const g = new THREE.Group();
   const body = box(0.5, 0.7, 0.28, 0x2f6d6d); body.position.y = 1.0; g.add(body);
@@ -55,10 +69,11 @@ function zombieModel() {
   return g;
 }
 
-const BUILDERS = { pig: pigModel, sheep: sheepModel, zombie: zombieModel };
+const BUILDERS = { pig: pigModel, sheep: sheepModel, villager: villagerModel, zombie: zombieModel };
 const STATS = {
   pig:    { health: 10, speed: 1.6, hostile: false, drop: { id: I.PORKCHOP, min: 1, max: 3 } },
   sheep:  { health: 8,  speed: 1.5, hostile: false, drop: { id: B.WOOL, min: 1, max: 1 } },
+  villager:{ health: 20, speed: 1.0, hostile: false, drop: { id: I.STICK, min: 0, max: 0 } },
   zombie: { health: 20, speed: 2.2, hostile: true,  drop: { id: I.BONE ?? I.STICK, min: 0, max: 2 } },
 };
 
@@ -274,6 +289,8 @@ export class Mobs {
       if (above !== 0) continue;
       if (night && hostile < this.HOSTILE_CAP && this._daylight < 0.3) {
         if (IS_COLLIDE[ground]) { this.spawn('zombie', x + 0.5, y + 1.02, z + 0.5); return; }
+      } else if (!night && passive < this.PASSIVE_CAP && ground === B.STONE_BRICKS) {
+        this.spawn('villager', x + 0.5, y + 1.02, z + 0.5); return;
       } else if (!night && passive < this.PASSIVE_CAP && (ground === B.GRASS || ground === B.SNOWY_GRASS)) {
         this.spawn(Math.random() < 0.55 ? 'pig' : 'sheep', x + 0.5, y + 1.02, z + 0.5); return;
       }
