@@ -24,6 +24,7 @@ app.use((req,res,next)=>{
 const pool = new Pool({connectionString:process.env.DATABASE_URL, max:5});
 async function initDb(){
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS minecraft_worlds(user_id text PRIMARY KEY,world jsonb NOT NULL DEFAULT '{"blocks":[]}'::jsonb,updated_at timestamptz NOT NULL DEFAULT now());
     CREATE TABLE IF NOT EXISTS player_profiles(
       user_id text PRIMARY KEY,
       username text NOT NULL,
@@ -329,6 +330,25 @@ app.post('/api/scores',auth,async(req,res)=>{
     RETURNING score::text`,[req.player.id,game,score]);
   res.json({score:q.rows[0].score});
 });
+
+app.get('/api/minecraft/world',auth,async(req,res)=>{
+  try{
+    const q=await pool.query('SELECT world,updated_at FROM minecraft_worlds WHERE user_id=$1',[req.player.id]);
+    res.json({world:q.rows[0]?.world||null,updatedAt:q.rows[0]?.updated_at||null});
+  }catch(e){console.error('Minecraft world load:',e);res.status(500).json({error:'Je wereld kon niet worden geladen.'})}
+});
+app.put('/api/minecraft/world',auth,async(req,res)=>{
+  try{
+    const blocks=req.body?.blocks;
+    const allowed=new Set(['grass','dirt','stone','wood','brick','glass']);
+    if(!Array.isArray(blocks)||blocks.length>1500||!blocks.every(b=>b&&Number.isInteger(b.x)&&b.x>=0&&b.x<16&&Number.isInteger(b.y)&&b.y>=0&&b.y<16&&Number.isInteger(b.z)&&b.z>=0&&b.z<8&&allowed.has(b.t)))
+      return res.status(400).json({error:'De wereld bevat ongeldige blokken of is te groot.'});
+    const world={blocks};
+    await pool.query('INSERT INTO minecraft_worlds(user_id,world,updated_at) VALUES($1,$2::jsonb,now()) ON CONFLICT(user_id) DO UPDATE SET world=EXCLUDED.world,updated_at=now()',[req.player.id,JSON.stringify(world)]);
+    res.json({ok:true,updatedAt:new Date().toISOString()});
+  }catch(e){console.error('Minecraft world save:',e);res.status(500).json({error:'Je wereld kon niet worden opgeslagen.'})}
+});
+
 app.post('/api/feedback',auth,async(req,res)=>{
   const game=String(req.body.game||''); const reason=String(req.body.reason||'').trim(); const message=String(req.body.message||'').trim();
   if(!validGame(game)||!reason||message.length<8||message.length>1000)
