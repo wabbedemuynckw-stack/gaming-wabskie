@@ -1,12 +1,13 @@
 {
-  "version": "3.11.19",
-  "title": "Unblocked School Games 3.11.19",
-  "description": "Nieuwe Minecraft-game: Voxelcraft met Nederlandse interface.",
+  "version": "3.11.20",
+  "title": "Unblocked School Games 3.11.20",
+  "description": "Basketbal vervangen door een lokaal gehoste 5-tegen-5 browsergame.",
   "date": "2026-12-09",
   "changelog": [
-    "Minecraft vervangen door Voxelcraft: een uitgebreidere 3D-blokkenwereld met Overleven en Creatief.",
-    "Nederlandse vertaling voor menu's, besturing, inventaris en blok-/itemnamen.",
-    "Alle andere spellen en de bestaande websitecode behouden."
+    "Basketball Stars vervangen door Basketbal 5-tegen-5 (Double Dribble).",
+    "De volledige HTML5-game wordt nu vanaf Gaming Wabskie zelf geladen, niet via GameDistribution.",
+    "Vijf-tegen-vijf, computertegenstanders, lokale 2-spelerstand, oefenmodus en kampioenschap.",
+    "Canvas-renderer als terugval wanneer WebGPU niet beschikbaar is; toetsenbord, gamepad en aanraakbediening."
   ],
   "force_update": true
 }
