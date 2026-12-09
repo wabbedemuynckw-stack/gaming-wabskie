@@ -251,7 +251,7 @@ async function deletePlayerMessage(id){if(!confirm('Dit privébericht verwijdere
 
 
 
-const APP_VERSION='3.11.0';
+const APP_VERSION='3.11.1';
 const SUPABASE_URL='https://gzwaqydfrfipuwnprcxa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cvNTIZGarxLDUYXkBIOboA_PnJy8wJN';
 let supabaseClient=null,currentUser=null,gwChatUsername=null,saveTimer=null,saveIntervalSeconds=Number(localStorage.getItem('gw_save_interval')||300),saveBusy=false,saveQueued=false,authReady=false;
@@ -263,37 +263,124 @@ function closeGame(){if(document.fullscreenElement)document.exitFullscreen?.();s
 
 
 
+
 const MINECRAFT_MAX_BLOCKS=1500;
-let minecraftBlocks={},minecraftCursor={x:8,y:8,z:0},minecraftSelected='grass',minecraftDirty=false,minecraftSaving=false,minecraftTimer=null;
-const MINECRAFT_COLORS={grass:['#6dba45','#4e9134','#8bd45a'],dirt:['#95623c','#70472e','#b98250'],stone:['#9aa5ae','#6e7b87','#cbd5dc'],wood:['#9b6838','#704522','#c58b4d'],brick:['#b94e42','#8f342d','#df7565'],glass:['#73cde8aa','#438eac','#b9efff']};
+let minecraftBlocks={},minecraftSelected='grass',minecraftDirty=false,minecraftSaving=false,minecraftTimer=null;
+let minecraftThree=null,minecraftScene=null,minecraftCamera=null,minecraftRenderer=null,minecraftControls=null,minecraftRaycaster=null,minecraftMeshes=new Map(),minecraftKeys={},minecraftVelocityY=0,minecraftLastFrame=0,minecraftAnimation=0,minecraftWorldReady=false,minecraftInitPromise=null;
+const MINECRAFT_TYPES=['grass','dirt','stone','wood','brick','glass'];
+const MINECRAFT_COLORS={grass:0x65a943,dirt:0x94613c,stone:0x8c969e,wood:0x966438,brick:0xb84d42,glass:0x73cde8};
 function minecraftKey(x,y,z){return x+','+y+','+z}
 function minecraftSetStatus(msg){const el=document.getElementById('minecraftStatus');if(el)el.textContent=msg}
-function minecraftChoose(type){if(!MINECRAFT_COLORS[type])return;minecraftSelected=type;document.querySelectorAll('.minecraft-palette button').forEach(b=>b.classList.toggle('selected',b.dataset.block===type))}
-function minecraftRender(){
- const c=document.getElementById('minecraftCanvas');if(!c)return;const ctx=c.getContext('2d'),w=c.width,tw=34,th=17,bh=18,ox=w/2,oy=40;
- ctx.clearRect(0,0,c.width,c.height);
- const pos=(x,y,z=0)=>({x:ox+(x-y)*tw/2,y:oy+(x+y)*th/2-z*bh});
- function poly(points,fill,stroke='#34495e'){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}
- for(let sum=0;sum<=30;sum++)for(let x=0;x<16;x++){const y=sum-x;if(y<0||y>=16)continue;const p=pos(x,y);poly([[p.x-tw/2,p.y+th/2],[p.x,p.y],[p.x+tw/2,p.y+th/2],[p.x,p.y+th]],'#75ad60','#608b52')}
- const blocks=Object.values(minecraftBlocks).sort((a,b)=>(a.x+a.y+a.z)-(b.x+b.y+b.z)||a.z-b.z);
- for(const b of blocks){const p=pos(b.x,b.y,b.z),col=MINECRAFT_COLORS[b.t]||MINECRAFT_COLORS.grass;poly([[p.x-tw/2,p.y+th/2],[p.x,p.y+th],[p.x,p.y+th+bh],[p.x-tw/2,p.y+th/2+bh]],col[1]);poly([[p.x,p.y+th],[p.x+tw/2,p.y+th/2],[p.x+tw/2,p.y+th/2+bh],[p.x,p.y+th+bh]],col[0]);poly([[p.x-tw/2,p.y+th/2],[p.x,p.y],[p.x+tw/2,p.y+th/2],[p.x,p.y+th]],col[2])}
- const q=pos(minecraftCursor.x,minecraftCursor.y,minecraftCursor.z);ctx.strokeStyle='#ffdf38';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(q.x-tw/2,q.y+th/2);ctx.lineTo(q.x,q.y);ctx.lineTo(q.x+tw/2,q.y+th/2);ctx.lineTo(q.x,q.y+th);ctx.closePath();ctx.stroke();
- ctx.fillStyle='#13202b';ctx.font='bold 14px sans-serif';ctx.fillText('X '+(minecraftCursor.x+1)+' · Y '+(minecraftCursor.y+1),14,24);
- document.getElementById('minecraftBlockCount').textContent=Object.keys(minecraftBlocks).length+' blokken';document.getElementById('minecraftLayerLabel').textContent='Laag '+(minecraftCursor.z+1);
+function minecraftChoose(type){if(!MINECRAFT_TYPES.includes(type))return;minecraftSelected=type;document.querySelectorAll('.minecraft-palette button').forEach(b=>b.classList.toggle('selected',b.dataset.block===type))}
+function minecraftMarkDirty(){minecraftDirty=true}
+function minecraftMaterial(type){return new minecraftThree.MeshLambertMaterial({color:MINECRAFT_COLORS[type],transparent:type==='glass',opacity:type==='glass'?.58:1})}
+function minecraftAddMesh(x,y,z,type){
+ const key=minecraftKey(x,y,z);if(minecraftMeshes.has(key))return;
+ const mesh=new minecraftThree.Mesh(new minecraftThree.BoxGeometry(1,1,1),minecraftMaterial(type));
+ mesh.position.set(x,y,z);mesh.userData.blockKey=key;mesh.userData.block={x,y,z,t:type};minecraftScene.add(mesh);minecraftMeshes.set(key,mesh);
 }
-function minecraftMarkDirty(){minecraftDirty=true;minecraftRender()}
-function minecraftPlace(){if(!currentUser){minecraftSetStatus('Log in om je bouwwereld op je account op te slaan.');openAccount();return}const k=minecraftKey(minecraftCursor.x,minecraftCursor.y,minecraftCursor.z);if(minecraftBlocks[k]){minecraftSetStatus('Hier staat al een blok. Kies een andere plaats of verwijder het blok.');return}if(Object.keys(minecraftBlocks).length>=MINECRAFT_MAX_BLOCKS){minecraftSetStatus('Je wereld heeft het maximum van 1500 blokken bereikt.');return}minecraftBlocks[k]={...minecraftCursor,t:minecraftSelected};minecraftMarkDirty();minecraftSetStatus('Blok geplaatst. Wordt automatisch opgeslagen.')}
-function minecraftRemove(){if(!currentUser){openAccount();return}let k=minecraftKey(minecraftCursor.x,minecraftCursor.y,minecraftCursor.z);if(!minecraftBlocks[k]){for(let z=7;z>=0;z--){const candidate=minecraftKey(minecraftCursor.x,minecraftCursor.y,z);if(minecraftBlocks[candidate]){k=candidate;break}}}if(!minecraftBlocks[k]){minecraftSetStatus('Op deze plek staat geen blok.');return}delete minecraftBlocks[k];minecraftMarkDirty();minecraftSetStatus('Blok verwijderd. Wordt automatisch opgeslagen.')}
-function minecraftMove(dx,dy){minecraftCursor.x=Math.max(0,Math.min(15,minecraftCursor.x+dx));minecraftCursor.y=Math.max(0,Math.min(15,minecraftCursor.y+dy));minecraftRender()}
-function minecraftLayer(d){minecraftCursor.z=Math.max(0,Math.min(7,minecraftCursor.z+d));minecraftRender()}
-function minecraftCanvasClick(e){const c=e.currentTarget,r=c.getBoundingClientRect(),px=(e.clientX-r.left)*c.width/r.width,py=(e.clientY-r.top)*c.height/r.height,tw=34,th=17,ox=c.width/2,oy=40+minecraftCursor.z*18;const a=(px-ox)/(tw/2),b=(py-oy)/(th/2),x=Math.round((a+b)/2),y=Math.round((b-a)/2);if(x>=0&&x<16&&y>=0&&y<16){minecraftCursor.x=x;minecraftCursor.y=y;minecraftRender()}}
-async function minecraftSave(manual=false){if(!currentUser){if(manual){minecraftSetStatus('Log eerst in om je wereld op te slaan.');openAccount()}return}if(!minecraftDirty||minecraftSaving){if(manual&&!minecraftDirty)minecraftSetStatus('Je wereld is al opgeslagen.');return}minecraftSaving=true;minecraftSetStatus('Wereld opslaan op je account…');try{await gwRequest('/api/minecraft/world',{method:'PUT',body:JSON.stringify({blocks:Object.values(minecraftBlocks)})});minecraftDirty=false;minecraftSetStatus('☁️ Wereld opgeslagen op je account.')}catch(e){minecraftSetStatus('Opslaan mislukt: '+e.message+' — probeer opnieuw.')}finally{minecraftSaving=false}}
-async function minecraftLoad(){if(!currentUser){minecraftBlocks={};minecraftRender();minecraftSetStatus('Log in om een wereld te laden en op te slaan.');return}minecraftSetStatus('Je wereld ophalen…');try{const r=await gwRequest('/api/minecraft/world');minecraftBlocks={};for(const b of r.world?.blocks||[]){if(Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&MINECRAFT_COLORS[b.t]&&b.x>=0&&b.x<16&&b.y>=0&&b.y<16&&b.z>=0&&b.z<8)minecraftBlocks[minecraftKey(b.x,b.y,b.z)]={x:b.x,y:b.y,z:b.z,t:b.t}}minecraftDirty=false;minecraftRender();minecraftSetStatus(r.world?'☁️ Je opgeslagen wereld is geladen.':'Nieuwe wereld! Begin met bouwen; je wereld wordt op je account opgeslagen.')}catch(e){minecraftSetStatus('Wereld laden mislukt: '+e.message)}}
-function startMinecraft(){const c=document.getElementById('minecraftCanvas');if(!c)return;if(!c.dataset.bound){c.addEventListener('click',minecraftCanvasClick);c.dataset.bound='1'}minecraftChoose(minecraftSelected);minecraftLoad();clearInterval(minecraftTimer);minecraftTimer=setInterval(()=>minecraftSave(false),8000)}
-function minecraftReset(){if(!currentUser){openAccount();return}if(!confirm('Weet je zeker dat je jouw volledige wereld wilt wissen?'))return;minecraftBlocks={};minecraftMarkDirty();minecraftSave(true)}
-document.addEventListener('keydown',e=>{if(document.getElementById('minecraftPanel')?.hidden||!document.getElementById('gameModal')?.classList.contains('show'))return;const m={ArrowUp:[0,-1],w:[0,-1],W:[0,-1],ArrowDown:[0,1],s:[0,1],S:[0,1],ArrowLeft:[-1,0],a:[-1,0],A:[-1,0],ArrowRight:[1,0],d:[1,0],D:[1,0]};if(m[e.key]){e.preventDefault();minecraftMove(...m[e.key])}else if(e.key==='q'||e.key==='Q')minecraftLayer(-1);else if(e.key==='e'||e.key==='E')minecraftLayer(1);else if(e.key===' '){e.preventDefault();minecraftPlace()}else if(e.key==='Backspace'){e.preventDefault();minecraftRemove()}});
+function minecraftRebuild(){
+ for(const mesh of minecraftMeshes.values()){minecraftScene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose()}
+ minecraftMeshes.clear();for(const b of Object.values(minecraftBlocks))minecraftAddMesh(b.x,b.y,b.z,b.t);
+ document.getElementById('minecraftBlockCount').textContent=Object.keys(minecraftBlocks).length+' blokken';
+}
+async function minecraftSave(manual=false){
+ if(!currentUser){if(manual){minecraftSetStatus('Log eerst in om je wereld op te slaan.');openAccount()}return}
+ if(!minecraftDirty||minecraftSaving){if(manual&&!minecraftDirty)minecraftSetStatus('Je wereld is al opgeslagen.');return}
+ minecraftSaving=true;minecraftSetStatus('Wereld opslaan op je account…');
+ try{await gwRequest('/api/minecraft/world',{method:'PUT',body:JSON.stringify({blocks:Object.values(minecraftBlocks)})});minecraftDirty=false;minecraftSetStatus('☁️ Wereld opgeslagen op je account.')}
+ catch(e){minecraftSetStatus('Opslaan mislukt: '+e.message+' — probeer opnieuw.')}finally{minecraftSaving=false}
+}
+async function minecraftLoad(){
+ if(!currentUser){minecraftBlocks={};minecraftSetStatus('Log in om je wereld te laden en op te slaan.');return}
+ minecraftSetStatus('Je wereld ophalen…');
+ try{
+  const r=await gwRequest('/api/minecraft/world');minecraftBlocks={};
+  for(const b of r.world?.blocks||[])if(Number.isInteger(b.x)&&Number.isInteger(b.y)&&Number.isInteger(b.z)&&MINECRAFT_TYPES.includes(b.t)&&b.x>=0&&b.x<16&&b.y>=0&&b.y<16&&b.z>=0&&b.z<16)minecraftBlocks[minecraftKey(b.x,b.y,b.z)]={x:b.x,y:b.y,z:b.z,t:b.t};
+  if(!Object.keys(minecraftBlocks).length){for(let x=0;x<16;x++)for(let z=0;z<16;z++)minecraftBlocks[minecraftKey(x,0,z)]={x:x,y:0,z:z,t:'grass'};minecraftDirty=true}
+  minecraftWorldReady=true;if(minecraftScene)minecraftRebuild();
+  minecraftSetStatus(r.world?'☁️ Je opgeslagen wereld is geladen.':'Nieuwe 3D-wereld gemaakt. Log in om hem te bewaren.');
+ }catch(e){minecraftSetStatus('Wereld laden mislukt: '+e.message)}
+}
+async function minecraftInit3D(){
+ if(minecraftInitPromise)return minecraftInitPromise;
+ minecraftInitPromise=(async()=>{
+  const wrap=document.getElementById('minecraftCanvasWrap'),oldCanvas=document.getElementById('minecraftCanvas'),pcOnly=document.getElementById('minecraftPcOnly');
+  if(window.matchMedia('(max-width: 760px), (pointer: coarse)').matches){pcOnly.hidden=false;wrap.hidden=true;return}
+  pcOnly.hidden=true;wrap.hidden=false;
+  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+  const mod=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/PointerLockControls.js');
+  minecraftThree=THREE;
+  const canvas=document.createElement('canvas');canvas.id='minecraftCanvas';canvas.setAttribute('aria-label','3D blokkenwereld');oldCanvas.replaceWith(canvas);
+  minecraftScene=new THREE.Scene();minecraftScene.background=new THREE.Color(0x87c9f4);minecraftScene.fog=new THREE.Fog(0x87c9f4,24,58);
+  minecraftCamera=new THREE.PerspectiveCamera(75,1,.1,100);minecraftCamera.position.set(8,2.1,12);
+  minecraftRenderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});minecraftRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));minecraftRenderer.outputColorSpace=THREE.SRGBColorSpace;
+  minecraftControls=new mod.PointerLockControls(minecraftCamera,canvas);minecraftRaycaster=new THREE.Raycaster();minecraftRaycaster.far=6;
+  minecraftScene.add(new THREE.HemisphereLight(0xd9efff,0x52613b,2));
+  const sun=new THREE.DirectionalLight(0xfff0d0,2);sun.position.set(-12,22,10);minecraftScene.add(sun);
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshLambertMaterial({color:0x436d37}));ground.rotation.x=-Math.PI/2;ground.position.y=-.51;minecraftScene.add(ground);
+  const grid=new THREE.GridHelper(16,16,0x526f45,0x526f45);grid.position.set(7.5,.015,7.5);minecraftScene.add(grid);
+  const resize=()=>{const r=wrap.getBoundingClientRect();if(!r.width||!r.height)return;minecraftCamera.aspect=r.width/r.height;minecraftCamera.updateProjectionMatrix();minecraftRenderer.setSize(r.width,r.height,false)};
+  new ResizeObserver(resize).observe(wrap);resize();
+  const overlay=document.getElementById('minecraftStartOverlay');overlay.onclick=()=>minecraftControls.lock();
+  minecraftControls.addEventListener('lock',()=>{overlay.hidden=true;minecraftSetStatus('Je speelt. Druk op Esc om de muis los te laten.')});
+  minecraftControls.addEventListener('unlock',()=>{overlay.hidden=false;overlay.innerHTML='▶ Klik om verder te spelen<br><small>Esc heeft de muis vrijgegeven</small>'});
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+  canvas.addEventListener('mousedown',e=>{if(!minecraftControls.isLocked){minecraftControls.lock();return}if(e.button===0)minecraftBreakBlock();if(e.button===2)minecraftPlaceBlock()});
+  document.addEventListener('keydown',e=>{if(!minecraftControls?.isLocked||document.getElementById('minecraftPanel').hidden)return;
+   if(['KeyW','KeyA','KeyS','KeyD','Space','Digit1','Digit2','Digit3','Digit4','Digit5','Digit6'].includes(e.code))e.preventDefault();
+   minecraftKeys[e.code]=true;if(e.code.startsWith('Digit')){const n=Number(e.code.slice(5))-1;if(MINECRAFT_TYPES[n])minecraftChoose(MINECRAFT_TYPES[n])}
+  });
+  document.addEventListener('keyup',e=>{minecraftKeys[e.code]=false});
+  const animate=(time)=>{
+   minecraftAnimation=requestAnimationFrame(animate);const dt=Math.min((time-minecraftLastFrame)/1000,.05)||0;minecraftLastFrame=time;
+   if(minecraftControls.isLocked){
+    const speed=minecraftKeys.ShiftLeft?7:4.5;
+    if(minecraftKeys.KeyW)minecraftControls.moveForward(speed*dt);
+    if(minecraftKeys.KeyS)minecraftControls.moveForward(-speed*dt);
+    if(minecraftKeys.KeyA)minecraftControls.moveRight(-speed*dt);
+    if(minecraftKeys.KeyD)minecraftControls.moveRight(speed*dt);
+    if(minecraftKeys.Space&&minecraftCamera.position.y<=2.12)minecraftVelocityY=6;
+    minecraftVelocityY-=18*dt;minecraftCamera.position.y+=minecraftVelocityY*dt;
+    if(minecraftCamera.position.y<2.1){minecraftCamera.position.y=2.1;minecraftVelocityY=0}
+    minecraftCamera.position.x=Math.max(.5,Math.min(14.5,minecraftCamera.position.x));minecraftCamera.position.z=Math.max(.5,Math.min(14.5,minecraftCamera.position.z));
+   }
+   minecraftRenderer.render(minecraftScene,minecraftCamera);
+  };
+  animate(0);if(minecraftWorldReady)minecraftRebuild();
+ })();
+ return minecraftInitPromise;
+}
+function minecraftBreakBlock(){
+ minecraftRaycaster.setFromCamera(new minecraftThree.Vector2(0,0),minecraftCamera);
+ const hits=minecraftRaycaster.intersectObjects(Array.from(minecraftMeshes.values()),false);if(!hits.length)return;
+ const key=hits[0].object.userData.blockKey;delete minecraftBlocks[key];
+ const mesh=minecraftMeshes.get(key);minecraftScene.remove(mesh);mesh.geometry.dispose();mesh.material.dispose();minecraftMeshes.delete(key);
+ minecraftMarkDirty();document.getElementById('minecraftBlockCount').textContent=Object.keys(minecraftBlocks).length+' blokken';
+}
+function minecraftPlaceBlock(){
+ minecraftRaycaster.setFromCamera(new minecraftThree.Vector2(0,0),minecraftCamera);
+ const hits=minecraftRaycaster.intersectObjects(Array.from(minecraftMeshes.values()),false);if(!hits.length)return;
+ const hit=hits[0],normal=hit.face.normal.clone().transformDirection(hit.object.matrixWorld),p=hit.object.position.clone().add(normal);
+ const x=Math.round(p.x),y=Math.round(p.y),z=Math.round(p.z),key=minecraftKey(x,y,z);
+ if(x<0||x>15||y<0||y>15||z<0||z>15||minecraftBlocks[key]||Object.keys(minecraftBlocks).length>=MINECRAFT_MAX_BLOCKS)return;
+ if(Math.abs(x-minecraftCamera.position.x)<.8&&Math.abs(z-minecraftCamera.position.z)<.8&&Math.abs(y+.5-minecraftCamera.position.y)<1.8)return;
+ minecraftBlocks[key]={x:x,y:y,z:z,t:minecraftSelected};minecraftAddMesh(x,y,z,minecraftSelected);minecraftMarkDirty();
+ document.getElementById('minecraftBlockCount').textContent=Object.keys(minecraftBlocks).length+' blokken';
+}
+async function startMinecraft(){
+ const wrap=document.getElementById('minecraftCanvasWrap');if(!wrap)return;minecraftChoose(minecraftSelected);
+ try{await minecraftInit3D();if(!minecraftWorldReady)await minecraftLoad();if(minecraftScene)minecraftRebuild()}
+ catch(e){minecraftSetStatus('3D-game kon niet starten: '+e.message+'. Controleer WebGL en internettoegang.')}
+ clearInterval(minecraftTimer);minecraftTimer=setInterval(()=>minecraftSave(false),8000);
+}
+function minecraftReset(){
+ if(!currentUser){openAccount();return}
+ if(!confirm('Weet je zeker dat je jouw volledige wereld wilt wissen en opnieuw beginnen?'))return;
+ minecraftBlocks={};for(let x=0;x<16;x++)for(let z=0;z<16;z++)minecraftBlocks[minecraftKey(x,0,z)]={x:x,y:0,z:z,t:'grass'};
+ if(minecraftScene)minecraftRebuild();minecraftMarkDirty();minecraftSave(true);
+}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&minecraftDirty)minecraftSave(false)});
-
 let racerRunning=false,racerFrame=0,racerLast=0,racerSpawn=0,racerScore=0,racerPlayerLane=1,racerTraffic=[],racerBest=Number(localStorage.getItem('gw_city_racer_best')||0);
 function racerCanvas(){return document.getElementById('cityRacerCanvas')}
 function racerSteer(dir){if(!racerRunning)return;racerPlayerLane=Math.max(0,Math.min(2,racerPlayerLane+dir))}

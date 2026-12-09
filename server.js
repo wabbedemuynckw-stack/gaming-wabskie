@@ -341,7 +341,7 @@ app.put('/api/minecraft/world',auth,async(req,res)=>{
   try{
     const blocks=req.body?.blocks;
     const allowed=new Set(['grass','dirt','stone','wood','brick','glass']);
-    if(!Array.isArray(blocks)||blocks.length>1500||!blocks.every(b=>b&&Number.isInteger(b.x)&&b.x>=0&&b.x<16&&Number.isInteger(b.y)&&b.y>=0&&b.y<16&&Number.isInteger(b.z)&&b.z>=0&&b.z<8&&allowed.has(b.t)))
+    if(!Array.isArray(blocks)||blocks.length>1500||!blocks.every(b=>b&&Number.isInteger(b.x)&&b.x>=0&&b.x<16&&Number.isInteger(b.y)&&b.y>=0&&b.y<16&&Number.isInteger(b.z)&&b.z>=0&&b.z<16&&allowed.has(b.t)))
       return res.status(400).json({error:'De wereld bevat ongeldige blokken of is te groot.'});
     const world={blocks};
     await pool.query('INSERT INTO minecraft_worlds(user_id,world,updated_at) VALUES($1,$2::jsonb,now()) ON CONFLICT(user_id) DO UPDATE SET world=EXCLUDED.world,updated_at=now()',[req.player.id,JSON.stringify(world)]);

@@ -1,11 +1,12 @@
 {
-  "version": "3.11.0",
-  "title": "Unblocked School Games 3.11.0",
-  "description": "Voegt een eigen Minecraft-achtige blokkenbouwer toe met werelden die op je account worden opgeslagen.",
+  "version": "3.11.1",
+  "title": "Unblocked School Games 3.11.1",
+  "description": "Maakt de chat overzichtelijker en voegt een 3D-webwereld met pc-besturing toe.",
   "date": "2026-12-09",
   "changelog": [
-    "Nieuw: Minecraft-achtige webwereld waarin je zelf blokken kunt plaatsen en verwijderen.",
-    "Je bouwwereld wordt via je account opgeslagen en kan op een ander toestel opnieuw worden geladen.",
-    "Voegt blokkeuze, meerdere bouwlagen, toetsenbord- en aanraakbediening toe."
+    "Chatvenster staat bovenaan in de inbox en springt automatisch naar de nieuwste berichten.",
+    "Chatberichten zijn duidelijker gescheiden per afzender en het invoerveld blijft onderaan staan.",
+    "De blokkenbouwer is vervangen door een 3D first-person voxelwereld met muisbesturing, WASD, springen en blokken breken/plaatsen.",
+    "De 3D-wereld is voorlopig alleen beschikbaar op pc en laptop; werelden blijven gekoppeld aan je account."
   ]
 }
