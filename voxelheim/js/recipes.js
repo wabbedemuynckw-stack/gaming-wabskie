@@ -275,6 +275,8 @@ const SMELT = new Map([
   [B.BIRCH_LOG, { id: I.CHARCOAL, count: 1 }],
   [B.SPRUCE_LOG, { id: I.CHARCOAL, count: 1 }],
   [I.PORKCHOP, { id: I.COOKED_PORKCHOP, count: 1 }],
+  [I.BEEF, { id: I.COOKED_PORKCHOP, count: 1 }],
+  [I.CHICKEN, { id: I.COOKED_PORKCHOP, count: 1 }],
 ]);
 
 export function smeltResult(inputId) {
