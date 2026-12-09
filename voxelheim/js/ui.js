@@ -550,7 +550,7 @@ function buildCreativeScreen() {
   closeBtn.textContent = '×';
   closeBtn.addEventListener('click', closeOverlays);
 
-  el('div', 'panel-title', panel).textContent = 'Creative Inventaris';
+  el('div', 'panel-title', panel).textContent = 'Creatieve inventaris';
 
   creativePalette = el('div', 'creative-palette', panel);
 
