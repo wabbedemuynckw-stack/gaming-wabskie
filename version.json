@@ -1,15 +1,13 @@
 {
-  "version": "3.11.3",
-  "title": "Unblocked School Games 3.11.3",
-  "description": "Voegt een rechtstreekse ingang naar Mojangs officiële Minecraft Classic toe en verbetert de 3D-wereld.",
+  "version": "3.11.4",
+  "title": "Unblocked School Games 3.11.4",
+  "description": "Chess en Basketball Stars toegevoegd aan de gamecatalogus.",
   "date": "2026-12-09",
+  "available_at": "2026-12-09T13:15:00+01:00",
   "changelog": [
-    "Chatvenster staat bovenaan in de inbox en springt automatisch naar de nieuwste berichten.",
-    "Chatberichten zijn duidelijker gescheiden per afzender en het invoerveld blijft onderaan staan.",
-    "De blokkenbouwer is vervangen door een 3D first-person voxelwereld met muisbesturing, WASD, springen en blokken breken/plaatsen.",
-    "De 3D-wereld is voorlopig alleen beschikbaar op pc en laptop; werelden blijven gekoppeld aan je account.",
-    "Hotfix: muisbesturing gebruikt nu native pointer lock voor betere browsercompatibiliteit.",
-    "Toegevoegd: knop naar Mojangs officiële Minecraft Classic-webversie; die opent op de officiële website.",
-    "Verbeterde startpositie en behoud van oudere opgeslagen bouwwerelden waar mogelijk."
+    "Chess toegevoegd: speel schaak tegen de computer in het spelvenster.",
+    "Basketball Stars toegevoegd aan de sportcategorie.",
+    "Nieuwe sportfilter toegevoegd aan de gamecatalogus.",
+    "De update-aankondiging toont de geplande vrijgave om 13:15 uur."
   ]
 }
