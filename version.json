@@ -1,11 +1,12 @@
 {
-  "version": "3.11.10",
-  "title": "Unblocked School Games 3.11.10",
-  "description": "Gamecatalogus hersteld: de fout waardoor alle spellen verdwenen is opgelost.",
+  "version": "3.11.11",
+  "title": "Unblocked School Games 3.11.11",
+  "description": "Gamecatalogus en knoppen hersteld; eenmalige verplichte update voor alle bestaande versies.",
   "date": "2026-12-09",
   "changelog": [
-    "Chess staat in de categorie Strategie en opent in het spelvenster.",
-    "Rocket League staat in de categorie Sport en wordt alleen op pc/laptop getoond.",
-    "De Rocket League-knop opent de officiële gamepagina van Epic Games; installatie is nodig."
-  ]
+    "JavaScript-fout in de gamecatalogus hersteld; spelknoppen worden weer correct gekoppeld.",
+    "Eenmalige verplichte update zodat bestaande versies automatisch naar 3.11.11 gaan.",
+    "Chess en Rocket League blijven in de catalogus; Rocket League is alleen beschikbaar op pc/laptop."
+  ],
+  "force_update": true
 }
