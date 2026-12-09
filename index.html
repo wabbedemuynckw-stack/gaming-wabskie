@@ -286,6 +286,7 @@ function minecraftGenerateWorld(){
  minecraftWorldReady=true;minecraftDirty=true;
 }
 function minecraftKey(x,y,z){return x+','+y+','+z}
+function minecraftGroundAt(x,z){const bx=Math.max(0,Math.min(15,Math.round(x))),bz=Math.max(0,Math.min(15,Math.round(z)));let top=-.5;for(const b of Object.values(minecraftBlocks))if(b.x===bx&&b.z===bz)top=Math.max(top,b.y+.5);return top}
 function minecraftSetStatus(msg){const el=document.getElementById('minecraftStatus');if(el)el.textContent=msg}
 function minecraftChoose(type){if(!MINECRAFT_TYPES.includes(type))return;minecraftSelected=type;document.querySelectorAll('.minecraft-palette button').forEach(b=>b.classList.toggle('selected',b.dataset.block===type))}
 function minecraftMarkDirty(){minecraftDirty=true}
@@ -328,7 +329,7 @@ async function minecraftInit3D(){
   minecraftThree=THREE;
   const canvas=document.createElement('canvas');canvas.id='minecraftCanvas';canvas.setAttribute('aria-label','3D blokkenwereld');oldCanvas.replaceWith(canvas);
   minecraftScene=new THREE.Scene();minecraftScene.background=new THREE.Color(0x87c9f4);minecraftScene.fog=new THREE.Fog(0x87c9f4,24,58);
-  minecraftCamera=new THREE.PerspectiveCamera(75,1,.1,100);minecraftCamera.rotation.order='YXZ';minecraftCamera.position.set(8,2.2,12);
+  minecraftCamera=new THREE.PerspectiveCamera(75,1,.1,100);minecraftCamera.rotation.order='YXZ';minecraftCamera.position.set(8,minecraftGroundAt(8,12)+1.7,12);
   minecraftRenderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});minecraftRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));minecraftRenderer.outputColorSpace=THREE.SRGBColorSpace;
   minecraftControls={isLocked:false,lock:()=>canvas.requestPointerLock(),moveForward:(d)=>{minecraftCamera.position.x-=Math.sin(minecraftCamera.rotation.y)*d;minecraftCamera.position.z-=Math.cos(minecraftCamera.rotation.y)*d},moveRight:(d)=>{minecraftCamera.position.x+=Math.cos(minecraftCamera.rotation.y)*d;minecraftCamera.position.z-=Math.sin(minecraftCamera.rotation.y)*d}};minecraftRaycaster=new THREE.Raycaster();minecraftRaycaster.far=6;
   minecraftScene.add(new THREE.HemisphereLight(0xd9efff,0x52613b,2));
@@ -355,9 +356,9 @@ async function minecraftInit3D(){
     if(minecraftKeys.KeyS)minecraftControls.moveForward(-speed*dt);
     if(minecraftKeys.KeyA||minecraftKeys.KeyQ)minecraftControls.moveRight(-speed*dt);
     if(minecraftKeys.KeyD)minecraftControls.moveRight(speed*dt);
-    if(minecraftKeys.Space&&minecraftCamera.position.y<=2.12)minecraftVelocityY=6;
+    const floorY=minecraftGroundAt(minecraftCamera.position.x,minecraftCamera.position.z)+1.7;if(minecraftKeys.Space&&minecraftCamera.position.y<=floorY+.04)minecraftVelocityY=6;
     minecraftVelocityY-=18*dt;minecraftCamera.position.y+=minecraftVelocityY*dt;
-    if(minecraftCamera.position.y<2.2){minecraftCamera.position.y=2.2;minecraftVelocityY=0}
+    if(minecraftCamera.position.y<floorY){minecraftCamera.position.y=floorY;minecraftVelocityY=0}
     minecraftCamera.position.x=Math.max(.5,Math.min(14.5,minecraftCamera.position.x));minecraftCamera.position.z=Math.max(.5,Math.min(14.5,minecraftCamera.position.z));
    }
    minecraftRenderer.render(minecraftScene,minecraftCamera);
@@ -433,6 +434,7 @@ function minecraftReset(){
  if(minecraftScene)minecraftRebuild();minecraftMarkDirty();minecraftSave(true);
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&minecraftDirty)minecraftSave(false)});
+function rlPress(k,on){rlKeys[k]=on}
 let rlActive=false,rlFrame=0,rlThree=null,rlScene=null,rlCamera=null,rlRenderer=null,rlPlayer=null,rlBot=null,rlBall=null,rlPV=null,rlBV=null,rlBallV=null,rlKeys={},rlTime=180,rlBlue=0,rlOrange=0,rlBoost=100,rlJump=0,rlBotJump=0,rlMouse=false,rlCamYaw=0,rlLast=0;
 function rlMat(c,r=.6,m=.1){return new rlThree.MeshStandardMaterial({color:c,roughness:r,metalness:m})}
 function rlPart(g,w,h,d,mat,x,y,z){const o=new rlThree.Mesh(new rlThree.BoxGeometry(w,h,d),mat);o.position.set(x,y,z);g.add(o);return o}
