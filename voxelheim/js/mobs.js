@@ -28,6 +28,38 @@ function pigModel() {
   return g;
 }
 
+
+function cowModel() {
+  const g = new THREE.Group();
+  const body = box(1.0, 0.75, 0.62, 0x6a4930); body.position.y = 0.72; g.add(body);
+  const patch1 = box(0.35, 0.28, 0.04, 0xf0eee5); patch1.position.set(-0.2, 0.84, 0.33); g.add(patch1);
+  const patch2 = box(0.28, 0.25, 0.04, 0xf0eee5); patch2.position.set(0.28, 0.55, -0.33); g.add(patch2);
+  const head = box(0.48, 0.48, 0.48, 0x79543a); head.position.set(0, 0.9, 0.55); g.add(head);
+  const muzzle = box(0.3, 0.2, 0.16, 0xd7b5a0); muzzle.position.set(0, 0.78, 0.83); g.add(muzzle);
+  const horns = [];
+  for (const x of [-0.22, 0.22]) { const h = box(0.1, 0.2, 0.1, 0xe7dfc8); h.position.set(x, 1.22, 0.53); g.add(h); horns.push(h); }
+  const legs = [];
+  for (const [x, z] of [[-0.3,0.28],[0.3,0.28],[-0.3,-0.28],[0.3,-0.28]]) {
+    const l = box(0.2, 0.5, 0.2, 0x493326); l.geometry.translate(0, -0.25, 0); l.position.set(x, 0.5, z); g.add(l); legs.push(l);
+  }
+  g.userData = { legs, height: 1.3, width: 0.9, head };
+  return g;
+}
+
+function chickenModel() {
+  const g = new THREE.Group();
+  const body = box(0.55, 0.52, 0.62, 0xf2eee2); body.position.y = 0.48; g.add(body);
+  const head = box(0.32, 0.32, 0.32, 0xf7f2e7); head.position.set(0, 0.78, 0.38); g.add(head);
+  const beak = box(0.16, 0.1, 0.16, 0xe6a52e); beak.position.set(0, 0.74, 0.6); g.add(beak);
+  const comb = box(0.1, 0.12, 0.08, 0xc83f3f); comb.position.set(0, 1.0, 0.38); g.add(comb);
+  const legs = [];
+  for (const x of [-0.14, 0.14]) {
+    const l = box(0.07, 0.28, 0.07, 0xd99a2b); l.geometry.translate(0, -0.14, 0); l.position.set(x, 0.28, 0); g.add(l); legs.push(l);
+  }
+  g.userData = { legs, height: 0.95, width: 0.5, head };
+  return g;
+}
+
 function sheepModel() {
   const g = new THREE.Group();
   const body = box(1.0, 0.75, 0.7, 0xeeeeee); body.position.y = 0.7; g.add(body);
@@ -69,10 +101,12 @@ function zombieModel() {
   return g;
 }
 
-const BUILDERS = { pig: pigModel, sheep: sheepModel, villager: villagerModel, zombie: zombieModel };
+const BUILDERS = { pig: pigModel, sheep: sheepModel, cow: cowModel, chicken: chickenModel, villager: villagerModel, zombie: zombieModel };
 const STATS = {
   pig:    { health: 10, speed: 1.6, hostile: false, drop: { id: I.PORKCHOP, min: 1, max: 3 } },
   sheep:  { health: 8,  speed: 1.5, hostile: false, drop: { id: B.WOOL, min: 1, max: 1 } },
+  cow:    { health: 10, speed: 1.25, hostile: false, drop: { id: I.BEEF, min: 1, max: 3 } },
+  chicken:{ health: 6,  speed: 1.8, hostile: false, drop: { id: I.CHICKEN, min: 1, max: 2 } },
   villager:{ health: 20, speed: 1.0, hostile: false, drop: { id: I.STICK, min: 0, max: 0 } },
   zombie: { health: 20, speed: 2.2, hostile: true,  drop: { id: I.BONE ?? I.STICK, min: 0, max: 2 } },
 };
@@ -149,6 +183,16 @@ export class Mobs {
       if (t != null && t < bestT) { bestT = t; best = m; }
     }
     return best;
+  }
+
+  trade(mob, inventory) {
+    if (!mob || mob.type !== 'villager') return 'Dit is geen dorpsbewoner.';
+    if (inventory.count(I.WHEAT) < 3) return 'De dorpsbewoner wil 3 tarwe voor 1 brood.';
+    if (!inventory.canFit({ id: I.BREAD, count: 1 })) return 'Maak eerst plaats in je inventaris.';
+    inventory.removeItem(I.WHEAT, 3);
+    inventory.addItem({ id: I.BREAD, count: 1 });
+    this.sound?.play?.('pickup', { volume: 0.35 });
+    return 'Ruil geslaagd: 3 tarwe ingeruild voor 1 brood.';
   }
 
   hit(mob, dmg, knockFrom) {
@@ -292,7 +336,7 @@ export class Mobs {
       } else if (!night && passive < this.PASSIVE_CAP && ground === B.STONE_BRICKS) {
         this.spawn('villager', x + 0.5, y + 1.02, z + 0.5); return;
       } else if (!night && passive < this.PASSIVE_CAP && (ground === B.GRASS || ground === B.SNOWY_GRASS)) {
-        this.spawn(Math.random() < 0.55 ? 'pig' : 'sheep', x + 0.5, y + 1.02, z + 0.5); return;
+        const roll = Math.random();\n        const type = roll < 0.25 ? 'pig' : roll < 0.5 ? 'sheep' : roll < 0.76 ? 'cow' : 'chicken';\n        this.spawn(type, x + 0.5, y + 1.02, z + 0.5); return;
       }
     }
   }
