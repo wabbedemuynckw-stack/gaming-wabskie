@@ -1,12 +1,13 @@
 {
-  "version": "3.11.1",
-  "title": "Unblocked School Games 3.11.1",
-  "description": "Maakt de chat overzichtelijker en voegt een 3D-webwereld met pc-besturing toe.",
+  "version": "3.11.2",
+  "title": "Unblocked School Games 3.11.2",
+  "description": "Verbetert pc-besturing en de 3D-blokkenwereld.",
   "date": "2026-12-09",
   "changelog": [
     "Chatvenster staat bovenaan in de inbox en springt automatisch naar de nieuwste berichten.",
     "Chatberichten zijn duidelijker gescheiden per afzender en het invoerveld blijft onderaan staan.",
     "De blokkenbouwer is vervangen door een 3D first-person voxelwereld met muisbesturing, WASD, springen en blokken breken/plaatsen.",
-    "De 3D-wereld is voorlopig alleen beschikbaar op pc en laptop; werelden blijven gekoppeld aan je account."
+    "De 3D-wereld is voorlopig alleen beschikbaar op pc en laptop; werelden blijven gekoppeld aan je account.",
+    "Hotfix: muisbesturing gebruikt nu native pointer lock voor betere browsercompatibiliteit."
   ]
 }
