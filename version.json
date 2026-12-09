@@ -1,11 +1,11 @@
 {
-  "version": "3.11.16",
-  "title": "Unblocked School Games 3.11.16",
-  "description": "Rocket League is vervangen door een uitgebreidere 3D-car-soccer-browsergame.",
+  "version": "3.11.17",
+  "title": "Unblocked School Games 3.11.17",
+  "description": "WebCraft is nu grotendeels vertaald naar het Nederlands.",
   "date": "2026-12-09",
   "changelog": [
-    "Rocket League opent nu Octane Arena: een uitgebreidere 3D-car-soccer-game met bots, Free Play, garage, instelbare besturing en online party’s.",
-    "De game wordt via de externe Octane Arena-webversie geladen; de spelinterface is voorlopig Engels."
+    "WebCraft gebruikt nu een Nederlandse interface: menu’s, wereldinstellingen, inventaris, blok- en itemnamen, biomen en belangrijke meldingen zijn vertaald.",
+    "De game blijft een onafhankelijke Minecraft-achtige browsergame; niet elke tekst of naam is al volledig vertaald."
   ],
   "force_update": true
 }

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<base href="https://cdn.jsdelivr.net/gh/TomEageer/webcraft@main/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebCraft – Nederlands</title>
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<style>
+:root {
+  --panel: #c6c6c6; --panel-hi: #ffffff; --panel-lo: #555555; --slot: #8b8b8b; --slot-hi: #ffffff; --slot-lo: #373737;
+  --text: #ffffff; --text-dark: #3f3f3f; --btn: #707070; --btn-hover: #8b8fc6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: var(--text); font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; user-select: none; }
+#game canvas { display: block; }
+.shadow, #hud, .mcbtn, #menu h1, #menu h2 { text-shadow: 2px 2px 0 #3f3f3f; }
+#hud { position: fixed; inset: 0; pointer-events: none; }
+#crosshair { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; transform: translate(-50%, -50%); mix-blend-mode: difference; }
+#crosshair::before, #crosshair::after { content: ''; position: absolute; background: #fff; }
+#crosshair::before { left: 10px; top: 0; width: 2px; height: 22px; }
+#crosshair::after { left: 0; top: 10px; width: 22px; height: 2px; }
+#bottom { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: 400px; zoom: var(--gui, 1); }
+#hotbar { display: flex; background: rgba(0,0,0,.45); border: 2px solid #111; outline: 2px solid #6f6f6f; }
+#hotbar .slot { width: 44px; height: 44px; border: 2px solid transparent; background: none; }
+#hotbar .slot.sel { border: 3px solid #fff; outline: 2px solid #000; margin: -2px; width: 48px; height: 48px; z-index: 1; }
+#bars { display: flex; justify-content: space-between; margin-bottom: 2px; height: 18px; }
+#hearts, #food, #air { display: flex; gap: 0; }
+#food, #air { flex-direction: row-reverse; }
+#hearts i, #food i, #air i { display: block; width: 18px; height: 18px; background-size: 18px 18px; image-rendering: pixelated; margin-right: 2px; }
+#hearts i.shake { animation: shake .3s infinite; }
+@keyframes shake { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+#air { position: absolute; right: 0; bottom: 78px; }
+#armor { position: absolute; left: 0; bottom: 78px; display: flex; }
+#armor i { display: block; width: 18px; height: 18px; background-size: 18px 18px; image-rendering: pixelated; margin-right: 2px; }
+#hearts i.gold { filter: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.2); }
+#hearts i.p { filter: hue-rotate(80deg) saturate(1.5); }
+#hearts i.w { filter: grayscale(1) brightness(.5); }
+#topright { position: absolute; right: 8px; top: 8px; display: flex; gap: 8px; align-items: flex-start; zoom: var(--gui, 1); }
+#effects { display: flex; flex-direction: column; gap: 4px; }
+#minimapwrap { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#minimap { display: block; image-rendering: pixelated; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+#mapinfo { background: rgba(0,0,0,.5); padding: 3px 8px; font-size: 13px; line-height: 1.45; text-align: center; min-width: 140px; }
+#fpsbox { position: absolute; left: 6px; top: 6px; font: 13px Menlo, Consolas, monospace; color: #fff; background: rgba(0,0,0,.4); padding: 1px 6px; }
+#bigmap { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,.75); gap: 8px; z-index: 15; }
+#bigmap .bmhead { display: flex; align-items: center; gap: 16px; font-size: 18px; text-shadow: 2px 2px 0 #333; }
+#bigmapcv { border: 2px solid #000; outline: 2px solid #777; cursor: grab; image-rendering: pixelated; }
+#bigmapinfo { font-size: 13px; color: #ddd; text-shadow: 1px 1px 0 #000; }
+.eff { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.55); border: 2px solid #5a5aa0; padding: 3px 8px 3px 4px; min-width: 130px; }
+.eff.bad { border-color: #a05a5a; }
+.eff img, .eff span { width: 24px; height: 24px; image-rendering: pixelated; display: block; }
+.eff b { display: block; font-size: 13px; } .eff small { font-size: 12px; color: #ccc; }
+#bossbar { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: 420px; text-align: center; display: none; font-size: 15px; }
+#bossbar .bar { height: 8px; background: #2a0a30; border: 1px solid #000; margin-top: 3px; }
+#bossbar .bar i { display: block; height: 100%; background: linear-gradient(#ff60ff, #b000c0); }
+.slot .glint { position: absolute; inset: 4px; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(115deg, transparent 30%, rgba(190,110,255,.55) 45%, transparent 60%); background-size: 300% 300%; animation: glint 2.5s linear infinite; -webkit-mask-size: cover; }
+@keyframes glint { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+.invtop { display: flex; gap: 14px; align-items: flex-start; }
+.armorcol { display: flex; flex-direction: column; }
+.playerview { width: 100px; height: 160px; background: #000; color: #ccc; font-size: 12px; display: flex; align-items: center; justify-content: center; text-align: center; border: 2px solid; border-color: var(--slot-lo) var(--slot-hi) var(--slot-hi) var(--slot-lo); }
+.slot[class*="empty-"]::before { content: ''; position: absolute; inset: 6px; opacity: .35; background-size: contain; background-repeat: no-repeat; }
+#tooltip { white-space: pre-line !important; }
+#xpbar { position: relative; height: 8px; background: #1b1b1b; border: 1px solid #000; margin-bottom: 4px; }
+#xpfill { height: 100%; width: 0; background: linear-gradient(#b8ff6a, #6fc72a); }
+#xplevel { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); color: #80ff20; font-weight: 700; font-size: 16px; }
+#itemname { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); font-size: 16px; white-space: nowrap; transition: opacity .2s; }
+#debug { position: absolute; left: 4px; top: 4px; font: 13px/1.5 Menlo, Consolas, monospace; display: none; }
+#debug br + * { }
+#chatlog { position: absolute; left: 4px; bottom: 120px; max-width: 46vw; font-size: 15px; }
+#chatlog div { background: rgba(0,0,0,.45); padding: 1px 6px; }
+#chatinput { position: fixed; left: 4px; right: 4px; bottom: 4px; display: none; height: 30px; background: rgba(0,0,0,.6); border: none; color: #fff; font-size: 16px; padding: 0 8px; outline: none; pointer-events: auto; }
+#dmgflash { position: fixed; inset: 0; background: radial-gradient(transparent 40%, rgba(255,0,0,.6)); opacity: 0; transition: opacity .25s; pointer-events: none; }
+#waterov { position: fixed; inset: 0; display: none; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(30,70,170,.10) 35%, rgba(5,20,70,.45) 100%); }
+/* 原版水下覆盖层：misc/underwater.png 横竖各铺 4 张、透明度 0.1，随视角平移（由 ui.js 设置） */
+#waterov .tex { position: absolute; inset: 0; opacity: .1; image-rendering: pixelated; background-size: 25% 25%; }
+#fade { position: fixed; inset: 0; background: #000; opacity: 0; transition: opacity 1s; pointer-events: none; }
+#vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.35)); }
+
+/* 物品格 */
+.slot { position: relative; width: 40px; height: 40px; background: var(--slot); border: 2px solid; border-color: var(--slot-lo) var(--slot-hi) var(--slot-hi) var(--slot-lo); display: flex; align-items: center; justify-content: center; }
+.slot img { width: 32px; height: 32px; image-rendering: pixelated; pointer-events: none; }
+.slot .cnt { position: absolute; right: 1px; bottom: -2px; font-size: 15px; font-weight: 700; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; pointer-events: none; }
+.slot .dur { position: absolute; left: 4px; right: 4px; bottom: 3px; height: 3px; background: #000; pointer-events: none; }
+.slot .dur i { display: block; height: 100%; }
+#screen .slot:hover::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.4); pointer-events: none; }
+.slot.big { width: 52px; height: 52px; }
+.slot.trash { color: #a00; font-weight: 700; font-size: 20px; cursor: pointer; }
+
+#screen { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.55); }
+.panel { background: var(--panel); border: 3px solid; border-color: var(--panel-hi) var(--panel-lo) var(--panel-lo) var(--panel-hi); border-radius: 4px; padding: 10px 14px 14px; color: var(--text-dark); box-shadow: 0 0 0 2px #000; }
+.panel.wide { width: 470px; }
+.ptitle { font-size: 15px; margin: 6px 0; display: flex; align-items: center; gap: 10px; }
+.ptitle .hint { font-size: 11px; color: #555; }
+#cresearch { flex: 1; height: 26px; border: 2px solid; border-color: var(--slot-lo) var(--slot-hi) var(--slot-hi) var(--slot-lo); background: #000; color: #fff; padding: 0 6px; font-size: 13px; }
+.grid9 { display: grid; grid-template-columns: repeat(9, 40px); }
+.grid9.cre { max-height: 288px; overflow-y: auto; grid-template-columns: repeat(10, 40px); }
+.grid9.hbrow { margin-top: 8px; }
+.invtrash { display: flex; align-items: flex-end; gap: 10px; }
+.craftwrap { display: flex; align-items: center; gap: 20px; margin: 4px 0 8px 40px; }
+.cgrid { display: grid; }
+.cgrid.w2 { grid-template-columns: repeat(2, 40px); }
+.cgrid.w3 { grid-template-columns: repeat(3, 40px); }
+.arrow { width: 44px; height: 30px; position: relative; }
+.arrow::before { content: ''; position: absolute; left: 0; top: 11px; width: 26px; height: 8px; background: #8b8b8b; }
+.arrow::after { content: ''; position: absolute; left: 24px; top: 3px; border: 12px solid transparent; border-left: 16px solid #8b8b8b; }
+.furnace { display: flex; align-items: center; gap: 24px; margin: 6px 0 10px 60px; }
+.fcol { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.flame { width: 26px; height: 26px; background: #8b8b8b; position: relative; clip-path: polygon(50% 0, 85% 45%, 80% 100%, 20% 100%, 15% 45%); }
+.flame i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: linear-gradient(#ffe066, #ff7a1a); }
+.farrow { width: 50px; height: 14px; background: #8b8b8b; position: relative; }
+.farrow i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff; }
+
+/* 菜单 */
+#menu { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.45); }
+#menu .title { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.logo { font: 900 92px/1 Impact, "Arial Black", sans-serif; letter-spacing: 4px; color: #b9b9b9; -webkit-text-stroke: 3px #232323; text-shadow: 0 6px 0 #4a4a4a, 0 10px 0 #2a2a2a, 0 14px 18px rgba(0,0,0,.6); margin-bottom: 30px; }
+.splash { position: relative; top: -64px; left: 210px; color: #ffff3c; font-weight: 700; font-size: 20px; transform: rotate(-18deg); text-shadow: 2px 2px 0 #3f3f00; animation: pulse 0.6s ease-in-out infinite alternate; margin-bottom: -40px; }
+@keyframes pulse { from { transform: rotate(-18deg) scale(1); } to { transform: rotate(-18deg) scale(1.08); } }
+.ver { position: fixed; left: 8px; bottom: 6px; font-size: 13px; color: #ddd; text-shadow: 2px 2px 0 #333; }
+.mcbtn { display: block; width: 400px; height: 40px; margin: 4px auto; font-size: 17px; color: #fff; cursor: pointer; font-family: inherit;
+  background: linear-gradient(#8c8c8c, #6c6c6c); border: 2px solid #000; box-shadow: inset 2px 2px 0 #b5b5b5, inset -2px -3px 0 #4a4a4a; }
+.mcbtn:hover { background: linear-gradient(#9aa3e6, #6c74b8); box-shadow: inset 2px 2px 0 #c5cbff, inset -2px -3px 0 #3e4480; color: #ffffa0; }
+.mcbtn.small { width: auto; display: inline-block; padding: 0 14px; height: 32px; font-size: 14px; margin: 2px; }
+.box { background: rgba(0,0,0,.55); padding: 20px 26px; border: 2px solid #000; min-width: 460px; max-width: 92vw; max-height: 92vh; overflow-y: auto; }
+.box.wide { width: 760px; }
+.box h2 { text-align: center; margin: 0 0 14px; font-size: 20px; }
+.box label { display: block; margin: 10px auto; width: 400px; font-size: 14px; color: #ddd; }
+.box label input:not([type]), .box label input[type=range], .box select { display: block; width: 100%; margin-top: 4px; }
+.box input:not([type]), .box select { height: 34px; background: #000; color: #fff; border: 2px solid #a0a0a0; padding: 0 8px; font-size: 15px; font-family: inherit; }
+.box label.chk { display: flex; align-items: center; gap: 8px; }
+.wlist { max-height: 46vh; overflow-y: auto; margin-bottom: 12px; }
+.wrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 10px; border: 2px solid #555; margin-bottom: 6px; background: rgba(0,0,0,.4); }
+.wrow small { color: #aaa; }
+.empty { text-align: center; color: #aaa; padding: 20px; }
+.about p { font-size: 14px; line-height: 1.7; color: #e6e6e6; text-shadow: none; }
+.death { background: rgba(120,0,0,.45); text-align: center; border: none; }
+.death h1 { font-size: 46px; margin: 10px 0 20px; }
+.loading .pbar { width: 400px; height: 6px; background: #333; margin: 20px auto 0; }
+.loading .pbar i { display: block; height: 100%; background: #6fda4a; }
+
+#cursor { position: fixed; left: 0; top: 0; width: 48px; height: 48px; pointer-events: none; z-index: 20; display: flex; align-items: center; justify-content: center; }
+#cursor img { width: 32px; height: 32px; image-rendering: pixelated; }
+#cursor .cnt { position: absolute; right: 6px; bottom: 4px; font-weight: 700; text-shadow: 2px 2px 0 #3f3f3f; }
+#tooltip { position: fixed; left: 0; top: 0; display: none; z-index: 21; pointer-events: none; background: rgba(16,0,16,.94); border: 2px solid #2a0a5e; padding: 4px 8px; font-size: 14px; color: #fff; white-space: nowrap; text-shadow: 2px 2px 0 #3f3f3f; }
+
+/* ---------- 原版风格菜单 ---------- */
+.mcscreen { width: 420px; max-width: 94vw; max-height: 94vh; overflow-y: auto; text-align: center; zoom: var(--gui, 1); }
+.mcscreen.wide { width: 640px; }
+.mctitle { font-size: 18px; margin: 0 0 18px; font-weight: 400; text-shadow: 2px 2px 0 #3f3f3f; }
+.mcrow { display: flex; gap: 8px; justify-content: center; margin: 4px auto; width: 400px; max-width: 100%; }
+.mcscreen.wide .mcrow { width: 100%; max-width: 620px; }
+.mcscreen.wide .mclabel, .mcscreen.wide > .mcbtn { width: 100%; max-width: 620px; }
+.mcbtn.half { width: 50%; margin: 0; flex: 1; }
+.mcbtn:disabled { color: #a0a0a0; background: linear-gradient(#5a5a5a, #4a4a4a); box-shadow: inset 2px 2px 0 #6a6a6a, inset -2px -3px 0 #3a3a3a; cursor: default; }
+.mcgap { height: 14px; }
+.mchint { font-size: 13px; color: #c8c8c8; margin: 6px auto 8px; text-shadow: 1px 1px 0 #000; }
+.mclabel { display: block; text-align: left; margin: 8px auto; width: 400px; max-width: 100%; font-size: 14px; color: #a0a0a0; }
+.mclabel input, .mclabel select { display: block; width: 100%; margin-top: 4px; height: 38px; background: #000; color: #fff; border: 2px solid #a0a0a0; padding: 0 8px; font-size: 15px; font-family: inherit; }
+.mclabel input:focus { border-color: #fff; outline: none; }
+.mcslider { position: relative; height: 40px; border: 2px solid #000; background: #3a3a3a; box-shadow: inset 2px 2px 0 #2a2a2a; flex: 1; margin: 0; }
+.mcslider.full { width: 400px; max-width: 100%; margin: 4px auto; flex: none; }
+.mcslider input { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: pointer; }
+.mcslider input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 36px; background: linear-gradient(#a8a8a8, #7c7c7c); border: 2px solid #000; box-shadow: inset 2px 2px 0 #d0d0d0, inset -2px -2px 0 #555; }
+.mcslider input::-moz-range-thumb { width: 12px; height: 32px; background: #999; border: 2px solid #000; border-radius: 0; }
+.mcslider span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; font-size: 15px; text-shadow: 2px 2px 0 #3f3f3f; }
+.titlebtns { display: flex; flex-direction: column; align-items: center; }
+.copy { position: fixed; right: 8px; bottom: 6px; font-size: 13px; color: #ddd; text-shadow: 2px 2px 0 #333; }
+.wlist { background: rgba(0,0,0,.5); border-top: 2px solid #000; border-bottom: 2px solid #000; max-height: 50vh; overflow-y: auto; padding: 6px; margin-bottom: 12px; text-align: left; }
+.wrow { display: flex; gap: 12px; align-items: center; padding: 6px 8px; border: 2px solid transparent; cursor: pointer; margin-bottom: 4px; }
+.wrow:hover { background: rgba(255,255,255,.06); }
+.wrow.sel { border-color: #c0c0c0; background: rgba(0,0,0,.4); }
+.wicon { width: 48px; height: 48px; background: linear-gradient(135deg, #5c8a3a, #3d5f26); border: 2px solid #000; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; flex: none; }
+.wrow small { color: #9a9a9a; }
+.keylist { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 12px 0; text-align: left; background: rgba(0,0,0,.45); padding: 10px 14px; }
+.keylist div { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #ddd; text-shadow: 1px 1px 0 #000; }
+.keylist kbd { background: #5a5a5a; border: 2px solid #000; padding: 1px 6px; font-family: inherit; font-size: 12px; color: #fff; box-shadow: inset 1px 1px 0 #8a8a8a; }
+.statlist { background: rgba(0,0,0,.45); padding: 8px 14px; margin-bottom: 12px; }
+.statlist div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 14px; }
+.mcscreen.death { background: none; }
+.mcscreen.death h1 { font-size: 46px; margin: 10px 0 20px; text-shadow: 3px 3px 0 #3f3f3f; }
+#menu { background: rgba(0,0,0,.5); }
+
+/* ---------- 创造模式物品栏 ---------- */
+.creative { display: flex; flex-direction: column; align-items: flex-start; zoom: var(--gui, 1); }
+.ctabs { display: flex; gap: 2px; padding-left: 4px; }
+.ctab { width: 52px; height: 44px; background: #8b8b8b; border: 3px solid; border-color: #fff #555 transparent #fff; border-radius: 4px 4px 0 0; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; top: 3px; }
+.ctabs.bottom .ctab { border-radius: 0 0 4px 4px; border-color: transparent #555 #555 #fff; top: -3px; }
+.ctab.on { background: var(--panel); z-index: 2; }
+.ctab img { width: 30px; height: 30px; image-rendering: pixelated; pointer-events: none; }
+.ctab:hover { filter: brightness(1.12); }
+.cpanel { width: 420px; position: relative; z-index: 1; }
+.cpanel .ptitle { min-height: 28px; }
+.grid9.cre { height: 200px; max-height: none; overflow-y: auto; grid-template-columns: repeat(9, 40px); align-content: start; background: #8b8b8b55; }
+.cempty { grid-column: 1 / -1; padding: 20px; color: #555; text-align: center; }
+#cresearch { flex: 1; }
+.slot.trash { background: #8b8b8b url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 4h8M6 4V3h4v1M5 5l1 8h4l1-8' fill='none' stroke='%23444' stroke-width='1.2'/%3E%3C/svg%3E") center/26px no-repeat; }
+.panel { zoom: var(--gui, 1); }
+.creative .panel { zoom: 1; }
+#chatlog { zoom: var(--gui, 1); }
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="vignette"></div>
+<div id="waterov"><div class="tex"></div></div>
+<div id="hud" style="display:none">
+  <div id="crosshair"></div>
+  <div id="debug"></div>
+  <div id="topright"><div id="effects"></div><div id="minimapwrap"><canvas id="minimap" width="144" height="144"></canvas><div id="mapinfo"></div></div></div>
+  <div id="fpsbox"></div>
+  <div id="bossbar"></div>
+  <div id="chatlog"></div>
+  <div id="itemname"></div>
+  <div id="bottom">
+    <div id="air"></div>
+    <div id="armor"></div>
+    <div id="bars"><div id="hearts"></div><div id="food"></div></div>
+    <div id="xpbar"><div id="xpfill"></div><div id="xplevel"></div></div>
+    <div id="hotbar"></div>
+  </div>
+</div>
+<input id="chatinput" maxlength="256" autocomplete="off">
+<div id="dmgflash"></div>
+<div id="fade"></div>
+<div id="screen"></div>
+<div id="bigmap"><div class="bmhead"><b>地图</b><button class="mcbtn small" id="bigmapcenter">回到玩家位置</button></div><canvas id="bigmapcv"></canvas><div id="bigmapinfo">滚轮缩放，拖动平移，按 M 或 ESC 关闭</div></div>
+<div id="menu"></div>
+<div id="cursor"></div>
+<div id="tooltip"></div>
+<script src="three.min.js"></script>
+<script src="assets/pack_tex.js?v=202610041600"></script>
+<script src="assets/pack_snd.js?v=202610041600"></script>
+<!-- 原版素材覆盖包（可选，本机生成，见 tools/build_vanilla.py）；不存在时忽略 -->
+<script src="assets/vanilla/tex.js?v=202610041600" onerror="this.remove()"></script>
+<script src="assets/vanilla/snd.js?v=202610041600" onerror="this.remove()"></script>
+<script src="assets/vanilla/biomes.js?v=202610041600" onerror="this.remove()"></script>
+<script src="assets/vanilla/worldgen.js?v=202610041600" onerror="this.remove()"></script>
+<script src="js/util.js?v=202610041600"></script>
+<script src="js/pack.js?v=202610041600"></script>
+<script src="js/effects.js?v=202610041600"></script>
+<script src="js/textures.js?v=202610041600"></script>
+<script src="js/blocks.js?v=202610041600"></script>
+<script src="js/recipes.js?v=202610041600"></script>
+<script src="js/world.js?v=202610041600"></script>
+<script src="js/worldgen_vanilla.js?v=202610041600"></script>
+<script src="js/mesher.js?v=202610041600"></script>
+<script src="js/entities.js?v=202610041600"></script>
+<script src="js/player.js?v=202610041600"></script>
+<script src="js/icons.js?v=202610041600"></script>
+<script src="js/audio.js?v=202610041600"></script>
+<script src="js/save.js?v=202610041600"></script>
+<script src="js/ui.js?v=202610041600"></script>
+<script src="js/creative.js?v=202610041600"></script>
+<script src="js/hud.js?v=202610041600"></script>
+<script src="js/main.js?v=202610041600"></script>
+<script src="js/feat_magic.js?v=202610041600"></script>
+<script src="js/feat_magic_ench.js?v=202610041600"></script>
+<script src="js/feat_end_gen.js?v=202610041600"></script>
+<script src="js/feat_end_mobs.js?v=202610041600"></script>
+<script src="js/feat_end.js?v=202610041600"></script>
+<script src="js/feat_village.js?v=202610041600"></script>
+<script src="js/feat_village_gen.js?v=202610041600"></script>
+<script src="js/feat_village_mobs.js?v=202610041600"></script>
+<script src="js/feat_nether.js?v=202610041600"></script>
+<script src="js/feat_nether_gen.js?v=202610041600"></script>
+<script src="js/feat_nether_mobs.js?v=202610041600"></script>
+<script src="js/feat_building.js?v=202610041600"></script>
+<script src="js/feat_building_farm.js?v=202610041600"></script>
+<script src="js/feat_building_transport.js?v=202610041600"></script>
+<script src="js/feat_redstone.js?v=202610041600"></script>
+<script src="js/feat_redstone_mech.js?v=202610041600"></script>
+<script src="js/feat_redstone_doors.js?v=202610041600"></script>
+<!-- 模型必须最后加载：覆盖各模块的占位模型 -->
+<script src="js/feat_particles.js?v=202610041600"></script>
+<script src="js/feat_models.js?v=202610041600"></script>
+
+<script>
+(()=>{
+const NL={
+'正在载入素材...':'Onderdelen laden…','正在生成地形...':'Wereld wordt gegenereerd…','正在载入世界...':'Wereld wordt geladen…','正在保存世界...':'Wereld wordt opgeslagen…',
+'欢迎来到 WebCraft！按 E 打开物品栏，T 聊天，输入 /help 查看命令。':'Welkom bij WebCraft! Druk op E voor je inventaris, T om te chatten en typ /help voor opdrachten.','创造模式：双击空格飞行，E 打开创造物品栏。':'Creatieve modus: druk tweemaal op spatie om te vliegen. Druk op E voor je creatieve inventaris.',
+'选择世界':'Wereld kiezen','创建新的世界':'Nieuwe wereld maken','世界名称':'Wereldnaam','随机':'Willekeurig','世界生成器的种子':'Wereldzaad','留空则随机':'Leeg laten voor een willekeurig zaad','出生地群系':'Startbioom','游戏模式':'Spelmodus','难度':'Moeilijkheid','生存':'Overleven','生存模式':'Overlevingsmodus','创造':'Creatief','创造模式':'Creatieve modus','旁观模式':'Toeschouwermodus','允许作弊（命令）':'Cheats toestaan (opdrachten)','收起世界选项':'Wereldopties verbergen','更多世界选项...':'Meer wereldopties…','进入选中的世界':'Geselecteerde wereld openen','删除':'Verwijderen','取消':'Annuleren','再点一次确认删除':'Klik nogmaals om te verwijderen','单人游戏':'Eén speler','多人游戏':'Meerdere spelers','关于本作与功能清单':'Over deze game en functies','关于 WebCraft':'Over WebCraft','制作人员与素材':'Makers en bronnen','网页单机版不支持多人游戏':'De browsereditie ondersteunt geen multiplayer','选项...':'Opties…','选项':'Opties','完成':'Klaar','语言：简体中文':'Taal: Nederlands','资源包：VoxeLibre':'Bronnenpakket: VoxeLibre','视场角':'Gezichtsveld','默认':'Standaard','超大':'Extra groot','难度：创建世界时设置':'Moeilijkheid: instellen bij het maken van de wereld','视频设置':'Video-instellingen','渲染距离':'Renderafstand','亮度':'Helderheid','界面尺寸':'Interfacegrootte','粒子':'Deeltjes','视角摇晃':'Camerabeweging','云':'Wolken','显示帧率':'Beeldsnelheid tonen','音乐和声音':'Muziek en geluid','主音量（音效）':'Hoofdvolume (effecten)','音乐':'Muziek','天气':'Weer','控制':'Besturing','鼠标灵敏度':'Muisgevoeligheid','反转鼠标':'Muis omkeren','自动跳跃':'Automatisch springen','潜行模式':'Sluipmodus','小地图与界面':'Minikaart en interface','小地图':'Minikaart','显示坐标':'Coördinaten tonen','小地图大小':'Grootte minikaart','小地图缩放':'Zoom minikaart','小地图方向':'Richting minikaart','跟随视角':'Volgt kijkrichting','北方朝上':'Noord boven','显示生物':'Wezens tonen','按 M 打开大地图；地下与下界自动切换为洞穴视图。':'Druk op M voor de grote kaart. Ondergronds en in de Nether wordt automatisch de grotweergave gebruikt。',
+'游戏菜单':'Spelmenu','回到游戏':'Terug naar het spel','统计信息':'Statistieken','操作说明':'Bedieningsuitleg','地图':'Kaart','截图':'Schermafbeelding','对局域网开放':'Openen voor lokaal netwerk','保存并退回到标题画面':'Opslaan en terug naar titelscherm','游戏时间':'Speeltijd','行走距离':'Afgelegde afstand','跳跃次数':'Aantal sprongen','破坏方块':'Gebroken blokken','放置方块':'Geplaatste blokken','击杀生物':'Verslagen wezens','死亡次数':'Aantal keer gestorven','受到伤害':'Opgelopen schade','合成物品':'Gemaakte voorwerpen','当前等级':'Huidig niveau','你死了！':'Je bent gestorven!','重生':'Opnieuw verschijnen','标题画面':'Titelscherm','合成':'Maken','物品栏':'Inventaris','工作台':'Werkbank','箱子':'Kist','熔炉':'Oven','拖到这里删除':'Sleep hierheen om te verwijderen','没有找到物品':'Geen voorwerpen gevonden','输入物品名称（支持中文）':'Zoek een voorwerp…','建筑方块':'Bouwblokken','染色方块':'Gekleurde blokken','自然方块':'Natuurlijke blokken','功能方块':'Functionele blokken','红石方块':'Redstone-blokken','工具与实用物品':'Gereedschap en gebruiksvoorwerpen','战斗用品':'Uitrusting','食物与饮品':'Eten en drinken','原材料':'Grondstoffen','刷怪蛋':'Spawn-eieren','搜索物品':'Voorwerpen zoeken','生存模式物品栏':'Overlevingsinventaris',
+'空气':'Lucht','石头':'Steen','草方块':'Grasblok','泥土':'Aarde','雪地草方块':'Besneeuwd grasblok','圆石':'Keien','苔石':'Bemoste keien','基岩':'Bedrock','沙子':'Zand','红沙':'Rood zand','沙砾':'Grind','黏土块':'Kleiblok','砂岩':'Zandsteen','水':'Water','熔岩':'Lava','冰':'IJs','浮冰':'Pakijs','雪块':'Sneeuwblok','黑曜石':'Obsidiaan','深板岩':'Leisteen','深板岩圆石':'Leisteenkeien','岩浆块':'Magma-blok','玻璃':'Glas','橡木':'Eikenhout','白桦':'Berkenhout','云杉':'Vurenhout','樱花':'Kersenbloesemhout','苍白橡木':'Bleek eikenhout','杨木':'Populierenhout','原木':'Boomstam','木板':'Planken','橡树树叶':'Eikenbladeren','白桦树叶':'Berkenbladeren','云杉树叶':'Vurenbladeren','樱花树叶':'Kersenbladeren','苍白橡树树叶':'Bleek eikenbladeren','煤矿石':'Steenkoolerts','铁矿石':'IJzererts','铜矿石':'Kopererts','金矿石':'Gouderts','红石矿石':'Redstone-erts','青金石矿石':'Lapis lazuli-erts','钻石矿石':'Diamanterts','绿宝石矿石':'Smaragderts','铁块':'IJzerblok','金块':'Goudblok','钻石块':'Diamantblok','铜块':'Koperblok','绿宝石块':'Smaragdblok','煤炭块':'Steenkoolblok','红石块':'Redstone-blok','青金石块':'Lapis lazuli-blok','燃烧中的熔炉':'Brandende oven','书架':'Boekenkast','红砖块':'Bakstenen blok','石砖':'Steenbakstenen','苔石砖':'Bemoste steenbakstenen','荧石':'Gloeisteen','苔藓块':'Mosblok','南瓜':'Pompoen','西瓜':'Meloen','干草块':'Hooibaal','耕地':'Akkergrond','陶瓦':'Terracotta','白色':'Wit','橙色':'Oranje','品红色':'Magenta','淡蓝色':'Lichtblauw','黄色':'Geel','黄绿色':'Limoengroen','粉红色':'Roze','灰色':'Grijs','淡灰色':'Lichtgrijs','青色':'Cyaan','紫色':'Paars','蓝色':'Blauw','棕色':'Bruin','绿色':'Groen','红色':'Rood','黑色':'Zwart','羊毛':'Wol','硫磺':'Zwavel','朱砂':'Cinnaber','白色羊毛':'Witte wol','台阶':'Trap','楼梯':'Traptreden','矮草丛':'Kort gras','蕨':'Varen','蒲公英':'Paardenbloem','虞美人':'Klaproos','矢车菊':'Korenbloem','绒球葱':'Sierui','橙色郁金香':'Oranje tulp','滨菊':'Margriet','枯萎的灌木':'Dode struik','橡树':'Eik','杨树':'Populier','树苗':'Jonge boom','红色蘑菇':'Rode paddenstoel','棕色蘑菇':'Bruine paddenstoel','甘蔗':'Suikerriet','仙人掌':'Cactus','小麦':'Tarwe','火把':'Fakkel','营火':'Kampvuur','木棍':'Stok','煤炭':'Steenkool','木炭':'Houtskool','粗铁':'Ruw ijzer','粗金':'Ruw goud','粗铜':'Ruw koper','铁锭':'IJzerstaaf','金锭':'Goudstaaf','铜锭':'Koperstaaf','钻石':'Diamant','绿宝石':'Smaragd','红石粉':'Redstonestof','青金石':'Lapis lazuli','燧石':'Vuursteen','黏土球':'Kleibal','红砖':'Baksteen','荧石粉':'Gloeistof','书':'Boek','纸':'Papier','线':'Draad','羽毛':'Veer','皮革':'Leer','火药':'Buskruit','骨头':'Bot','骨粉':'Beendermeel','黏液球':'Slijmbal','小麦种子':'Tarwezaden','箭':'Pijl','苹果':'Appel','面包':'Brood','西瓜片':'Meloenplak','生猪排':'Rauw varkensvlees','熟猪排':'Gebakken varkensvlees','生牛肉':'Rauw rundvlees','牛排':'Biefstuk','生鸡肉':'Rauwe kip','熟鸡肉':'Gebakken kip','生羊肉':'Rauw schapenvlees','熟羊肉':'Gebakken schapenvlees','腐肉':'Rot vlees','蘑菇煲':'Paddenstoelensoep','铁桶':'Emmer','水桶':'Wateremmer','熔岩桶':'Lava-emmer','打火石':'Vuursteen en staal','剪刀':'Schaar','弓':'Boog','木':'Hout','石':'Steen','铁':'IJzer','金':'Goud','镐':'Houweel','斧':'Bijl','锹':'Schop','锄':'Schoffel','剑':'Zwaard','猪':'Varken','牛':'Koe','绵羊':'Schaap','鸡':'Kip','狐狸':'Vos','僵尸':'Zombie','骷髅':'Skelet','苦力怕':'Creeper','蜘蛛':'Spin','末影人':'Enderman','末影螨':'Endermite','末影龙':'Enderdraak','村民':'Dorpeling','铁傀儡':'IJzeren golem','农民':'Boer','图书管理员':'Bibliothecaris','盔甲匠':'Pantsermaker','武器匠':'Wapensmid','工具匠':'Gereedschapsmid','屠夫':'Slager','皮匠':'Leerlooier','牧师':'Geestelijke','牧羊人':'Herder','制箭师':'Pijlenmaker','制图师':'Cartograaf','石匠':'Steenhouwer','渔夫':'Visser','新手':'Beginner','学徒':'Leerling','老手':'Vakman','专家':'Expert','大师':'Meester',
+'下界荒地':'Netherwoestenij','绯红森林':'Karmozijnrood woud','诡异森林':'Vervloekt woud','灵魂沙峡谷':'Zielenzandvallei','玄武岩三角洲':'Bazaltdelta','下界岩':'Netherrack','灵魂沙':'Zielenzand','灵魂土':'Zielengrond','玄武岩':'Basalt','磨制玄武岩':'Gepolijst basalt','黑石':'Zwartsteen','磨制黑石':'Gepolijste zwartsteen','远古残骸':'Oud puin','哭泣的黑曜石':'Huilende obsidiaan','下界合金块':'Netherietblok','下界合金锭':'Netherietstaaf','烈焰棒':'Blaze-staaf','烈焰粉':'Blaze-poeder','恶魂之泪':'Ghast-traan','岩浆膏':'Magmacrème','末地石':'Endsteen','末地石砖':'Endsteenbakstenen','紫珀块':'Purpurblok','紫珀柱':'Purpurpilaar','龙蛋':'Drakenei','末地传送门框架':'Endportaalframe','末地传送门':'Endportaal','末影之眼':'Enderoog','末影珍珠':'Enderparel','紫颂果':'Chorusvrucht','末地水晶':'Endkristal',
+'附魔':'Betoveren','修复和命名':'Repareren en hernoemen','修复和祛魔':'Repareren en onttoveren','附魔台':'Betoveringstafel','铁砧':'Aambeeld','开裂的铁砧':'Gebarsten aambeeld','损坏的铁砧':'Beschadigd aambeeld','砂轮':'Slijpsteen','附魔书':'Betoverd boek','酿造台':'Brouwstandaard','炼药锅':'Ketel','玻璃瓶':'Glazen flesje','水瓶':'Waterfles','粗制的药水':'Onhandig drankje','平凡的药水':'Gewoon drankje','浓稠的药水':'Dik drankje','迅捷药水':'Drankje van snelheid','迟缓药水':'Drankje van traagheid','跳跃药水':'Drankje van sprongen','抗火药水':'Drankje van vuurbestendigheid','治疗药水':'Drankje van genezing','伤害药水':'Drankje van schade','剧毒药水':'Drankje van vergiftiging','再生药水':'Drankje van regeneratie','力量药水':'Drankje van kracht','虚弱药水':'Drankje van zwakte','夜视药水':'Drankje van nachtzicht','隐身药水':'Drankje van onzichtbaarheid','水肺药水':'Drankje van waterademhaling','缓降药水':'Drankje van langzame val','喷溅型':'Spattend','滞留型':'Aanhoudend','交易':'Handelen',
+'从高处摔了下来':'viel van grote hoogte','试图在熔岩里游泳':'probeerde in lava te zwemmen','淹死了':'verdronk','饿死了':'stierf van de honger','被炸死了':'werd opgeblazen','掉出了这个世界':'viel uit de wereld','被戳死了':'werd doorboord','被射杀':'werd neergeschoten','杀死了':'werd verslagen','死了':'stierf','玩家':'Speler','这个世界没有开启作弊，不能使用该命令':'Cheats staan niet aan in deze wereld. Deze opdracht kan niet worden gebruikt.','可用命令：':'Beschikbare opdrachten: ','错误：':'Fout: ','未知的游戏模式':'Onbekende spelmodus','坐标无效':'Ongeldige coördinaten','未知物品 ':'Onbekend voorwerp ','未知生物 ':'Onbekend wezen ','已设置出生点':'Startpunt ingesteld','已清空物品栏':'Inventaris leeggemaakt','已给予经验':'Ervaring toegevoegd','已保存截图 ':'Schermafbeelding opgeslagen: ','返回传送门已开启。':'Het terugkeerportaal is geopend.','末影龙正在复活……':'De Enderdraak wordt herboren…','末地传送门已开启。':'Het Endportaal is geopend.','末影龙复活了！':'De Enderdraak is herboren!','末影龙已被击败！':'De Enderdraak is verslagen!','错误：只有主世界有村庄':'Fout: dorpen komen alleen in de Bovenwereld voor','错误：附近 5000 格内未找到村庄':'Fout: geen dorp gevonden binnen 5000 blokken','已传送到村庄':'Naar het dorp geteleporteerd','错误：只能在下界或主世界使用':'Fout: dit kan alleen in de Nether of Bovenwereld worden gebruikt','世界':'wereld','和平':'Vreedzaam','简单':'Makkelijk','普通':'Normaal','困难':'Moeilijk','开':'Aan','关':'Uit','全部':'Alles','减少':'Minder','最少':'Minimaal','小':'Klein','中':'Gemiddeld','大':'Groot','无业村民':'Werkloze dorpeling','傻子':'Sukkel','末地':'De End','主世界':'Bovenwereld','下界':'Nether'
+};
+const keys=Object.keys(NL).sort((a,b)=>b.length-a.length);
+const tr=s=>{let v=String(s);for(const k of keys)v=v.split(k).join(NL[k]);return v;};
+function data(){
+try{if(typeof BLOCKS!=='undefined')for(const x of BLOCKS)if(x&&x.zh)x.zh=tr(x.zh);}catch(e){}
+try{if(typeof ITEMS!=='undefined')for(const x of Object.values(ITEMS))if(x&&x.zh)x.zh=tr(x.zh);}catch(e){}
+try{if(typeof MOB_DEFS!=='undefined')for(const x of Object.values(MOB_DEFS))if(x&&x.zh)x.zh=tr(x.zh);}catch(e){}
+try{if(typeof BIOMES!=='undefined')for(const x of Object.values(BIOMES))if(x&&x.zh)x.zh=tr(x.zh);}catch(e){}
+try{if(typeof CREATIVE_TABS!=='undefined')for(const x of CREATIVE_TABS)if(x&&x.zh)x.zh=tr(x.zh);}catch(e){}
+try{if(typeof EFFECTS!=='undefined')for(const x of Object.values(EFFECTS))if(x&&x.zh)x.zh=tr(x.zh);}catch(e){}
+try{if(typeof ENCHANTS!=='undefined')for(const x of Object.values(ENCHANTS))if(x&&x.zh)x.zh=tr(x.zh);}catch(e){}
+try{if(typeof V!=='undefined'&&V.PROF_ZH)for(const k of Object.keys(V.PROF_ZH))V.PROF_ZH[k]=tr(V.PROF_ZH[k]);}catch(e){}
+try{if(typeof LV_ZH!=='undefined')for(let i=0;i<LV_ZH.length;i++)LV_ZH[i]=tr(LV_ZH[i]);}catch(e){}
+}
+function walk(n){if(n.nodeType===3){const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;return;}if(n.nodeType!==1&&n.nodeType!==9)return;if(n.nodeType===1)for(const a of ['placeholder','title','aria-label','value']){const v=n.getAttribute(a);if(v){const t=tr(v);if(t!==v)n.setAttribute(a,t);}}for(const c of n.childNodes)walk(c);}
+document.addEventListener('DOMContentLoaded',()=>{data();walk(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walk(m.target);else{for(const n of m.addedNodes)walk(n);if(m.type==='attributes')walk(m.target);}}}).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label','value']});});
+})();
+</script>
+</body>
+</html>
