@@ -1,7 +1,7 @@
 {
   "version": "3.11.24",
   "title": "Unblocked School Games 3.11.24",
-  "description": "Minecraftwereld uitgebreid, basketbal vernieuwd en nieuwe car-soccer-game.",
+  "description": "Minecraftwereld uitgebreid met dorpen, handel, dieren, landbouw en prestaties; basketbal en car-soccer vernieuwd.",
   "date": "2026-12-09",
   "changelog": [
     "Voxelheim heeft nu zeldzame dorpen met paden, huizen en waterputten.",
@@ -11,7 +11,8 @@
     "Prestaties worden lokaal bewaard: eerste blok, erts, dier, ruil en oogst. Druk op H om je prestaties te bekijken.",
     "Alle biome-namen en spelmenu's zijn naar het Nederlands vertaald.",
     "Basketbal blijft Hoop Duel: 1-tegen-1 tegen een bot of 2 spelers op hetzelfde toestel.",
-    "Rocket League-vervanger gewijzigd naar Rocket Arena 3D met 9 auto's, teamgroottes van 1v1 tot 5v5 tegen AI en controllerondersteuning."
+    "Rocket League-vervanger gewijzigd naar Rocket Arena 3D met 9 auto's, teamgroottes van 1v1 tot 5v5 tegen AI en controllerondersteuning.",
+    "Let op: Voxelheim-werelden en prestaties worden lokaal in de browser opgeslagen; een vriendenlijst en online multiplayer voor deze nieuwe wereld zijn nog niet beschikbaar."
   ],
   "force_update": true
 }
