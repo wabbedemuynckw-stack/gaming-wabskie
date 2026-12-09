@@ -1,11 +1,11 @@
 {
-  "version": "3.11.15",
-  "title": "Unblocked School Games 3.11.15",
-  "description": "Minecraft en Rocket League zijn vervangen door uitgebreidere browsergames.",
+  "version": "3.11.16",
+  "title": "Unblocked School Games 3.11.16",
+  "description": "Rocket League is vervangen door een uitgebreidere 3D-car-soccer-browsergame.",
   "date": "2026-12-09",
   "changelog": [
-    "De kleine Minecraft-prototype is vervangen door WebCraft met survival, grotten, ertsen, Nether, End, redstone en dorpen.",
-    "De eenvoudige Rocket League-prototype is vervangen door Chezburger Derby met 3D-arena, Free Play, bots, online kamers, garage, boost, flips en drift."
+    "Rocket League opent nu Octane Arena: een uitgebreidere 3D-car-soccer-game met bots, Free Play, garage, instelbare besturing en online party’s.",
+    "De game wordt via de externe Octane Arena-webversie geladen; de spelinterface is voorlopig Engels."
   ],
   "force_update": true
 }
