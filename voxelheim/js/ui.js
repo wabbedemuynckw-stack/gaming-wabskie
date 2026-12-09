@@ -23,7 +23,7 @@ let currentMode = 'survival'; // last mode seen via updateHUD
 let craftGrid = [];           // local ephemeral crafting grid (length 4 or 9)
 let craftIs3x3 = false;
 
-let furnaceRef = null;        // normalized {input,fuel,output} object (see openOven)
+let furnaceRef = null;        // normalized {input,fuel,output} object (see openFurnace)
 let furnaceState = null;      // the outer state object (for .progress / .burn)
 
 let hotbarLabelTimer = null;
@@ -39,13 +39,13 @@ let backdrop;
 let invScreen, invCraftArea, invCraftGridEl, invResultSlot;
 let creativeScreen, creativePalette;
 let furnaceScreen, furnaceInputSlot, furnaceFuelSlot, furnaceOutputSlot, flameFill, furnaceArrowFill;
-let deathScreen, deathOpnieuw verschijnenBtn;
+let deathScreen, deathRespawnBtn;
 let cursorItemEl;
 let toastEl, toastTimer;
 let damageFlashEl;
 
 // Every screen that embeds the 27-main/9-hotbar player grid registers its
-// element arrays here so refreshInventarisScreens() can update all of them
+// element arrays here so refreshInventoryScreens() can update all of them
 // (inventory screen, creative screen, furnace screen) from one place instead
 // of special-casing each caller.
 const playerMainGridSets = [];
@@ -164,9 +164,9 @@ export function initUI(uiCtx) {
   buildCursorItem();
   buildToast();
   buildDamageFlash();
-  buildInventarisScreen();
+  buildInventoryScreen();
   buildCreativeScreen();
-  buildOvenScreen();
+  buildFurnaceScreen();
   buildDeathScreen();
 
   // Cursor-held-item follows the mouse whenever a menu is open.
@@ -177,8 +177,8 @@ export function initUI(uiCtx) {
   });
 
   // Escape closes whatever overlay screen is open (except the death screen,
-  // which only closes via the Opnieuw verschijnen button). Opening/closing on 'E' is
-  // main.js's job — it should call toggleInventaris()/isOverlayOpen() itself.
+  // which only closes via the Respawn button). Opening/closing on 'E' is
+  // main.js's job — it should call toggleInventory()/isOverlayOpen() itself.
   window.addEventListener('keydown', (e) => {
     if (e.code === 'Escape' && overlayOpen && !deathScreen.classList.contains('open')) {
       closeOverlays();
@@ -362,7 +362,7 @@ function buildPlayerGrids(parent) {
   for (let i = 9; i < 36; i++) {
     const s = el('div', 'slot inv-slot', mainGrid);
     s.dataset.index = String(i);
-    wireInventarisSlot(s, i);
+    wireInventorySlot(s, i);
     mainEls.push(s);
   }
   const hotGrid = el('div', 'inv-hotbar', parent);
@@ -370,7 +370,7 @@ function buildPlayerGrids(parent) {
   for (let i = 0; i < 9; i++) {
     const s = el('div', 'slot inv-slot', hotGrid);
     s.dataset.index = String(i);
-    wireInventarisSlot(s, i);
+    wireInventorySlot(s, i);
     hotEls.push(s);
   }
   playerMainGridSets.push(mainEls);
@@ -378,18 +378,18 @@ function buildPlayerGrids(parent) {
   return { mainEls, hotEls };
 }
 
-function wireInventarisSlot(slotEl, index) {
+function wireInventorySlot(slotEl, index) {
   slotEl.addEventListener('contextmenu', (e) => e.preventDefault());
   slotEl.addEventListener('mousedown', (e) => {
     e.preventDefault();
     const button = e.button === 2 ? 'right' : 'left';
     ctx.inventory.clickSlot(index, button, e.shiftKey);
-    refreshInventarisScreens();
+    refreshInventoryScreens();
     renderCursor();
   });
 }
 
-function refreshInventarisScreens() {
+function refreshInventoryScreens() {
   if (!ctx) return;
   for (const mainEls of playerMainGridSets) {
     for (let i = 0; i < mainEls.length; i++) renderSlotEl(mainEls[i], ctx.inventory.get(i + 9));
@@ -445,10 +445,10 @@ function dumpCraftAndCursor() {
 }
 
 export function closeOverlays() {
-  const wasInventaris = invScreen && invScreen.classList.contains('open');
-  if (wasInventaris) dumpCraftAndCursor();
+  const wasInventory = invScreen && invScreen.classList.contains('open');
+  if (wasInventory) dumpCraftAndCursor();
   // Cursor items picked up in the creative/furnace screens also return home.
-  if (ctx && ctx.inventory && ctx.inventory.cursor && !wasInventaris) {
+  if (ctx && ctx.inventory && ctx.inventory.cursor && !wasInventory) {
     const leftover = ctx.inventory.addItem(ctx.inventory.cursor);
     if (leftover) console.warn('[ui] inventory full, dropped', leftover);
     ctx.inventory.cursor = null;
@@ -457,7 +457,7 @@ export function closeOverlays() {
   if (backdrop) backdrop.classList.add('hidden');
   overlayOpen = false;
   renderCursor();
-  refreshInventarisScreens();
+  refreshInventoryScreens();
   if (ctx && ctx.callbacks && typeof ctx.callbacks.onClose === 'function') ctx.callbacks.onClose();
 }
 
@@ -466,7 +466,7 @@ export function isOverlayOpen() { return overlayOpen; }
 // ---------------------------------------------------------------------------
 // Survival inventory screen (2x2 or 3x3 crafting + 27 + 9 slots)
 // ---------------------------------------------------------------------------
-function buildInventarisScreen() {
+function buildInventoryScreen() {
   invScreen = el('div', 'screen hidden', root);
   invScreen.id = 'inventory-screen';
   const panel = el('div', 'panel inventory-panel', invScreen);
@@ -489,7 +489,7 @@ function buildInventarisScreen() {
     if (preview && preview.result) {
       ctx.takeCraftResult(craftGrid, craftIs3x3);
       refreshCraftGridEls();
-      refreshInventarisScreens();
+      refreshInventoryScreens();
       renderCursor();
       renderResultSlot(ctx.onCraft(craftGrid, craftIs3x3));
     }
@@ -529,12 +529,12 @@ function renderResultSlot(preview) {
   renderSlotEl(invResultSlot, preview ? preview.result : null);
 }
 
-export function toggleInventaris(has3x3CraftingOrFalse) {
+export function toggleInventory(has3x3CraftingOrFalse) {
   if (invScreen.classList.contains('open')) { closeOverlays(); return; }
   craftIs3x3 = !!has3x3CraftingOrFalse;
   craftGrid = new Array(craftIs3x3 ? 9 : 4).fill(null);
   buildCraftArea();
-  refreshInventarisScreens();
+  refreshInventoryScreens();
   showOverlay(invScreen);
 }
 
@@ -576,7 +576,7 @@ function buildCreativePaletteContent() {
       if (e.shiftKey) {
         // Shift-click: drop a full stack straight into the first empty hotbar slot.
         for (let i = 0; i < 9; i++) {
-          if (!ctx.inventory.get(i)) { ctx.inventory.set(i, stack); refreshInventarisScreens(); return; }
+          if (!ctx.inventory.get(i)) { ctx.inventory.set(i, stack); refreshInventoryScreens(); return; }
         }
         // No empty hotbar slot — fall back to the cursor.
       }
@@ -589,14 +589,14 @@ function buildCreativePaletteContent() {
 
 export function openCreativeMenu() {
   buildCreativePaletteContent();
-  refreshInventarisScreens();
+  refreshInventoryScreens();
   showOverlay(creativeScreen);
 }
 
 // ---------------------------------------------------------------------------
-// Oven screen
+// Furnace screen
 // ---------------------------------------------------------------------------
-function buildOvenScreen() {
+function buildFurnaceScreen() {
   furnaceScreen = el('div', 'screen hidden', root);
   furnaceScreen.id = 'furnace-screen';
   const panel = el('div', 'panel furnace-panel', furnaceScreen);
@@ -621,22 +621,22 @@ function buildOvenScreen() {
 
   furnaceOutputSlot = el('div', 'slot furnace-slot furnace-output', body);
 
-  wireOvenSlot(furnaceInputSlot, () => furnaceRef.input, (v) => { furnaceRef.input = v; }, true);
-  wireOvenSlot(furnaceFuelSlot, () => furnaceRef.fuel, (v) => { furnaceRef.fuel = v; }, true);
-  wireOvenSlot(furnaceOutputSlot, () => furnaceRef.output, (v) => { furnaceRef.output = v; }, false);
+  wireFurnaceSlot(furnaceInputSlot, () => furnaceRef.input, (v) => { furnaceRef.input = v; }, true);
+  wireFurnaceSlot(furnaceFuelSlot, () => furnaceRef.fuel, (v) => { furnaceRef.fuel = v; }, true);
+  wireFurnaceSlot(furnaceOutputSlot, () => furnaceRef.output, (v) => { furnaceRef.output = v; }, false);
 
   el('div', 'inv-separator', panel);
   buildPlayerGrids(panel);
 }
 
-function wireOvenSlot(slotEl, getStack, setStack, allowPlace) {
+function wireFurnaceSlot(slotEl, getStack, setStack, allowPlace) {
   slotEl.addEventListener('contextmenu', (e) => e.preventDefault());
   slotEl.addEventListener('mousedown', (e) => {
     e.preventDefault();
     if (!furnaceRef) return;
     const button = e.button === 2 ? 'right' : 'left';
     clickManagedSlot(getStack, setStack, button, allowPlace);
-    renderOvenSlots();
+    renderFurnaceSlots();
     renderCursor();
   });
 }
@@ -644,11 +644,11 @@ function wireOvenSlot(slotEl, getStack, setStack, allowPlace) {
 // Accepts either {input,fuel,output,progress,burn} or
 // {slots:{input,fuel,output}, progress,burn} — the spec text used both shapes
 // in different places, so we normalize rather than guess wrong.
-function normalizeOvenState(state) {
+function normalizeFurnaceState(state) {
   return state && state.slots ? state.slots : state;
 }
 
-function renderOvenSlots() {
+function renderFurnaceSlots() {
   if (!furnaceRef) return;
   renderSlotEl(furnaceInputSlot, furnaceRef.input);
   renderSlotEl(furnaceFuelSlot, furnaceRef.fuel);
@@ -659,18 +659,18 @@ function renderOvenSlots() {
   flameFill.style.height = (burn * 100) + '%';
 }
 
-export function openOven(state) {
+export function openFurnace(state) {
   furnaceState = state;
-  furnaceRef = normalizeOvenState(state);
-  renderOvenSlots();
-  refreshInventarisScreens();
+  furnaceRef = normalizeFurnaceState(state);
+  renderFurnaceSlots();
+  refreshInventoryScreens();
   showOverlay(furnaceScreen);
 }
 
-export function updateOven(state) {
+export function updateFurnace(state) {
   furnaceState = state;
-  furnaceRef = normalizeOvenState(state);
-  renderOvenSlots();
+  furnaceRef = normalizeFurnaceState(state);
+  renderFurnaceSlots();
 }
 
 // ---------------------------------------------------------------------------
@@ -681,11 +681,11 @@ function buildDeathScreen() {
   deathScreen.id = 'death-screen';
   const panel = el('div', 'panel death-panel', deathScreen);
   el('h1', 'death-title', panel).textContent = 'Je bent gestorven!';
-  deathOpnieuw verschijnenBtn = el('button', 'respawn-btn', panel);
-  deathOpnieuw verschijnenBtn.textContent = 'Opnieuw verschijnen';
+  deathRespawnBtn = el('button', 'respawn-btn', panel);
+  deathRespawnBtn.textContent = 'Opnieuw verschijnen';
 }
 
-export function showDeath(onOpnieuw verschijnen) {
+export function showDeath(onRespawn) {
   ensureBackdrop().classList.remove('hidden');
   deathScreen.classList.add('open');
   deathScreen.classList.remove('hidden');
@@ -696,8 +696,8 @@ export function showDeath(onOpnieuw verschijnen) {
     deathScreen.classList.add('hidden');
     if (backdrop) backdrop.classList.add('hidden');
     overlayOpen = false;
-    deathOpnieuw verschijnenBtn.removeEventListener('click', handler);
-    if (typeof onOpnieuw verschijnen === 'function') onOpnieuw verschijnen();
+    deathRespawnBtn.removeEventListener('click', handler);
+    if (typeof onRespawn === 'function') onRespawn();
   };
-  deathOpnieuw verschijnenBtn.addEventListener('click', handler);
+  deathRespawnBtn.addEventListener('click', handler);
 }
