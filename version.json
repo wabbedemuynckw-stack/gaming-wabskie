@@ -1,14 +1,17 @@
 {
-  "version": "3.11.23",
-  "title": "Unblocked School Games 3.11.23",
-  "description": "Minecraft vervangen door een eigen browserwereld en basketbal vernieuwd.",
+  "version": "3.11.24",
+  "title": "Unblocked School Games 3.11.24",
+  "description": "Minecraftwereld uitgebreid, basketbal vernieuwd en nieuwe car-soccer-game.",
   "date": "2026-12-09",
   "changelog": [
-    "Nieuwe eigen Voxelheim-browsergame met 10 biomen, grotten, ertsen, bomen, Survival en Creative.",
-    "Voxelheim heeft dieren, crafting, ovens en lokale wereldopslag; dorpen, dorpsbewoners en online vrienden worden verder ontwikkeld.",
-    "Minecraft-startscherm, bediening en inventarismenu vertaald naar het Nederlands.",
-    "Basketbalgame vervangen door Hoop Duel: 1-tegen-1 tegen een bot of 2 spelers op hetzelfde toestel.",
-    "Beide spellen worden lokaal vanaf Gaming Wabskie geladen in plaats van een externe iframe."
+    "Voxelheim heeft nu zeldzame dorpen met paden, huizen en waterputten.",
+    "Dorpsbewoners kunnen op dorpspaden verschijnen; ruil 3 tarwe voor 1 brood door rechts te klikken.",
+    "Nieuwe dieren: koeien en kippen. Koeien geven rundvlees en kippen geven rauwe kip; beide kunnen in de oven worden bereid.",
+    "Nieuwe landbouw: maak gras/aarde akkergrond met een schoffel, verzamel tarwezaadjes uit gras, plant en oogst tarwe.",
+    "Prestaties worden lokaal bewaard: eerste blok, erts, dier, ruil en oogst. Druk op H om je prestaties te bekijken.",
+    "Alle biome-namen en spelmenu's zijn naar het Nederlands vertaald.",
+    "Basketbal blijft Hoop Duel: 1-tegen-1 tegen een bot of 2 spelers op hetzelfde toestel.",
+    "Rocket League-vervanger gewijzigd naar Rocket Arena 3D met 9 auto's, teamgroottes van 1v1 tot 5v5 tegen AI en controllerondersteuning."
   ],
   "force_update": true
 }
