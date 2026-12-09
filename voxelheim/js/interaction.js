@@ -4,7 +4,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { REACH, PLAYER, HEIGHT } from './config.js';
 import { B, BLOCKS, isSolid, IS_COLLIDE, blockDrop } from './blocks.js';
-import { isBlockItem, toolOf } from './items.js';
+import { isBlockItem, toolOf, I } from './items.js';
 
 // Amanatides & Woo voxel traversal from origin along dir, up to maxDist.
 // Returns { block:[x,y,z], place:[x,y,z], face } or null.
@@ -159,7 +159,22 @@ export class Interaction {
     if (targetId === B.FURNACE) { this.onOpenFurnace?.(t.block); return; }
 
     const held = this.inv.hotbarStack();
-    if (!held || !isBlockItem(held.id)) return;
+    if (!held) return;
+    // Hoe turns grass/dirt into farmland; wheat seeds can be planted on it.
+    if (toolOf(held.id)?.type === 'hoe' && (targetId === B.GRASS || targetId === B.DIRT)) {
+      this.world.setBlock(...t.block, B.FARMLAND);
+      this.sound?.play?.('place', { volume: 0.35, pitch: 0.85 });
+      return;
+    }
+    if (held.id === I.WHEAT_SEEDS && targetId === B.FARMLAND) {
+      const [fx, fy, fz] = t.block;
+      if (this.world.getBlock(fx, fy + 1, fz) !== B.AIR) return;
+      this.world.setBlock(fx, fy + 1, fz, B.WHEAT_CROP);
+      if (this.player.mode !== 'creative') this.inv.consumeSelected();
+      this.sound?.play?.('place', { volume: 0.35, pitch: 1.1 });
+      return;
+    }
+    if (!isBlockItem(held.id)) return;
     const [x, y, z] = t.place;
     if (y < 0 || y >= HEIGHT) return;   // out of world → setBlock would no-op; don't consume the item
     if (this.world.getBlock(x, y, z) !== B.AIR && this.world.getBlock(x, y, z) !== B.WATER) return;
