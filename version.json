@@ -1,10 +1,11 @@
 {
-  "version": "3.11.7",
-  "title": "Unblocked School Games 3.11.7",
-  "description": "Rocket League blijft uitsluitend zichtbaar op pc en laptop.",
+  "version": "3.11.8",
+  "title": "Unblocked School Games 3.11.8",
+  "description": "Minecraft opent nu de officiële Minecraft Classic-browsergame van Mojang.",
   "date": "2026-12-09",
   "changelog": [
-    "PC-only zichtbaarheid van Rocket League direct gekoppeld aan apparaatdetectie.",
-    "Rocket League opent de officiële gamepagina; installatie via Epic Games Launcher is vereist."
+    "Minecraft opent rechtstreeks de officiële Minecraft Classic-browsergame van Mojang in het spelvenster.",
+    "De oude eenvoudige 3D-blokkenbouwer is niet langer de standaard Minecraft-game.",
+    "Er staat een rechtstreekse officiële link klaar als insluiten in de browser wordt geweigerd."
   ]
 }
