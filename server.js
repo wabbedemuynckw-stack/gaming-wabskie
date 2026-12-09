@@ -3,7 +3,7 @@ const { Pool } = require('pg');
 const crypto = require('crypto');
 
 const app = express();
-app.use(express.json({limit:'32kb'}));
+app.use(express.json({limit:'128kb'}));
 const allowedOrigins = new Set([
   'https://gaming-wabskie.onrender.com',
   'https://wabbedemuynckw-stack.github.io',
