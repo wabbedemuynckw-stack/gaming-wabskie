@@ -1,6 +1,8 @@
 const express = require('express');
 const { Pool } = require('pg');
 const crypto = require('crypto');
+const http = require('http');
+const { WebSocketServer, WebSocket } = require('ws');
 
 const app = express();
 app.use(express.json({limit:'128kb'}));
@@ -446,6 +448,116 @@ app.get('/api/admin/inbox',adminOnly,async(req,res)=>{
   const q=await pool.query(`SELECT id,user_id,username,NULL::text AS status,game_id AS game,reason,message,created_at,'feedback' AS type FROM game_feedback UNION ALL SELECT id,user_id,username,status,'older-version' AS game,'Oudere gameversie aanvragen ('||status||')' AS reason,'Gewenste versie: '||requested_version||E'\\n'||reason||CASE WHEN expires_at IS NOT NULL THEN E'\\nToestemming geldig tot: '||expires_at::text ELSE '' END AS message,created_at,'version_request' AS type FROM version_requests ORDER BY created_at DESC LIMIT 200`);
   res.json({rows:q.rows});
 });
+// ---- Voxelheim room multiplayer (WebSocket) -------------------------------
+// Rooms are short-lived and hosted in this API process. A host owns the room;
+// friends join with a six-character code. World edits and player positions are
+// relayed in real time. The room closes when its host disconnects.
+const minecraftRooms = new Map();
+const ROOM_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function makeRoomCode() {
+  let code = '';
+  for (let i = 0; i < 6; i++) code += ROOM_CODE_CHARS[crypto.randomInt(ROOM_CODE_CHARS.length)];
+  return code;
+}
+function sendWs(ws, payload) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(payload));
+}
+function roomBroadcast(room, payload, except = null) {
+  for (const peer of room.peers) if (peer !== except) sendWs(peer, payload);
+}
+function removeMinecraftPeer(ws) {
+  const room = ws.minecraftRoom;
+  if (!room) return;
+  room.peers.delete(ws);
+  ws.minecraftRoom = null;
+  if (room.host === ws) {
+    roomBroadcast(room, { type: 'room:closed', reason: 'De maker heeft de wereld gesloten.' });
+    for (const peer of room.peers) { peer.minecraftRoom = null; try { peer.close(1000, 'Host left'); } catch {} }
+    minecraftRooms.delete(room.code);
+  } else {
+    roomBroadcast(room, { type: 'player:left', playerId: ws.minecraftPlayerId }, ws);
+  }
+}
+function validRoomSeed(v) { return Number.isSafeInteger(v) && v > 0 && v <= 0x7fffffff; }
+function validRoomPack(v) { return ['standard','furniture','security','both'].includes(v); }
+function validPlayerState(v) {
+  return v && [v.x,v.y,v.z,v.yaw].every(n => typeof n === 'number' && Number.isFinite(n)) &&
+    Math.abs(v.x) <= 30000000 && Math.abs(v.z) <= 30000000 && v.y >= -64 && v.y <= 512;
+}
+const minecraftWss = new WebSocketServer({ noServer: true, maxPayload: 2 * 1024 * 1024 });
+minecraftWss.on('connection', (ws) => {
+  ws.minecraftPlayerId = crypto.randomUUID();
+  ws.on('message', (raw) => {
+    let msg;
+    try { msg = JSON.parse(raw.toString()); } catch { return sendWs(ws, { type:'error', message:'Ongeldig multiplayerbericht.' }); }
+    if (!msg || typeof msg.type !== 'string') return;
+    if (msg.type === 'room:lookup') {
+      const code = String(msg.code || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+      const room = minecraftRooms.get(code);
+      if (!room) return sendWs(ws, { type:'room:not-found', message:'Deze wereldcode bestaat niet meer.' });
+      return sendWs(ws, { type:'room:found', code, seed:room.seed, pack:room.pack });
+    }
+    if (msg.type === 'room:create') {
+      if (ws.minecraftRoom) return sendWs(ws, { type:'error', message:'Je zit al in een wereld.' });
+      if (!validRoomSeed(msg.seed) || !validRoomPack(msg.pack)) return sendWs(ws, { type:'error', message:'Wereldinstellingen zijn ongeldig.' });
+      let code;
+      do { code = makeRoomCode(); } while (minecraftRooms.has(code));
+      const room = { code, seed:msg.seed, pack:msg.pack, host:ws, peers:new Set([ws]), snapshot:null, createdAt:Date.now() };
+      minecraftRooms.set(code, room); ws.minecraftRoom = room;
+      return sendWs(ws, { type:'room:created', code, seed:room.seed, pack:room.pack, playerId:ws.minecraftPlayerId });
+    }
+    if (msg.type === 'room:join') {
+      if (ws.minecraftRoom) return sendWs(ws, { type:'error', message:'Je zit al in een wereld.' });
+      const code = String(msg.code || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);
+      const room = minecraftRooms.get(code);
+      if (!room) return sendWs(ws, { type:'room:not-found', message:'Deze wereldcode bestaat niet meer. Vraag je vriend een nieuwe code te maken.' });
+      if (room.peers.size >= 8) return sendWs(ws, { type:'error', message:'Deze wereld zit al vol (maximaal 8 spelers).' });
+      if (msg.seed !== room.seed) return sendWs(ws, { type:'error', message:'De wereldcode hoort bij een andere wereld. Probeer opnieuw.' });
+      ws.minecraftRoom = room; room.peers.add(ws);
+      sendWs(ws, { type:'room:joined', code, seed:room.seed, pack:room.pack, playerId:ws.minecraftPlayerId, snapshot:room.snapshot,
+        players:[...room.peers].filter(p=>p!==ws).map(p=>({playerId:p.minecraftPlayerId,state:p.minecraftState||null})) });
+      roomBroadcast(room, { type:'player:joined', playerId:ws.minecraftPlayerId }, ws);
+      return;
+    }
+    const room = ws.minecraftRoom;
+    if (!room) return sendWs(ws, { type:'error', message:'Maak eerst een wereld of voer een wereldcode in.' });
+    if (msg.type === 'room:snapshot') {
+      if (room.host !== ws || !Array.isArray(msg.chunks) || msg.chunks.length > 24) return;
+      let total = 0;
+      for (const c of msg.chunks) {
+        if (!c || !Number.isInteger(c.cx) || !Number.isInteger(c.cz) || typeof c.data !== 'string' || c.data.length > 45000) return;
+        total += c.data.length;
+      }
+      if (total > 1100000) return sendWs(ws, { type:'error', message:'Je wereld is te groot om in één keer te delen. Maak een nieuwe gedeelde wereld.' });
+      room.snapshot = { chunks:msg.chunks };
+      roomBroadcast(room, { type:'room:snapshot', snapshot:room.snapshot }, ws);
+      return;
+    }
+    if (msg.type === 'player:state') {
+      if (!validPlayerState(msg.state)) return;
+      ws.minecraftState = { x:msg.state.x, y:msg.state.y, z:msg.state.z, yaw:msg.state.yaw };
+      roomBroadcast(room, { type:'player:state', playerId:ws.minecraftPlayerId, state:ws.minecraftState }, ws);
+      return;
+    }
+    if (msg.type === 'block:change') {
+      const b = msg.block;
+      if (!b || ![b.x,b.y,b.z,b.id].every(Number.isInteger) || Math.abs(b.x)>30000000 || Math.abs(b.z)>30000000 || b.y<0 || b.y>=128 || b.id<0 || b.id>255) return;
+      roomBroadcast(room, { type:'block:change', block:{x:b.x,y:b.y,z:b.z,id:b.id}, playerId:ws.minecraftPlayerId }, ws);
+    }
+  });
+  ws.on('close', () => removeMinecraftPeer(ws));
+  ws.on('error', () => removeMinecraftPeer(ws));
+});
 const port=process.env.PORT||10000;
-initDb().then(()=>app.listen(port,'0.0.0.0',()=>console.log('GAMING WABSKIE API listening on '+port)))
+const httpServer = http.createServer(app);
+httpServer.on('upgrade', (req, socket, head) => {
+  const origin = req.headers.origin || '';
+  if (req.url !== '/minecraft-mp' || !allowedOrigins.has(origin)) {
+    socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+    socket.destroy();
+    return;
+  }
+  minecraftWss.handleUpgrade(req, socket, head, ws => minecraftWss.emit('connection', ws, req));
+});
+initDb().then(()=>httpServer.listen(port,'0.0.0.0',()=>console.log('GAMING WABSKIE API listening on '+port)))
   .catch(e=>{console.error('Database initialization failed',e);process.exit(1)});
