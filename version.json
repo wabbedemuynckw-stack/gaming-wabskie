@@ -1,12 +1,13 @@
 {
-  "version": "3.11.35",
-  "title": "Unblocked School Games 3.11.35",
-  "description": "Skyloam toegevoegd als nieuwe voxelgame; Voxelheim Classic en het volledige oudere versiearchief blijven beschikbaar.",
+  "version": "3.11.36",
+  "title": "Unblocked School Games 3.11.36",
+  "description": "Voxelheim Classic heeft nu één wereldkeuze met zowel de meubel- als beveiligingsuitbreiding. Skyloam blijft ongewijzigd.",
   "date": "2026-12-10",
   "changelog": [
-    "Minecraft-tegel opent nu Skyloam met Survival, Creative en multiplayer met vrienden.",
-    "Voxelheim Classic blijft apart beschikbaar met de bestaande meubel- en beveiligingsuitbreidingen.",
-    "Het bestaande Voxelheim-versiearchief en de opgeslagen werelden blijven behouden."
+    "Voxelheim Classic: kies bij een nieuwe wereld voor Meubels + Security om beide uitbreidingen samen te gebruiken.",
+    "Alle bestaande werelden en de aparte meubel- en beveiligingswerelden blijven behouden.",
+    "Meubel- en beveiligingsblokken zijn in de gecombineerde wereld beschikbaar in Creative en via crafting.",
+    "Skyloam blijft ongewijzigd; de uitbreidingen zijn niet in de externe Skyloam-game ingebouwd."
   ],
   "force_update": false
 }
