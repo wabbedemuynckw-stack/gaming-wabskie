@@ -1,12 +1,12 @@
 {
-  "version": "3.11.46",
-  "title": "Unblocked School Games 3.11.46",
-  "description": "Andere speladressen voor Geometry Dash en car soccer.",
+  "version": "3.11.47",
+  "title": "Unblocked School Games 3.11.47",
+  "description": "Minecraft: knop Nieuwe wereld maken hersteld.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash gebruikt nu de Geometry Dash Webport-pagina van Ale7208 op itch.io.",
-    "Rocket League-tegel gebruikt nu Chezburger Derby met bots en online kamers.",
-    "Rechtstreekse open-links blijven zichtbaar wanneer insluiten niet werkt."
+    "Nieuwe Minecraft-werelden starten nu ook als het opslaan van de vorige wereld mislukt.",
+    "De gekozen uitbreiding wordt bewaard en de nieuwe wereld wordt direct geladen.",
+    "Voxelheim-scriptcache vernieuwd."
   ],
   "force_update": false
 }
