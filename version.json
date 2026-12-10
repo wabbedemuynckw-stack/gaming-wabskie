@@ -1,12 +1,12 @@
 {
-  "version": "3.11.68",
-  "title": "Unblocked School Games 3.11.68",
-  "description": "Snake Arena: kies je eigen speelveld en pas de kleur van je slang aan.",
+  "version": "3.11.69",
+  "title": "Unblocked School Games 3.11.69",
+  "description": "Drive Mad gebruikt nu de officiële Fancade-game in de website.",
   "date": "2026-12-10",
   "changelog": [
-    "Snake Arena heeft vijf mooie grondthema's die alleen lokaal voor jou zichtbaar zijn.",
-    "Kies je eigen slangkleur in de instellingen; andere spelers zien jouw gekozen kleur ook.",
-    "Je instellingen worden op dit apparaat onthouden."
+    "Drive Mad laadt nu via de officiële Fancade-game in het spelvenster op de website.",
+    "De besturingstekst is aangepast aan de originele Drive Mad-besturing.",
+    "Snake Arena staat in het spellenoverzicht en blijft speelbaar via de eigen spelpagina."
   ],
   "force_update": false
 }
