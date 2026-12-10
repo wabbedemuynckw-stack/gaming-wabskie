@@ -1,13 +1,12 @@
 {
-  "version": "3.11.51",
-  "title": "Unblocked School Games 3.11.51",
-  "description": "Geometry Dash en Rocket League spelen nu rechtstreeks in Gaming Wabskie.",
+  "version": "3.11.52",
+  "title": "Unblocked School Games 3.11.52",
+  "description": "Geometry Dash Webport 2.2091 toegevoegd in het ingebouwde spelvenster.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash vervangen door een eigen speelbare Geometry Dash-geïnspireerde springgame in het ingebouwde spelvenster.",
-    "Rocket League gebruikt nu de eigen 3D car-soccer-game in het ingebouwde spelvenster.",
-    "Beide spellen blijven op Gaming Wabskie en openen geen andere website of nieuw tabblad.",
-    "Versienummers bijgewerkt naar 3.11.51."
+    "Geometry Dash vervangen door Geometry Dash Webport 2.2091 in het spelvenster van Gaming Wabskie.",
+    "Het spelvenster gebruikt de officiële Webport-speelpagina; toetsenbord en touchscreen worden ondersteund.",
+    "Versiemarkering en updatebestand gelijkgezet op 3.11.52."
   ],
   "force_update": false
 }
