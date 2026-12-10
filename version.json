@@ -1,12 +1,12 @@
 {
-  "version": "3.11.70",
-  "title": "Unblocked School Games 3.11.70",
-  "description": "Snake Arena: pas je instellingen aan in het menu wanneer je uitgeschakeld bent.",
+  "version": "3.11.71",
+  "title": "Unblocked School Games 3.11.71",
+  "description": "Snake Arena: speel met vrienden in privékamers, bekijk de wereldranglijst en strijd om King van de dag.",
   "date": "2026-12-10",
   "changelog": [
-    "Tijdens het spelen zijn de instellingen verborgen.",
-    "Na uitschakeling kom je terug in het menu en kun je je spelersnaam, speelveld en slangkleur aanpassen.",
-    "Je nieuwe slangkleur en spelersnaam gelden vanaf je volgende ronde."
+    "Maak een eigen Snake Arena-privéserver en deel de code met vrienden, of speel samen in openbare servers.",
+    "Nieuwe wereldwijde ranglijst met de hoogste persoonlijke scores.",
+    "Dagelijkse King-competitie: de hoogste score van vandaag wordt King van de dag."
   ],
   "force_update": false
 }
