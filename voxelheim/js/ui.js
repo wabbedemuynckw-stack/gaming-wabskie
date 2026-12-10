@@ -564,8 +564,8 @@ function buildCreativePaletteContent() {
   const ids = [
     ...Object.keys(BLOCKS).map(Number).filter((id) => {
       if (id === B.AIR) return false;
-      if (id >= B.FURNITURE_TABLE && id <= B.FURNITURE_SOFA) return pack === 'furniture';
-      if (id >= B.SECURITY_REINFORCED && id <= B.SECURITY_KEYPAD) return pack === 'security';
+      if (id >= B.FURNITURE_TABLE && id <= B.FURNITURE_SOFA) return pack === 'furniture' || pack === 'both';
+      if (id >= B.SECURITY_REINFORCED && id <= B.SECURITY_KEYPAD) return pack === 'security' || pack === 'both';
       return true;
     }),
     ...Object.values(I),
