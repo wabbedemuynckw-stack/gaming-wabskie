@@ -15,7 +15,7 @@ export const B = {
   CRAFTING_TABLE: 32, FURNACE: 33, STONE_BRICKS: 34, MOSSY_COBBLE: 35,
   OBSIDIAN: 36, GLOWSTONE: 37, BRICKS: 38, BOOKSHELF: 39, WOOL: 40,
   LAVA: 41, MUSHROOM_BROWN: 42, MUSHROOM_RED: 43, CLAY: 44, DIRT_PATH: 45,
-  PUMPKIN: 46, MELON: 47, OAK_LEAVES_FLOWER: 48, BIRCH_PLANKS: 49, SPRUCE_PLANKS: 50, FARMLAND: 51, WHEAT_CROP: 52,
+  PUMPKIN: 46, MELON: 47, OAK_LEAVES_FLOWER: 48, BIRCH_PLANKS: 49, SPRUCE_PLANKS: 50, FARMLAND: 51, WHEAT_CROP: 52, FURNITURE_TABLE: 53, FURNITURE_CHAIR: 54, FURNITURE_LAMP: 55, FURNITURE_SOFA: 56, SECURITY_REINFORCED: 57, SECURITY_CAMERA: 58, SECURITY_KEYPAD: 59,
 };
 
 // Compact factory to keep the table readable.
@@ -89,6 +89,13 @@ export const BLOCKS = {
   [B.MELON]:    blk('Meloen', { tex:{top:'melon_top', bottom:'melon_top', side:'melon_side'}, hardness:1, tool:'axe' }),
   [B.FARMLAND]: blk('Akkergrond', { tex:{top:'dirt_path_top', bottom:'dirt', side:'dirt_path_side'}, hardness:0.6, tool:'shovel' }),
   [B.WHEAT_CROP]: blk('Tarwe', { tex:{all:'tall_grass'}, shape:'cross', solid:false, opaque:false, collide:false, hardness:0, drops:280 }),
+  [B.FURNITURE_TABLE]: blk('Meubeltafel', { tex:{all:'oak_planks'}, hardness:2, tool:'axe', flammable:true }),
+  [B.FURNITURE_CHAIR]: blk('Houten stoel', { tex:{all:'birch_planks'}, hardness:2, tool:'axe', flammable:true }),
+  [B.FURNITURE_LAMP]: blk('Staande lamp', { tex:{all:'glowstone'}, hardness:1, light:12 }),
+  [B.FURNITURE_SOFA]: blk('Bank', { tex:{all:'wool'}, hardness:0.8, tool:'shears', flammable:true }),
+  [B.SECURITY_REINFORCED]: blk('Versterkt beveiligingsblok', { tex:{all:'stone_bricks'}, hardness:12, tool:'pickaxe', minTier:3 }),
+  [B.SECURITY_CAMERA]: blk('Beveiligingscamera', { tex:{all:'redstone_ore'}, hardness:1.5, tool:'pickaxe' }),
+  [B.SECURITY_KEYPAD]: blk('Toetsenpaneel', { tex:{all:'iron_ore'}, hardness:2, tool:'pickaxe', minTier:1 }),
 };
 
 // ---- Fast lookup tables (built once) ---------------------------------------
