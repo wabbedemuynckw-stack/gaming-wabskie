@@ -16,7 +16,8 @@
     "Bij het maken van een nieuwe Voxelheim-wereld kun je kiezen uit Standaard, Meubeluitbreiding of Beveiligingsuitbreiding.",
     "Meubeluitbreiding voegt een tafel, stoel, lamp en bank toe; deze zijn beschikbaar in Creative en via crafting.",
     "Beveiligingsuitbreiding voegt versterkte blokken, een beveiligingscamera en een toetsenpaneel toe; deze zijn beschikbaar in Creative en via crafting.",
-    "Elke nieuwe wereld krijgt een eigen opslag en de bestaande wereld blijft bewaard. De uitbreidingen zijn eigen, vereenvoudigde pakketten en geen officiële Minecraft-mods."
+    "Elke nieuwe wereld krijgt een eigen opslag en de bestaande wereld blijft bewaard. De uitbreidingen zijn eigen, vereenvoudigde pakketten en geen officiële Minecraft-mods.",
+    "Je kunt meerdere werelden bewaren en via het wereldmenu later opnieuw openen; elke wereld behoudt zijn eigen uitbreiding en voortgang."
   ],
   "force_update": true
 }
