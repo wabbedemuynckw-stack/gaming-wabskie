@@ -357,8 +357,9 @@ const controls = new Controls(canvas, {
         bootOverlay.classList.remove('hidden');
         statusEl.style.display = 'block';
         statusEl.textContent = 'Paused';
-        bootControls.style.display = 'none';
+        bootControls.style.display = 'block';
         pauseActions.style.display = 'flex';
+        statusEl.textContent = 'Pauzemenu — kies hieronder een uitbreiding voor een nieuwe wereld.';
         paused = true;
       }
     }
