@@ -1,12 +1,13 @@
 {
-  "version": "3.11.65",
-  "title": "Unblocked School Games 3.11.65",
-  "description": "City Racer en Cookie Clicker gebruiken nieuwe bronnen; klassieke Snake is terug.",
+  "version": "3.11.66",
+  "title": "Unblocked School Games 3.11.66",
+  "description": "Snake Arena toegevoegd met live multiplayer, appels en mega-appels.",
   "date": "2026-12-10",
   "changelog": [
-    "Unblocked City Racer vervangen door Drive Your City.",
-    "Cookie Clicker verwijst nu naar de officiële DashNet-browsergame.",
-    "Snake opnieuw beschikbaar gemaakt als lokale HTML5-game met toetsenbord- en aanraakbediening."
+    "Snake Arena: speel live tegen echte spelers in één gedeelde arena.",
+    "Gewone appels geven 10 punten; mega-appels geven 30 punten.",
+    "Bij uitschakeling laat je mega-appels achter voor andere spelers.",
+    "Snake Classic blijft apart beschikbaar."
   ],
   "force_update": false
 }
