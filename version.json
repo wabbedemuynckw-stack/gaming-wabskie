@@ -1,9 +1,10 @@
 {
-  "version": "3.11.28",
-  "title": "Unblocked School Games 3.11.28",
-  "description": "Voxelheim krijgt een keuze tussen de normale en superrealistische wereldweergave en sneller laden op mobiele toestellen.",
+  "version": "3.11.29",
+  "title": "Unblocked School Games 3.11.29",
+  "description": "Updatevenster aangepast voor telefoons: de updateknop blijft zichtbaar en de changelog kan apart scrollen.",
   "date": "2026-12-10",
   "changelog": [
+    "Updatevenster op telefoons aangepast: de tekst past beter op het scherm, de updateknop blijft bereikbaar en lange changelogs scrollen apart.",
     "Voxelheim: kies bij het maken van een nieuwe wereld tussen Normaal en Superrealistisch (Minecraft-blokken met zachtere texturen, mipmaps, natuurlijkere filtering en iets verdere zichtbaarheid).",
     "De gekozen wereldstijl wordt per wereld opgeslagen en blijft behouden wanneer je later tussen werelden wisselt.",
     "De terreinlaadafstand is verlaagd om het opstarten op mobiele toestellen lichter te maken.",
