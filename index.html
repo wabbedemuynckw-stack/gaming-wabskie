@@ -276,7 +276,7 @@ async function deletePlayerMessage(id){if(!confirm('Dit privébericht verwijdere
 
 
 
-const APP_VERSION='3.11.65';;;
+const APP_VERSION='3.11.66';;;
 const SUPABASE_URL='https://gzwaqydfrfipuwnprcxa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cvNTIZGarxLDUYXkBIOboA_PnJy8wJN';
 let supabaseClient=null,currentUser=null,gwChatUsername=null,saveTimer=null,saveIntervalSeconds=Number(localStorage.getItem('gw_save_interval')||300),saveBusy=false,saveQueued=false,authReady=false;
@@ -576,6 +576,7 @@ const catalogGames=[
 {n:'Cookie Clicker',e:'🍪',c:'casual',d:'Speel de officiële Cookie Clicker van Orteil rechtstreeks in het spelvenster.',u:'https://orteil.dashnet.org/cookieclicker/',p:'https://orteil.dashnet.org/cookieclicker/',by:'Orteil · DashNet (officieel)'},
 {n:'Geometry Dash',e:'🔷',c:'arcade',d:'Geometry Dash Webport 2.2091, een onafhankelijke browserport.',u:'https://gd-webport.pages.dev/',p:'https://gd-webport.pages.dev/',by:'Geometry Dash Webport · fanproject'},
 {n:'PolyTrack',e:'🏁',c:'racing',d:'Officiële PolyTrack van Kodub. Race over 3D-parcoursen, verbeter je tijden en maak je eigen tracks. Geen externe fansite met reclameblokken.',u:'https://cdn.thepolytrack.com/polytrack/0.6.3/index.html',p:'https://www.kodub.com/apps/polytrack',by:'Kodub · officiële versie'},
+{n:'Snake Arena',e:'🐍',c:'arcade',d:'Speel live tegen echte spelers! Verzamel appels, groei, vermijd andere slangen en laat bij uitschakeling mega-appels achter die 3 keer zoveel punten geven.',u:'/snake-arena/index.html',p:'/snake-arena/index.html',by:'Gaming Wabskie · online multiplayer'},
 {n:'Snake',e:'🐍',c:'arcade',d:'De klassieke Snake: verzamel appels, groei langer en probeer je eigen record te verbreken. Werkt met toetsenbord en aanraakknoppen.',u:'/snake/index.html',p:'/snake/index.html',by:'Gaming Wabskie · eigen HTML5-versie'},
 {n:'Tetris',e:'🧱',c:'puzzle',d:'Maak volledige rijen met vallende blokken.',u:'https://playbolt.app/play/tetris/',p:'https://playbolt.app/',by:'PlayBolt'},
 {n:'Breakout',e:'🏓',c:'arcade',d:'Stuiter de bal en breek alle blokken.',u:'https://playbolt.app/play/breakout/',p:'https://playbolt.app/',by:'PlayBolt'},
