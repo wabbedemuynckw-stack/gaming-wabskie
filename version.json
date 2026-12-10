@@ -1,12 +1,12 @@
 {
-  "version": "3.11.59",
-  "title": "Unblocked School Games 3.11.59",
-  "description": "Drive Mad is terug in de gamecatalogus met de officiële Fancade-gamepagina.",
+  "version": "3.11.60",
+  "title": "Unblocked School Games 3.11.60",
+  "description": "Automatisch updaten kan nu ook na 1 of 5 seconden.",
   "date": "2026-12-10",
   "changelog": [
-    "Drive Mad van Martin Magni is terug in de gamecatalogus onder Racen & actie.",
-    "De game opent via de officiële Fancade-gamepagina; de makerlink verwijst naar drivemad.com.",
-    "Rocket League en Geometry Dash blijven op hun huidige ingestelde websites."
+    "Bij automatisch installeren kun je nu kiezen voor 1 seconde of 5 seconden na de updatemelding.",
+    "De bestaande keuzes van 1 tot 60 minuten blijven beschikbaar.",
+    "De standaardinstelling voor nieuwe accounts blijft 5 minuten."
   ],
   "force_update": false
 }
