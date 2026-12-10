@@ -192,9 +192,9 @@ UI.initUI({
   inventory,
   worldPack: WORLD_PACK,
   renderItemIcon,
-  onCraft(grid) { return matchRecipe(grid); },   // ui.js expects { result:{id,count} } | null
+  onCraft(grid) { return matchRecipe(grid, WORLD_PACK); },   // ui.js expects { result:{id,count} } | null
   takeCraftResult(grid) {
-    const r = matchRecipe(grid);
+    const r = matchRecipe(grid, WORLD_PACK);
     if (!r) return;
     // Give result to cursor (merge if same), then consume one per occupied cell.
     const res = r.result;
