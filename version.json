@@ -1,12 +1,12 @@
 {
-  "version": "3.11.69",
-  "title": "Unblocked School Games 3.11.69",
-  "description": "Drive Mad gebruikt nu de officiële Fancade-game in de website.",
+  "version": "3.11.70",
+  "title": "Unblocked School Games 3.11.70",
+  "description": "Snake Arena: pas je instellingen aan in het menu wanneer je uitgeschakeld bent.",
   "date": "2026-12-10",
   "changelog": [
-    "Drive Mad laadt nu via de officiële Fancade-game in het spelvenster op de website.",
-    "De besturingstekst is aangepast aan de originele Drive Mad-besturing.",
-    "Snake Arena staat in het spellenoverzicht en blijft speelbaar via de eigen spelpagina."
+    "Tijdens het spelen zijn de instellingen verborgen.",
+    "Na uitschakeling kom je terug in het menu en kun je je spelersnaam, speelveld en slangkleur aanpassen.",
+    "Je nieuwe slangkleur en spelersnaam gelden vanaf je volgende ronde."
   ],
   "force_update": false
 }
