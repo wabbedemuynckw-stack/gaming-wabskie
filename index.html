@@ -271,7 +271,7 @@ async function deletePlayerMessage(id){if(!confirm('Dit privébericht verwijdere
 
 
 
-const APP_VERSION='3.11.43';;;
+const APP_VERSION='3.11.44';;;
 const SUPABASE_URL='https://gzwaqydfrfipuwnprcxa.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_cvNTIZGarxLDUYXkBIOboA_PnJy8wJN';
 let supabaseClient=null,currentUser=null,gwChatUsername=null,saveTimer=null,saveIntervalSeconds=Number(localStorage.getItem('gw_save_interval')||300),saveBusy=false,saveQueued=false,authReady=false;
@@ -652,7 +652,7 @@ let activeGameCategory='all',gameSearchQuery='';
 function renderGameCatalog(){
  const grid=document.getElementById('popularGamesGrid');
  grid.innerHTML=catalogGames.map((g,i)=>'<article class="card" data-category="'+g.c+'" data-pc-only="'+(g.pcOnly?'true':'false')+'" data-search="'+(g.n+' '+g.d+' '+g.c).toLowerCase().replace(/&/g,'&amp;')+'"><div class="cover">'+g.e+'</div><div class="tag">'+(g.pcOnly?'ALLEEN PC':(g.ext?'SPELEN IN UNBLOCKED SCHOOL GAMES':'EMBEDBAAR · '+g.c.toUpperCase()))+'</div><h3>'+g.n+'</h3><p>'+g.d+'</p><button class="action" type="button" data-play-index="'+i+'">'+(g.officialPc?'Open officiële gamepagina →':'Spelen →')+'</button></article>').join('');
- grid.querySelectorAll('[data-play-index]').forEach(button=>button.addEventListener('click',()=>{const g=catalogGames[Number(button.dataset.playIndex)];if(g)openGame(g.u,g.n,g.p,g.by)}));
+ grid.querySelectorAll('[data-play-index]').forEach(button=>button.addEventListener('click',()=>{const g=catalogGames[Number(button.dataset.playIndex)];if(g){if(g.n==='Minecraft'){window.location.href='/voxelheim/index.html';return}openGame(g.u,g.n,g.p,g.by)}}));
  addGameInfoButtons();
  applyCatalogFilters();
 }
