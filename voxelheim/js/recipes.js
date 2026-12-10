@@ -226,7 +226,7 @@ for (const p of PLANKS) {
 }
 recipes.push(shaped([[B.GLOWSTONE], [B.OAK_PLANKS]], { id: B.FURNITURE_LAMP, count: 1 }));
 recipes.push(shaped([[B.STONE_BRICKS, B.STONE_BRICKS], [B.STONE_BRICKS, B.STONE_BRICKS]], { id: B.SECURITY_REINFORCED, count: 4 }));
-recipes.push(shaped([[I.IRON_INGOT, I.REDSTONE_ORE, I.IRON_INGOT], [null, B.GLASS, null]], { id: B.SECURITY_CAMERA, count: 1 }));
+recipes.push(shaped([[I.IRON_INGOT, B.REDSTONE_ORE, I.IRON_INGOT], [null, B.GLASS, null]], { id: B.SECURITY_CAMERA, count: 1 }));
 recipes.push(shaped([[I.IRON_INGOT, I.IRON_INGOT, I.IRON_INGOT], [null, B.REDSTONE_ORE, null]], { id: B.SECURITY_KEYPAD, count: 1 }));
 
 // --- Bookshelf: planks / book / planks (mixed plank types allowed) --------
