@@ -8,7 +8,7 @@
        HTTP response headers via the sibling `_headers` file (frame-ancestors /
        X-Frame-Options: DENY). Configure the same headers on any host that does not
        read `_headers`. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' wss://gaming-wabskie-api.onrender.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'" />
   <meta name="referrer" content="no-referrer" />
   <title>VoxelCraft — Gaming Wabskie</title>
   <link rel="stylesheet" href="css/style.css" />
@@ -47,6 +47,15 @@
           <label for="saved-world-select">Bestaande wereld openen</label>
           <select id="saved-world-select"></select>
           <button id="btn-open-world" type="button">Geselecteerde wereld openen</button>
+          <div id="mp-controls" style="margin-top:18px;padding:14px;border:1px solid #38bdf8;border-radius:12px;background:#0b1c2b">
+            <strong style="display:block;margin-bottom:8px">🌐 Online multiplayer · maximaal 8 spelers</strong>
+            <button id="mp-create" type="button">Mijn wereld delen</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <input id="mp-room-input" maxlength="6" autocomplete="off" placeholder="WERELDCODE" aria-label="Wereldcode van je vriend" style="min-width:0;flex:1;padding:10px;border-radius:8px;border:1px solid #64748b;background:#07111d;color:white;text-transform:uppercase">
+              <button id="mp-join" type="button">Wereld joinen</button>
+            </div>
+            <small id="mp-status" style="display:block;margin-top:8px;color:#bae6fd">Open eerst je wereld en druk op Esc om die te delen. Je vriend kan de code hier invullen.</small>
+          </div>
         </div>
         <p class="boot-hint">Kies hierboven je wereldtype om te beginnen.</p>
         <ul>
