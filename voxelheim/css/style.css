@@ -608,3 +608,73 @@ canvas.item-icon {
   #boot-overlay .world-pack-picker { width: 100%; }
   #boot-overlay .boot-controls ul { font-size: 11px; line-height: 1.55; }
 }
+
+
+/* 3.11.39: maak de wereldkeuze extra duidelijk, vooral op telefoons. */
+#boot-overlay { padding: 16px; }
+#boot-overlay .boot-card {
+  width: min(560px, 100%);
+  max-width: 560px;
+  padding: 24px clamp(16px, 5vw, 36px);
+}
+#boot-overlay .world-pack-picker {
+  width: 100%;
+  max-width: 440px;
+  gap: 10px;
+  margin: 18px auto;
+  padding: 18px;
+  border: 2px solid #ffe873;
+  background: rgba(0,0,0,.62);
+}
+#boot-overlay .world-pack-title {
+  color: #7fd858;
+  font-size: 19px;
+  text-align: center;
+}
+#boot-overlay .world-pack-picker label {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+#boot-overlay .world-pack-picker select {
+  min-height: 52px;
+  padding: 10px 12px;
+  color: #fff;
+  background: #202b40;
+  border: 2px solid #ffe873;
+  border-radius: 6px;
+  font-size: 15px;
+  white-space: normal;
+}
+#boot-overlay .world-pack-picker button {
+  min-height: 52px;
+  border: 2px solid #b7f59a;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 900;
+}
+#boot-overlay .world-pack-help {
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.5;
+}
+#boot-overlay .boot-hint {
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (max-width: 680px) {
+  #boot-overlay { align-items: flex-start; padding: 10px; }
+  #boot-overlay .boot-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100dvh - 20px);
+    margin: auto;
+    padding: 18px 14px;
+  }
+  #boot-overlay .world-pack-picker { padding: 14px 12px; margin: 12px auto; }
+  #boot-overlay .world-pack-title { font-size: 18px; }
+  #boot-overlay .world-pack-picker label { font-size: 14px; }
+  #boot-overlay .world-pack-picker select,
+  #boot-overlay .world-pack-picker button { min-height: 50px; font-size: 14px; }
+}
