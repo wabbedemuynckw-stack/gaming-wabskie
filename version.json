@@ -1,12 +1,13 @@
 {
-  "version": "3.11.49",
-  "title": "Unblocked School Games 3.11.49",
-  "description": "Geometry Dash gebruikt nu Web Dashers als nieuwe browserbron.",
+  "version": "3.11.50",
+  "title": "Unblocked School Games 3.11.50",
+  "description": "Geometry Dash en RocketGoal openen nu rechtstreeks in een nieuw tabblad.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash schakelt over naar de Web Dashers-browserdemo.",
-    "De knop om Geometry Dash rechtstreeks in een nieuw tabblad te openen blijft zichtbaar als het ingebedde venster niet werkt.",
-    "Versiecontrole en getoonde versienummers bijgewerkt naar 3.11.49."
+    "Geometry Dash gebruikt nu de alternatieve Geometry Dash Web-browserport.",
+    "Rocket League-tegel verwijst nu naar RocketGoal, een browsergame als alternatief voor Rocket League.",
+    "Beide games openen rechtstreeks in een nieuw tabblad om problemen met ingesloten vensters te vermijden.",
+    "Versienummers bijgewerkt naar 3.11.50."
   ],
   "force_update": false
 }
