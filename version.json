@@ -1,12 +1,11 @@
 {
-  "version": "3.11.63",
-  "title": "Unblocked School Games 3.11.63",
-  "description": "Drive Mad rechtstreeks insluiten en automatisch starten.",
+  "version": "3.11.64",
+  "title": "Unblocked School Games 3.11.64",
+  "description": "Drive Mad gebruikt nu de alternatieve PEXY-browserpagina.",
   "date": "2026-12-10",
   "changelog": [
-    "Drive Mad krijgt een eigen laadroute in het ingebouwde spelvenster.",
-    "Drive Mad start automatisch via de officiële Fancade-webparameter istart=1.",
-    "Rocket League en Geometry Dash blijven ongewijzigd."
+    "Drive Mad vervangen door de alternatieve PEXY-browserpagina in het spelvenster.",
+    "Rocket League en Geometry Dash ongewijzigd gelaten."
   ],
   "force_update": false
 }
