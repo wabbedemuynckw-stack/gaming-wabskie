@@ -26,7 +26,19 @@ import { foodValue } from './items.js';
 import { Save } from './save.js';
 import * as UI from './ui.js';
 
-const SEED = 20260705;
+const DEFAULT_SEED = 20260705;
+const WORLD_SEED_KEY = 'gaming-wabskie-voxel-active-seed-v1';
+const WORLD_PACK_KEY = 'gaming-wabskie-voxel-active-pack-v1';
+const VALID_PACKS = ['standard', 'furniture', 'security'];
+let SEED = DEFAULT_SEED;
+let WORLD_PACK = 'standard';
+try {
+  const savedSeed = Number(localStorage.getItem(WORLD_SEED_KEY));
+  if (Number.isSafeInteger(savedSeed) && savedSeed > 0 && savedSeed <= 0x7fffffff) SEED = savedSeed;
+  const savedPack = localStorage.getItem(WORLD_PACK_KEY);
+  if (VALID_PACKS.includes(savedPack)) WORLD_PACK = savedPack;
+} catch {}
+
 const ACHIEVEMENT_KEY = 'gaming-wabskie-voxel-achievements-v1';
 const ACHIEVEMENT_NAMES = {
   firstBlock: 'Eerste blok gehakt',
@@ -178,6 +190,7 @@ for (const id of Object.values(I)) { try { renderItemIcon(id); } catch {} }
 // ---- UI wiring -------------------------------------------------------------
 UI.initUI({
   inventory,
+  worldPack: WORLD_PACK,
   renderItemIcon,
   onCraft(grid) { return matchRecipe(grid); },   // ui.js expects { result:{id,count} } | null
   takeCraftResult(grid) {
@@ -242,6 +255,28 @@ let paused = false;
 
 document.getElementById('btn-resume').addEventListener('click', (e) => { e.stopPropagation(); canvas.requestPointerLock(); });
 document.getElementById('btn-save').addEventListener('click', (e) => { e.stopPropagation(); saveGame(true); });
+const packSelect = document.getElementById('world-pack-select');
+const newWorldBtn = document.getElementById('btn-new-world');
+if (packSelect) packSelect.value = WORLD_PACK;
+if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
+  e.stopPropagation();
+  const chosenPack = VALID_PACKS.includes(packSelect?.value) ? packSelect.value : 'standard';
+  newWorldBtn.disabled = true;
+  newWorldBtn.textContent = 'Wereld wordt voorbereid…';
+  try {
+    await saveGame(false);
+    const nextSeed = (Math.floor(Math.random() * 0x7ffffffe) + 1);
+    localStorage.setItem(WORLD_SEED_KEY, String(nextSeed));
+    localStorage.setItem(WORLD_PACK_KEY, chosenPack);
+    location.reload();
+  } catch (err) {
+    console.warn('new world failed', err);
+    newWorldBtn.disabled = false;
+    newWorldBtn.textContent = 'Nieuwe wereld maken';
+    UI.showToast('Nieuwe wereld kon niet worden gestart.');
+  }
+});
+
 // Clicking the overlay (not a button) starts/resumes play by grabbing the pointer.
 bootOverlay.addEventListener('click', () => { if (started) canvas.requestPointerLock(); });
 
