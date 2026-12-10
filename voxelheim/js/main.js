@@ -31,7 +31,7 @@ const WORLD_SEED_KEY = 'gaming-wabskie-voxel-active-seed-v1';
 const WORLD_PACK_KEY = 'gaming-wabskie-voxel-active-pack-v1';
 const WORLD_LIST_KEY = 'gaming-wabskie-voxel-world-list-v1';
 const START_WORLD_KEY = 'gaming-wabskie-voxel-start-after-selection-v1';
-const VALID_PACKS = ['standard', 'furniture', 'security'];
+const VALID_PACKS = ['standard', 'furniture', 'security', 'both'];
 let SEED = DEFAULT_SEED;
 let WORLD_PACK = 'standard';
 try {
@@ -41,7 +41,7 @@ try {
   if (VALID_PACKS.includes(savedPack)) WORLD_PACK = savedPack;
 } catch {}
 let SAVED_WORLDS = [];
-const PACK_LABELS = { standard: 'Standaard', furniture: 'Meubels', security: 'Beveiliging' };
+const PACK_LABELS = { standard: 'Standaard', furniture: 'Meubels', security: 'Beveiliging', both: 'Meubels + Security' };
 try {
   const rawWorlds = JSON.parse(localStorage.getItem(WORLD_LIST_KEY) || '[]');
   if (Array.isArray(rawWorlds)) SAVED_WORLDS = rawWorlds.filter(w =>
