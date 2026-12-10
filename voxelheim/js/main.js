@@ -29,6 +29,7 @@ import * as UI from './ui.js';
 const DEFAULT_SEED = 20260705;
 const WORLD_SEED_KEY = 'gaming-wabskie-voxel-active-seed-v1';
 const WORLD_PACK_KEY = 'gaming-wabskie-voxel-active-pack-v1';
+const WORLD_LIST_KEY = 'gaming-wabskie-voxel-world-list-v1';
 const VALID_PACKS = ['standard', 'furniture', 'security'];
 let SEED = DEFAULT_SEED;
 let WORLD_PACK = 'standard';
@@ -37,6 +38,19 @@ try {
   if (Number.isSafeInteger(savedSeed) && savedSeed > 0 && savedSeed <= 0x7fffffff) SEED = savedSeed;
   const savedPack = localStorage.getItem(WORLD_PACK_KEY);
   if (VALID_PACKS.includes(savedPack)) WORLD_PACK = savedPack;
+} catch {}
+let SAVED_WORLDS = [];
+const PACK_LABELS = { standard: 'Standaard', furniture: 'Meubels', security: 'Beveiliging' };
+try {
+  const rawWorlds = JSON.parse(localStorage.getItem(WORLD_LIST_KEY) || '[]');
+  if (Array.isArray(rawWorlds)) SAVED_WORLDS = rawWorlds.filter(w =>
+    w && Number.isSafeInteger(w.seed) && w.seed > 0 && w.seed <= 0x7fffffff &&
+    VALID_PACKS.includes(w.pack) && typeof w.name === 'string'
+  ).slice(0, 30);
+  if (!SAVED_WORLDS.some(w => w.seed === SEED)) {
+    SAVED_WORLDS.unshift({ seed: SEED, pack: WORLD_PACK, name: SEED === DEFAULT_SEED ? 'Mijn eerste wereld' : 'Mijn wereld' });
+  }
+  localStorage.setItem(WORLD_LIST_KEY, JSON.stringify(SAVED_WORLDS));
 } catch {}
 
 const ACHIEVEMENT_KEY = 'gaming-wabskie-voxel-achievements-v1';
@@ -257,6 +271,37 @@ document.getElementById('btn-resume').addEventListener('click', (e) => { e.stopP
 document.getElementById('btn-save').addEventListener('click', (e) => { e.stopPropagation(); saveGame(true); });
 const packSelect = document.getElementById('world-pack-select');
 const newWorldBtn = document.getElementById('btn-new-world');
+const savedWorldSelect = document.getElementById('saved-world-select');
+const openWorldBtn = document.getElementById('btn-open-world');
+function refreshSavedWorldSelect() {
+  if (!savedWorldSelect) return;
+  savedWorldSelect.innerHTML = '';
+  for (const w of SAVED_WORLDS) {
+    const option = document.createElement('option');
+    option.value = String(w.seed);
+    option.textContent = w.name + ' · ' + (PACK_LABELS[w.pack] || 'Standaard');
+    savedWorldSelect.appendChild(option);
+  }
+  savedWorldSelect.value = String(SEED);
+}
+refreshSavedWorldSelect();
+if (savedWorldSelect) { savedWorldSelect.addEventListener('click', e => e.stopPropagation()); savedWorldSelect.addEventListener('mousedown', e => e.stopPropagation()); }
+if (openWorldBtn) openWorldBtn.addEventListener('click', async (e) => {
+  e.stopPropagation();
+  const target = SAVED_WORLDS.find(w => String(w.seed) === savedWorldSelect?.value);
+  if (!target || target.seed === SEED) { UI.showToast('Deze wereld is al geopend.'); return; }
+  openWorldBtn.disabled = true;
+  try {
+    if (!await saveGame(false)) throw new Error('Current world could not be saved');
+    localStorage.setItem(WORLD_SEED_KEY, String(target.seed));
+    localStorage.setItem(WORLD_PACK_KEY, target.pack);
+    location.reload();
+  } catch (err) {
+    console.warn('world switch failed', err);
+    openWorldBtn.disabled = false;
+    UI.showToast('Wereld wisselen is mislukt; je huidige wereld blijft open.');
+  }
+});
 if (packSelect) { packSelect.value = WORLD_PACK; packSelect.addEventListener('click', (e) => e.stopPropagation()); packSelect.addEventListener('mousedown', (e) => e.stopPropagation()); }
 if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
   e.stopPropagation();
@@ -267,6 +312,11 @@ if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
     const savedOk = await saveGame(false);
     if (!savedOk) throw new Error('Current world could not be saved');
     const nextSeed = (Math.floor(Math.random() * 0x7ffffffe) + 1);
+    const packLabel = PACK_LABELS[chosenPack] || 'Standaard';
+    const count = SAVED_WORLDS.filter(w => w.pack === chosenPack).length + 1;
+    SAVED_WORLDS.unshift({ seed: nextSeed, pack: chosenPack, name: packLabel + ' wereld ' + count });
+    SAVED_WORLDS = SAVED_WORLDS.slice(0, 30);
+    localStorage.setItem(WORLD_LIST_KEY, JSON.stringify(SAVED_WORLDS));
     localStorage.setItem(WORLD_SEED_KEY, String(nextSeed));
     localStorage.setItem(WORLD_PACK_KEY, chosenPack);
     location.reload();
