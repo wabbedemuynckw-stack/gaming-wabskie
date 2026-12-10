@@ -1,13 +1,13 @@
 {
-  "version": "3.11.36",
-  "title": "Unblocked School Games 3.11.36",
-  "description": "Voxelheim Classic heeft nu één wereldkeuze met zowel de meubel- als beveiligingsuitbreiding. Skyloam blijft ongewijzigd.",
+  "version": "3.11.37",
+  "title": "Unblocked School Games 3.11.37",
+  "description": "Rocket League-tegel vervangen door Wonky League, een browsergame voor 3D-auto-voetbal met touchscreen, AI en online duels.",
   "date": "2026-12-10",
   "changelog": [
-    "Voxelheim Classic: kies bij een nieuwe wereld voor Meubels + Security om beide uitbreidingen samen te gebruiken.",
-    "Alle bestaande werelden en de aparte meubel- en beveiligingswerelden blijven behouden.",
-    "Meubel- en beveiligingsblokken zijn in de gecombineerde wereld beschikbaar in Creative en via crafting.",
-    "Skyloam blijft ongewijzigd; de uitbreidingen zijn niet in de externe Skyloam-game ingebouwd."
+    "Rocket League-tegel opent nu Wonky League met 3D-auto-voetbal, boost, springen, flips en zes stadions.",
+    "Wonky League biedt solo-AI, lokale duels en online peer-to-peer duels via een kamercode.",
+    "Touchscreen- en controllerbediening worden ondersteund; sommige mobiele netwerken kunnen online peer-to-peer verbindingen blokkeren.",
+    "De oude siteversie en eerdere Rocket League-keuze blijven via het websitearchief beschikbaar."
   ],
   "force_update": false
 }
