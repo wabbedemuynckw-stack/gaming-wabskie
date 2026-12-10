@@ -1,12 +1,12 @@
 {
-  "version": "3.11.47",
-  "title": "Unblocked School Games 3.11.47",
-  "description": "Minecraft: knop Nieuwe wereld maken hersteld.",
+  "version": "3.11.48",
+  "title": "Unblocked School Games 3.11.48",
+  "description": "Betere Minecraft: voedsel krijgen van dieren hersteld.",
   "date": "2026-12-10",
   "changelog": [
-    "Nieuwe Minecraft-werelden starten nu ook als het opslaan van de vorige wereld mislukt.",
-    "De gekozen uitbreiding wordt bewaard en de nieuwe wereld wordt direct geladen.",
-    "Voxelheim-scriptcache vernieuwd."
+    "Vlees van varkens, koeien en kippen wordt direct aan de inventaris toegevoegd bij het verslaan van het dier.",
+    "Schapen geven nu ook rauw schapenvlees.",
+    "Als de inventaris vol is, blijft het vlees als voorwerp op de grond liggen."
   ],
   "force_update": false
 }
