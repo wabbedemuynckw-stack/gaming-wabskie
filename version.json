@@ -1,7 +1,7 @@
 {
   "version": "3.11.26",
   "title": "Unblocked School Games 3.11.26",
-  "description": "Rocket Derby 3D vervangt Rocket Arena.",
+  "description": "Rocket Derby 3D als externe browsergame toegevoegd.",
   "date": "2026-12-10",
   "changelog": [
     "Voxelheim heeft nu zeldzame dorpen met paden, huizen en waterputten.",
@@ -19,8 +19,9 @@
     "Elke nieuwe wereld krijgt een eigen opslag en de bestaande wereld blijft bewaard. De uitbreidingen zijn eigen, vereenvoudigde pakketten en geen officiële Minecraft-mods.",
     "Je kunt meerdere werelden bewaren en via het wereldmenu later opnieuw openen; elke wereld behoudt zijn eigen uitbreiding en voortgang.",
     "De beveiligingscamera en het toetsenpaneel zijn voorlopig plaatsbare bouwblokken; camerabewaking en echte deurcodes werken nog niet. De meubelblokken zijn voorlopig eenvoudige blokmodellen.",
-    "Rocket Arena vervangen door lokaal geïntegreerde Rocket Derby 3D: 3D-stadion, bots, vrij spelen, garage, boost, sprongen, flips en online kamers via deelcode.",
-    "Rocket Derby 3D wordt in de eigen website gehost; de spelcode en externe bibliotheken laden in het spelvenster."
+    "Rocket Arena vervangen door Rocket Derby 3D als externe browsergame; de originele spelbestanden blijven bij de maker.",
+    "Rocket Derby 3D wordt in de eigen website gehost; de spelcode en externe bibliotheken laden in het spelvenster.",
+    "De spelpagina opent Rocket Derby 3D in het spelvenster en biedt een rechtstreekse link als insluiten door de externe website niet wordt toegestaan."
   ],
   "force_update": true
 }
