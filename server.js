@@ -43,6 +43,7 @@ async function initDb(){
       UNIQUE(user_id,game_id)
     );
     CREATE INDEX IF NOT EXISTS game_scores_game_score ON game_scores(game_id,score DESC);
+    CREATE TABLE IF NOT EXISTS game_play_stats(game_id text PRIMARY KEY,play_count bigint NOT NULL DEFAULT 0,updated_at timestamptz NOT NULL DEFAULT now());
     CREATE TABLE IF NOT EXISTS player_presence(user_id text PRIMARY KEY,total_seconds bigint NOT NULL DEFAULT 0 CHECK(total_seconds>=0),last_seen timestamptz NOT NULL DEFAULT now());
     ALTER TABLE player_presence DROP CONSTRAINT IF EXISTS player_presence_user_id_fkey;
     CREATE INDEX IF NOT EXISTS player_presence_last_seen ON player_presence(last_seen DESC);
@@ -154,6 +155,8 @@ app.get('/api/version-access/verify',(req,res)=>{
   res.json({valid:verifyVersionToken(token)});
 });
 
+app.get('/api/game-plays',async(req,res)=>{try{const q=await pool.query('SELECT game_id,play_count::text FROM game_play_stats ORDER BY play_count DESC,updated_at DESC LIMIT 100');res.set('Cache-Control','no-store');res.json({rows:q.rows})}catch(e){console.error('Game popularity',e);res.status(503).json({error:'Populariteitsgegevens zijn tijdelijk niet beschikbaar.'})}});
+app.post('/api/game-plays/:gameId',async(req,res)=>{const gameId=String(req.params.gameId||'');if(!/^[a-z0-9][a-z0-9-]{0,39}$/.test(gameId))return res.status(400).json({error:'Ongeldige game.'});try{const q=await pool.query('INSERT INTO game_play_stats(game_id,play_count) VALUES($1,1) ON CONFLICT(game_id) DO UPDATE SET play_count=game_play_stats.play_count+1,updated_at=now() RETURNING play_count::text',[gameId]);res.set('Cache-Control','no-store');res.json({ok:true,play_count:q.rows[0].play_count})}catch(e){console.error('Game play count',e);res.status(503).json({error:'Spelstart kon niet worden geregistreerd.'})}});
 function validGame(s){return typeof s==='string' && /^[a-z0-9][a-z0-9-]{0,39}$/.test(s)}
 function validTournamentGame(s){return s==='coin-clicker'||s==='2048'||s==='reaction-clicker'||s==='drive-mad'}
 function adminOnly(req,res,next){
