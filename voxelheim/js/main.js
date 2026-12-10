@@ -307,27 +307,45 @@ if (openWorldBtn) openWorldBtn.addEventListener('click', async (e) => {
 });
 if (packSelect) { packSelect.value = WORLD_PACK; packSelect.addEventListener('click', (e) => e.stopPropagation()); packSelect.addEventListener('mousedown', (e) => e.stopPropagation()); }
 if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
+  e.preventDefault();
   e.stopPropagation();
   const chosenPack = VALID_PACKS.includes(packSelect?.value) ? packSelect.value : 'standard';
   newWorldBtn.disabled = true;
-  newWorldBtn.textContent = 'Wereld wordt voorbereid…';
+  newWorldBtn.textContent = 'Nieuwe wereld wordt gestart…';
+  if (statusEl) {
+    statusEl.style.display = 'block';
+    statusEl.textContent = 'Nieuwe wereld wordt voorbereid…';
+  }
   try {
-    if (started && !await saveGame(false)) throw new Error('Current world could not be saved');
+    // Saving the previous world is best-effort: a save failure must never
+    // prevent the player from creating or opening a fresh world.
+    if (started) {
+      try {
+        const saved = await saveGame(false);
+        if (!saved) console.warn('Previous world could not be saved; continuing with new world.');
+      } catch (saveErr) {
+        console.warn('Previous world save failed; continuing with new world.', saveErr);
+      }
+    }
     const nextSeed = (Math.floor(Math.random() * 0x7ffffffe) + 1);
     const packLabel = PACK_LABELS[chosenPack] || 'Standaard';
     const count = SAVED_WORLDS.filter(w => w.pack === chosenPack).length + 1;
-    SAVED_WORLDS.unshift({ seed: nextSeed, pack: chosenPack, name: packLabel + ' wereld ' + count });
-    SAVED_WORLDS = SAVED_WORLDS.slice(0, 30);
-    localStorage.setItem(WORLD_LIST_KEY, JSON.stringify(SAVED_WORLDS));
+    const nextWorlds = [{ seed: nextSeed, pack: chosenPack, name: packLabel + ' wereld ' + count }, ...SAVED_WORLDS]
+      .filter((w, i, all) => all.findIndex(x => x.seed === w.seed) === i).slice(0, 30);
+    // Persist the selected world before reloading. If browser storage is blocked,
+    // show a useful error rather than silently doing nothing.
+    localStorage.setItem(WORLD_LIST_KEY, JSON.stringify(nextWorlds));
     localStorage.setItem(WORLD_SEED_KEY, String(nextSeed));
     localStorage.setItem(WORLD_PACK_KEY, chosenPack);
     sessionStorage.setItem(START_WORLD_KEY, '1');
-    location.reload();
+    newWorldBtn.textContent = 'Wereld wordt geladen…';
+    location.href = location.pathname + '?world=' + nextSeed + '&pack=' + encodeURIComponent(chosenPack);
   } catch (err) {
-    console.warn('new world failed', err);
+    console.error('new world failed', err);
     newWorldBtn.disabled = false;
     newWorldBtn.textContent = 'Nieuwe wereld maken';
-    UI.showToast('Nieuwe wereld kon niet worden gestart.');
+    if (statusEl) statusEl.textContent = 'Nieuwe wereld kon niet worden opgeslagen. Controleer of lokale websitegegevens/cookies zijn toegestaan en probeer opnieuw.';
+    UI.showToast('Nieuwe wereld starten is mislukt. Je huidige wereld is niet verwijderd.');
   }
 });
 
