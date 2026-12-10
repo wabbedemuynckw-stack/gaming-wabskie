@@ -1,15 +1,15 @@
 {
-  "version": "3.11.72",
-  "title": "Unblocked School Games 3.11.72",
-  "description": "Snake Arena krijgt een complete neon make-over, eenvoudigere besturing, power-ups, meer appels en 5× gouden appels. Fullscreen voor games verbeterd.",
+  "version": "3.11.73",
+  "title": "Unblocked School Games 3.11.73",
+  "description": "Automatisch updaten start standaard na 1 minuut, updates wachten tot je game gesloten is, populaire games en tabletmodus toegevoegd. Nieuwe bronnen voor Cookie Clicker en Drive Mad.",
   "date": "2026-12-10",
   "changelog": [
-    "Snake Arena heeft een compleet nieuw fullscreen menu en een moderne neon-gameinterface.",
-    "Je spelersnaam wordt automatisch overgenomen van je Unblocked School Games-account.",
-    "Vereenvoudigde besturing: muis of vinger volgen, plus WASD en pijltjestoetsen.",
-    "Nieuwe power-ups: snelheidsboost (5 seconden) en appelmagneet (8 seconden).",
-    "Veel meer appels op de kaart. Gouden appels en mega-appels leveren nu 50 punten op: 5× een gewone appel.",
-    "Volledig scherm vult nu het volledige browservenster."
+    "Nieuwe spelers krijgen automatisch updaten standaard na 1 minuut.",
+    "Zonder eigenaarcode is de maximale automatische wachttijd 10 minuten; met code 546810 zijn ook 15, 30 en 60 minuten beschikbaar.",
+    "Automatische updates wachten totdat je het openstaande spel afsluit.",
+    "De 4 meest gespeelde games worden wereldwijd bovenaan getoond op pc/laptop en tablet.",
+    "Tablet wordt nu als apart apparaattype gedetecteerd.",
+    "Cookie Clicker en Drive Mad gebruiken nieuwe insluitbronnen."
   ],
   "force_update": false
 }
