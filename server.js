@@ -548,16 +548,40 @@ minecraftWss.on('connection', (ws) => {
   ws.on('close', () => removeMinecraftPeer(ws));
   ws.on('error', () => removeMinecraftPeer(ws));
 });
+
+// ---- Snake Arena: public real-time multiplayer -----------------------------
+const snakeArenaWss = new WebSocketServer({ noServer:true, maxPayload:2048 });
+const snakeArenaPlayers = new Map(), snakeArenaFood = [];
+const SNAKE_W = 2400, SNAKE_H = 1600;
+const SNAKE_COLORS = ['#52e39b','#54c7ff','#ff9d55','#d78cff','#ffe06b','#ff6f91','#7ce0d4','#a8a0ff'];
+function snakeRand(min,max){return min+Math.random()*(max-min)}
+function snakeFood(kind='normal',x=snakeRand(30,SNAKE_W-30),y=snakeRand(30,SNAKE_H-30)){return {id:crypto.randomUUID(),x,y,kind,value:kind==='mega'?30:10}}
+function snakeLength(p){let total=0;for(let i=1;i<p.trail.length;i++)total+=Math.hypot(p.trail[i-1].x-p.trail[i].x,p.trail[i-1].y-p.trail[i].y);return total}
+function snakeTrim(p){let total=0;for(let i=1;i<p.trail.length;i++){total+=Math.hypot(p.trail[i-1].x-p.trail[i].x,p.trail[i-1].y-p.trail[i].y);if(total>p.length){p.trail.length=i+1;break}}}
+function snakeDrop(p){const count=Math.min(60,Math.max(2,Math.floor(snakeLength(p)/45)));for(let i=0;i<count;i++){const at=p.trail[Math.min(p.trail.length-1,Math.floor(i*(p.trail.length-1)/Math.max(1,count-1)))];if(at)snakeArenaFood.push(snakeFood('mega',at.x,at.y))}p.dropped=count}
+function snakeRespawn(p){p.x=snakeRand(180,SNAKE_W-180);p.y=snakeRand(180,SNAKE_H-180);p.angle=snakeRand(-Math.PI,Math.PI);p.length=95;p.score=0;p.alive=true;p.dropped=0;p.trail=[];for(let i=0;i<18;i++)p.trail.push({x:p.x-Math.cos(p.angle)*i*5,y:p.y-Math.sin(p.angle)*i*5})}
+function snakeSend(ws,data){if(ws.readyState===WebSocket.OPEN)ws.send(JSON.stringify(data))}
+function snakeSnapshot(){const snakes=[...snakeArenaPlayers.values()].map(p=>({id:p.id,name:p.name,color:p.color,x:p.x,y:p.y,angle:p.angle,alive:p.alive,score:p.score,length:Math.round(p.length/10),dropped:p.dropped,trail:p.trail.filter((_,i)=>i%2===0)}));return {type:'state',width:SNAKE_W,height:SNAKE_H,players:[...snakeArenaPlayers.values()].filter(p=>p.alive).length,snakes,food:snakeArenaFood.slice(0,180)}}
+function snakeRemove(ws){snakeArenaPlayers.delete(ws);ws.snakePlayer=null}
+snakeArenaWss.on('connection',ws=>{ws.on('message',raw=>{let msg;try{msg=JSON.parse(raw.toString())}catch{return snakeSend(ws,{type:'error',message:'Ongeldig spelbericht.'})}if(!msg||typeof msg.type!=='string')return;
+if(msg.type==='join'){if(ws.snakePlayer)return;if([...snakeArenaPlayers.values()].filter(p=>p.alive).length>=40)return snakeSend(ws,{type:'error',message:'De arena zit vol. Probeer straks opnieuw.'});const name=String(msg.name||'Speler').replace(/[<>&"']/g,'').trim().slice(0,16)||'Speler';const p={id:crypto.randomUUID(),name,color:SNAKE_COLORS[crypto.randomInt(SNAKE_COLORS.length)],score:0,length:95,alive:true,dropped:0,trail:[],x:0,y:0,angle:0};snakeRespawn(p);snakeArenaPlayers.set(ws,p);ws.snakePlayer=p;return snakeSend(ws,{type:'joined',id:p.id})}
+const p=ws.snakePlayer;if(!p)return;if(msg.type==='steer'&&p.alive&&typeof msg.angle==='number'&&Number.isFinite(msg.angle))p.targetAngle=msg.angle;if(msg.type==='respawn'&&!p.alive)snakeRespawn(p)});ws.on('close',()=>snakeRemove(ws));ws.on('error',()=>snakeRemove(ws))});
+for(let i=0;i<80;i++)snakeArenaFood.push(snakeFood());
+let snakeArenaTick=0;
+setInterval(()=>{for(const p of snakeArenaPlayers.values()){if(!p.alive)continue;if(Number.isFinite(p.targetAngle)){let diff=Math.atan2(Math.sin(p.targetAngle-p.angle),Math.cos(p.targetAngle-p.angle));diff=Math.max(-.105,Math.min(.105,diff));p.angle+=diff}p.x+=Math.cos(p.angle)*3.5;p.y+=Math.sin(p.angle)*3.5;p.trail.unshift({x:p.x,y:p.y});snakeTrim(p);let hit=p.x<18||p.y<18||p.x>SNAKE_W-18||p.y>SNAKE_H-18;if(!hit){for(let i=12;i<p.trail.length;i+=3)if(Math.hypot(p.x-p.trail[i].x,p.y-p.trail[i].y)<17){hit=true;break}}if(!hit){for(const other of snakeArenaPlayers.values()){if(other===p||!other.alive)continue;for(let i=7;i<other.trail.length;i+=3)if(Math.hypot(p.x-other.trail[i].x,p.y-other.trail[i].y)<18){hit=true;break}if(hit)break}}if(hit){p.alive=false;snakeDrop(p);continue}for(let i=snakeArenaFood.length-1;i>=0;i--){const f=snakeArenaFood[i];if(Math.hypot(p.x-f.x,p.y-f.y)<19){p.score+=f.value;p.length+=f.kind==='mega'?36:18;snakeArenaFood.splice(i,1)}}}
+while(snakeArenaFood.filter(f=>f.kind==='normal').length<80)snakeArenaFood.push(snakeFood());if(snakeArenaFood.length>240)snakeArenaFood.splice(0,snakeArenaFood.length-240);if(++snakeArenaTick%2===0){const state=JSON.stringify(snakeSnapshot());for(const ws of snakeArenaPlayers.keys())if(ws.readyState===WebSocket.OPEN)ws.send(state)}},50);
+
 const port=process.env.PORT||10000;
 const httpServer = http.createServer(app);
 httpServer.on('upgrade', (req, socket, head) => {
   const origin = req.headers.origin || '';
-  if (req.url !== '/minecraft-mp' || !allowedOrigins.has(origin)) {
+  if (!['/minecraft-mp','/snake-arena'].includes(req.url) || !allowedOrigins.has(origin)) {
     socket.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     socket.destroy();
     return;
   }
-  minecraftWss.handleUpgrade(req, socket, head, ws => minecraftWss.emit('connection', ws, req));
+  if(req.url==='/minecraft-mp') minecraftWss.handleUpgrade(req, socket, head, ws => minecraftWss.emit('connection', ws, req));
+  else snakeArenaWss.handleUpgrade(req, socket, head, ws => snakeArenaWss.emit('connection', ws, req));
 });
 initDb().then(()=>httpServer.listen(port,'0.0.0.0',()=>console.log('GAMING WABSKIE API listening on '+port)))
   .catch(e=>{console.error('Database initialization failed',e);process.exit(1)});
