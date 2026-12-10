@@ -1,13 +1,13 @@
 {
-  "version": "3.11.50",
-  "title": "Unblocked School Games 3.11.50",
-  "description": "Geometry Dash en RocketGoal openen nu rechtstreeks in een nieuw tabblad.",
+  "version": "3.11.51",
+  "title": "Unblocked School Games 3.11.51",
+  "description": "Geometry Dash en Rocket League spelen nu rechtstreeks in Gaming Wabskie.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash gebruikt nu de alternatieve Geometry Dash Web-browserport.",
-    "Rocket League-tegel verwijst nu naar RocketGoal, een browsergame als alternatief voor Rocket League.",
-    "Beide games openen rechtstreeks in een nieuw tabblad om problemen met ingesloten vensters te vermijden.",
-    "Versienummers bijgewerkt naar 3.11.50."
+    "Geometry Dash vervangen door een eigen speelbare Geometry Dash-geïnspireerde springgame in het ingebouwde spelvenster.",
+    "Rocket League gebruikt nu de eigen 3D car-soccer-game in het ingebouwde spelvenster.",
+    "Beide spellen blijven op Gaming Wabskie en openen geen andere website of nieuw tabblad.",
+    "Versienummers bijgewerkt naar 3.11.51."
   ],
   "force_update": false
 }
