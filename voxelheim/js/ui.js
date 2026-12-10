@@ -560,8 +560,14 @@ function buildCreativeScreen() {
 
 function buildCreativePaletteContent() {
   creativePalette.innerHTML = '';
+  const pack = ctx.worldPack || 'standard';
   const ids = [
-    ...Object.keys(BLOCKS).map(Number).filter((id) => id !== B.AIR),
+    ...Object.keys(BLOCKS).map(Number).filter((id) => {
+      if (id === B.AIR) return false;
+      if (id >= B.FURNITURE_TABLE && id <= B.FURNITURE_SOFA) return pack === 'furniture';
+      if (id >= B.SECURITY_REINFORCED && id <= B.SECURITY_KEYPAD) return pack === 'security';
+      return true;
+    }),
     ...Object.values(I),
   ];
   for (const id of ids) {
