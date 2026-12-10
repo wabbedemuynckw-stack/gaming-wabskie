@@ -4,7 +4,7 @@ export const CHUNK = 16;          // chunk x/z size
 export const HEIGHT = 128;        // world height
 export const SEA_LEVEL = 48;
 
-export const RENDER_DIST = 8;     // chunks
+export const RENDER_DIST = 4;     // chunks — lighter startup and smoother play on phones
 export const DAY_TICKS = 24000;   // one full day/night cycle
 export const TICKS_PER_SEC = 20;  // MC tick rate (day cycle = 20 real minutes)
 
