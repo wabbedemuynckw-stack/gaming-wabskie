@@ -1,8 +1,8 @@
 {
-  "version": "3.11.24",
-  "title": "Unblocked School Games 3.11.24",
-  "description": "Minecraftwereld uitgebreid met dorpen, handel, dieren, landbouw en prestaties; basketbal en car-soccer vernieuwd.",
-  "date": "2026-12-09",
+  "version": "3.11.25",
+  "title": "Unblocked School Games 3.11.25",
+  "description": "Voxelheim krijgt kiesbare werelduitbreidingen: meubels of beveiliging.",
+  "date": "2026-12-10",
   "changelog": [
     "Voxelheim heeft nu zeldzame dorpen met paden, huizen en waterputten.",
     "Dorpsbewoners kunnen op dorpspaden verschijnen; ruil 3 tarwe voor 1 brood door rechts te klikken.",
@@ -12,7 +12,11 @@
     "Alle biome-namen en spelmenu's zijn naar het Nederlands vertaald.",
     "Basketbal blijft Hoop Duel: 1-tegen-1 tegen een bot of 2 spelers op hetzelfde toestel.",
     "Rocket League-vervanger gewijzigd naar Rocket Arena 3D met 9 auto's, teamgroottes van 1v1 tot 5v5 tegen AI en controllerondersteuning.",
-    "Let op: Voxelheim-werelden en prestaties worden lokaal in de browser opgeslagen; een vriendenlijst en online multiplayer voor deze nieuwe wereld zijn nog niet beschikbaar."
+    "Let op: Voxelheim-werelden en prestaties worden lokaal in de browser opgeslagen; een vriendenlijst en online multiplayer voor deze nieuwe wereld zijn nog niet beschikbaar.",
+    "Bij het maken van een nieuwe Voxelheim-wereld kun je kiezen uit Standaard, Meubeluitbreiding of Beveiligingsuitbreiding.",
+    "Meubeluitbreiding voegt een tafel, stoel, lamp en bank toe; deze zijn beschikbaar in Creative en via crafting.",
+    "Beveiligingsuitbreiding voegt versterkte blokken, een beveiligingscamera en een toetsenpaneel toe; deze zijn beschikbaar in Creative en via crafting.",
+    "Elke nieuwe wereld krijgt een eigen opslag en de bestaande wereld blijft bewaard. De uitbreidingen zijn eigen, vereenvoudigde pakketten en geen officiële Minecraft-mods."
   ],
   "force_update": true
 }
