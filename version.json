@@ -1,14 +1,13 @@
 {
-  "version": "3.11.31",
-  "title": "Unblocked School Games 3.11.31",
-  "description": "Voxelheim terug naar de klassieke spelweergave met meubel- en beveiligingsuitbreiding.",
+  "version": "3.11.32",
+  "title": "Unblocked School Games 3.11.32",
+  "description": "Voxelheim-versiearchief toegevoegd met speelbare klassieke versie 3.11.27.",
   "date": "2026-12-10",
   "changelog": [
-    "Voxelheim teruggezet naar de klassieke blokweergave van versie 3.11.27.",
-    "De klassieke zichtafstand is hersteld; de texturen gebruiken opnieuw de scherpe pixelstijl.",
-    "De meubeluitbreiding en beveiligingsuitbreiding blijven beschikbaar bij het maken van een wereld.",
-    "Het wereldkeuzemenu blijft meteen zichtbaar; een wereld wordt pas gestart nadat je er één kiest.",
-    "Je bestaande werelden en hun opgeslagen voortgang blijven in je browser bewaard."
+    "Nieuw versiearchief voor Voxelheim toegevoegd.",
+    "Speelbare klassieke Voxelheim 3.11.27 beschikbaar, van vóór de visuele stijlkeuze.",
+    "De archiefversie bevat de meubel- en beveiligingsuitbreidingen.",
+    "Archiefwerelden worden apart opgeslagen zodat huidige werelden niet worden overschreven."
   ],
   "force_update": false
 }
