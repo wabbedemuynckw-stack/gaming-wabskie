@@ -257,14 +257,15 @@ document.getElementById('btn-resume').addEventListener('click', (e) => { e.stopP
 document.getElementById('btn-save').addEventListener('click', (e) => { e.stopPropagation(); saveGame(true); });
 const packSelect = document.getElementById('world-pack-select');
 const newWorldBtn = document.getElementById('btn-new-world');
-if (packSelect) packSelect.value = WORLD_PACK;
+if (packSelect) { packSelect.value = WORLD_PACK; packSelect.addEventListener('click', (e) => e.stopPropagation()); packSelect.addEventListener('mousedown', (e) => e.stopPropagation()); }
 if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
   e.stopPropagation();
   const chosenPack = VALID_PACKS.includes(packSelect?.value) ? packSelect.value : 'standard';
   newWorldBtn.disabled = true;
   newWorldBtn.textContent = 'Wereld wordt voorbereid…';
   try {
-    await saveGame(false);
+    const savedOk = await saveGame(false);
+    if (!savedOk) throw new Error('Current world could not be saved');
     const nextSeed = (Math.floor(Math.random() * 0x7ffffffe) + 1);
     localStorage.setItem(WORLD_SEED_KEY, String(nextSeed));
     localStorage.setItem(WORLD_PACK_KEY, chosenPack);
@@ -449,15 +450,15 @@ function gatherState() {
 }
 let saving = false;
 async function saveGame(showToast = true) {
-  if (saving) return;
+  if (saving) return false;
   saving = true;
   let state = null;
-  try { state = gatherState(); await Save.saveWorld(state); if (showToast) UI.showToast('World saved'); }
+  try { state = gatherState(); await Save.saveWorld(state); if (showToast) UI.showToast('Wereld opgeslagen'); return true; }
   catch (e) {
     // The write didn't commit: put the not-yet-persisted chunk keys back so
     // the next save retries them instead of silently dropping the edits.
     if (state) world.restorePendingSave(state._pendingSave);
-    console.warn('save failed', e); if (showToast) UI.showToast('Save failed');
+    console.warn('save failed', e); if (showToast) UI.showToast('Opslaan mislukt'); return false;
   }
   finally { saving = false; }
 }
