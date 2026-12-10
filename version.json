@@ -1,12 +1,12 @@
 {
-  "version": "3.11.48",
-  "title": "Unblocked School Games 3.11.48",
-  "description": "Betere Minecraft: voedsel krijgen van dieren hersteld.",
+  "version": "3.11.49",
+  "title": "Unblocked School Games 3.11.49",
+  "description": "Geometry Dash gebruikt nu Web Dashers als nieuwe browserbron.",
   "date": "2026-12-10",
   "changelog": [
-    "Vlees van varkens, koeien en kippen wordt direct aan de inventaris toegevoegd bij het verslaan van het dier.",
-    "Schapen geven nu ook rauw schapenvlees.",
-    "Als de inventaris vol is, blijft het vlees als voorwerp op de grond liggen."
+    "Geometry Dash schakelt over naar de Web Dashers-browserdemo.",
+    "De knop om Geometry Dash rechtstreeks in een nieuw tabblad te openen blijft zichtbaar als het ingebedde venster niet werkt.",
+    "Versiecontrole en getoonde versienummers bijgewerkt naar 3.11.49."
   ],
   "force_update": false
 }
