@@ -1,7 +1,7 @@
 {
-  "version": "3.11.26",
-  "title": "Unblocked School Games 3.11.26",
-  "description": "Rocket Derby 3D als externe browsergame toegevoegd.",
+  "version": "3.11.27",
+  "title": "Unblocked School Games 3.11.27",
+  "description": "Nieuwe publicatie met de Voxelheim-werelduitbreidingen en Rocket Derby 3D.",
   "date": "2026-12-10",
   "changelog": [
     "Voxelheim heeft nu zeldzame dorpen met paden, huizen en waterputten.",
@@ -11,7 +11,6 @@
     "Prestaties worden lokaal bewaard: eerste blok, erts, dier, ruil en oogst. Druk op H om je prestaties te bekijken.",
     "Alle biome-namen en spelmenu's zijn naar het Nederlands vertaald.",
     "Basketbal blijft Hoop Duel: 1-tegen-1 tegen een bot of 2 spelers op hetzelfde toestel.",
-    "Rocket League-vervanger gewijzigd naar Rocket Arena 3D met 9 auto's, teamgroottes van 1v1 tot 5v5 tegen AI en controllerondersteuning.",
     "Let op: Voxelheim-werelden en prestaties worden lokaal in de browser opgeslagen; een vriendenlijst en online multiplayer voor deze nieuwe wereld zijn nog niet beschikbaar.",
     "Bij het maken van een nieuwe Voxelheim-wereld kun je kiezen uit Standaard, Meubeluitbreiding of Beveiligingsuitbreiding.",
     "Meubeluitbreiding voegt een tafel, stoel, lamp en bank toe; deze zijn beschikbaar in Creative en via crafting.",
@@ -20,8 +19,8 @@
     "Je kunt meerdere werelden bewaren en via het wereldmenu later opnieuw openen; elke wereld behoudt zijn eigen uitbreiding en voortgang.",
     "De beveiligingscamera en het toetsenpaneel zijn voorlopig plaatsbare bouwblokken; camerabewaking en echte deurcodes werken nog niet. De meubelblokken zijn voorlopig eenvoudige blokmodellen.",
     "Rocket Arena vervangen door Rocket Derby 3D als externe browsergame; de originele spelbestanden blijven bij de maker.",
-    "Rocket Derby 3D wordt in de eigen website gehost; de spelcode en externe bibliotheken laden in het spelvenster.",
-    "De spelpagina opent Rocket Derby 3D in het spelvenster en biedt een rechtstreekse link als insluiten door de externe website niet wordt toegestaan."
+    "De spelpagina opent Rocket Derby 3D in het spelvenster en biedt een rechtstreekse link als insluiten door de externe website niet wordt toegestaan.",
+    "Rocket Derby 3D opent de externe 3D-auto-voetbalgame in het spelvenster; als insluiten niet werkt, kun je de game rechtstreeks openen via de aangeboden link."
   ],
   "force_update": true
 }
