@@ -1,9 +1,12 @@
 {
-  "version": "3.11.27",
-  "title": "Unblocked School Games 3.11.27",
-  "description": "Nieuwe publicatie met de Voxelheim-werelduitbreidingen en Rocket Derby 3D.",
+  "version": "3.11.28",
+  "title": "Unblocked School Games 3.11.28",
+  "description": "Voxelheim krijgt een keuze tussen de normale en superrealistische wereldweergave en sneller laden op mobiele toestellen.",
   "date": "2026-12-10",
   "changelog": [
+    "Voxelheim: kies bij het maken van een nieuwe wereld tussen Normaal en Superrealistisch (Minecraft-blokken met zachtere texturen, mipmaps, natuurlijkere filtering en iets verdere zichtbaarheid).",
+    "De gekozen wereldstijl wordt per wereld opgeslagen en blijft behouden wanneer je later tussen werelden wisselt.",
+    "De terreinlaadafstand is verlaagd om het opstarten op mobiele toestellen lichter te maken.",
     "Voxelheim heeft nu zeldzame dorpen met paden, huizen en waterputten.",
     "Dorpsbewoners kunnen op dorpspaden verschijnen; ruil 3 tarwe voor 1 brood door rechts te klikken.",
     "Nieuwe dieren: koeien en kippen. Koeien geven rundvlees en kippen geven rauwe kip; beide kunnen in de oven worden bereid.",
