@@ -247,7 +247,12 @@ export const ALL_RECIPES = recipes;
 // Public API
 // ---------------------------------------------------------------------------
 
-export function matchRecipe(grid) {
+export function matchRecipe(grid, worldPack = 'standard') {
+  const allowedResult = (id) => {
+    if (id >= B.FURNITURE_TABLE && id <= B.FURNITURE_SOFA) return worldPack === 'furniture';
+    if (id >= B.SECURITY_REINFORCED && id <= B.SECURITY_KEYPAD) return worldPack === 'security';
+    return true;
+  }
   const { size, m } = gridToMatrix(grid);
 
   const occupied = occupiedIds(m, size);
@@ -256,7 +261,7 @@ export function matchRecipe(grid) {
   // Shapeless recipes first.
   for (const r of recipes) {
     if (r.type !== 'shapeless') continue;
-    if (multisetEquals(occupied, r.ingredients)) return { result: r.result };
+    if (allowedResult(r.result.id) && multisetEquals(occupied, r.ingredients)) return { result: r.result };
   }
 
   // Shaped recipes: trim to bounding box, compare (and mirrored) shape.
@@ -264,7 +269,7 @@ export function matchRecipe(grid) {
   if (!trimmed) return null;
   for (const r of recipes) {
     if (r.type !== 'shaped') continue;
-    if (matchesPattern(trimmed, r.pattern) || matchesPattern(trimmed, mirrorPattern(r.pattern))) {
+    if (allowedResult(r.result.id) && (matchesPattern(trimmed, r.pattern) || matchesPattern(trimmed, mirrorPattern(r.pattern)))) {
       return { result: r.result };
     }
   }
