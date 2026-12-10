@@ -1,16 +1,13 @@
 {
-  "version": "3.11.74",
-  "title": "Unblocked School Games 3.11.74",
-  "description": "Snake Arena heeft veel meer appels, keuzebesturing en een vernieuwde neonstijl. Vriendschapsverzoeken zijn verbeterd. Nieuwe bronnen voor City Racer, Drive Mad en Chess.",
+  "version": "3.11.75",
+  "title": "Unblocked School Games 3.11.75",
+  "description": "Snake Arena is sneller, groeit rustiger, wordt breder naarmate je appels eet en heeft veel meer appels.",
   "date": "2026-12-10",
   "changelog": [
-    "Snake Arena start met 700 gewone appels per server; er kunnen maximaal 1300 appels aanwezig zijn.",
-    "In het menu kun je op laptop kiezen voor muis volgen, pijltjes of WASD.",
-    "Snake Arena heeft een extra neon/glass visuele opfrissing.",
-    "Als twee spelers elkaar een vriendschapsverzoek sturen, worden ze meteen vrienden. Foutmeldingen en bevestigingen zijn duidelijker.",
-    "City Racer gebruikt een nieuwe 3D-havenstad HTML5-gamebron.",
-    "Drive Mad gebruikt de officiële website van de maker.",
-    "Chess gebruikt een expliciete gratis iframe-insluitversie."
+    "Snake Arena heeft nu 1,5× de normale snelheid; de boost maakt je 5× zo snel als de normale snelheid.",
+    "De slang groeit per gewone appel half zo snel en per gouden appel ook half zo snel als voorheen.",
+    "Je slang wordt zichtbaar breder naarmate je meer appels verzamelt.",
+    "Er liggen 1.400 gewone appels in elke arena en de server houdt maximaal 2.200 appels bij."
   ],
   "force_update": false
 }
