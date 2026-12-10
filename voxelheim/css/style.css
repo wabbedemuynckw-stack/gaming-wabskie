@@ -571,6 +571,22 @@ canvas.item-icon {
 .boot-hint { font-size: 20px; color: #ffe873; text-shadow: 2px 2px 0 #000; margin: 6px 0 14px; }
 .boot-controls ul { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 13px; line-height: 1.9; }
 .boot-controls b { color: #7fd858; }
+.world-pack-picker {
+  display: grid; gap: 7px; margin: 12px auto 16px; padding: 12px;
+  max-width: 360px; text-align: left; background: rgba(0,0,0,.32);
+  border: 1px solid rgba(255,255,255,.25);
+}
+.world-pack-picker label { color: #ffe873; font-size: 13px; }
+.world-pack-picker select, .world-pack-picker button {
+  width: 100%; min-height: 38px; padding: 7px 10px;
+  font: bold 13px ui-monospace, 'Courier New', monospace;
+  color: #fff; background: #454545; border: 2px solid #111;
+}
+.world-pack-picker button { background: #477d35; cursor: pointer; }
+.world-pack-picker button:hover { background: #5b9843; }
+.world-pack-picker button:disabled { opacity: .6; cursor: wait; }
+.world-pack-picker small { color: #ddd; font-size: 10px; line-height: 1.4; }
+
 
 /* Pause menu action buttons */
 .pause-actions { display: flex; flex-direction: column; gap: 10px; align-items: center; margin: 14px 0; }
