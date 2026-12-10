@@ -472,10 +472,6 @@ function gdTick(now){if(!gdRunning)return;const c=gdCanvas(),x=c.getContext('2d'
 document.addEventListener('keydown',e=>{if(!gdRunning)return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jumpGeometryDash()}});
 document.addEventListener('pointerdown',e=>{if(e.target===gdCanvas())jumpGeometryDash()});
 
-async function startRocketLeague(){stopRocketLeague();document.getElementById('gameIntro').textContent='3D-arena laden…';try{if(!rlThree)rlThree=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');if(!rlRenderer)rlBuild();else rlResize();rlPV=new rlThree.Vector3();rlBV=new rlThree.Vector3();rlBallV=new rlThree.Vector3();rlTime=180;rlBlue=rlOrange=0;rlCamYaw=0;rlKeys={};rlReset();rlActive=true;rlLast=performance.now();document.getElementById('gameIntro').textContent='WASD of ZQSD sturen · spatie springen · Shift boost · sleep met rechtermuisknop om de camera te draaien.';const c=rlRenderer.domElement;c.oncontextmenu=e=>e.preventDefault();c.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button===2)rlMouse=true};c.onpointerup=()=>rlMouse=false;c.onpointermove=e=>{if(rlMouse)rlCamYaw-=e.movementX*.004};window.addEventListener('resize',rlResize);rlFrame=requestAnimationFrame(rlTick)}catch(e){document.getElementById('gameIntro').textContent='De 3D-game kon niet laden: '+e.message}}
-function stopRocketLeague(){rlActive=false;if(rlFrame)cancelAnimationFrame(rlFrame);rlKeys={}}
-document.addEventListener('keydown',e=>{if(!rlActive)return;rlKeys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();if(e.code==='KeyR')startRocketLeague()});
-document.addEventListener('keyup',e=>{rlKeys[e.code]=false});
 let racerRunning=false,racerFrame=0,racerLast=0,racerSpawn=0,racerScore=0,racerPlayerLane=1,racerTraffic=[],racerBest=Number(localStorage.getItem('gw_city_racer_best')||0);
 function racerCanvas(){return document.getElementById('cityRacerCanvas')}
 function racerSteer(dir){if(!racerRunning)return;racerPlayerLane=Math.max(0,Math.min(2,racerPlayerLane+dir))}
