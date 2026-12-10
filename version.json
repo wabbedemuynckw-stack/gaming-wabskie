@@ -1,12 +1,12 @@
 {
-  "version": "3.11.42",
-  "title": "Unblocked School Games 3.11.42",
-  "description": "Minecraft-tegel opent nu de Gaming Wabskie-wereld met meubel- en beveiligingsuitbreidingen; Skyloam staat apart.",
+  "version": "3.11.43",
+  "title": "Unblocked School Games 3.11.43",
+  "description": "Minecraft-uitbreidingskeuze blijft direct zichtbaar terwijl de wereld laadt.",
   "date": "2026-12-10",
   "changelog": [
-    "De Minecraft-tegel op de website opent nu rechtstreeks Voxelheim met de uitbreidingskeuze.",
-    "Skyloam blijft beschikbaar als aparte game.",
-    "De uitbreidingskeuze staat nu bij de juiste Minecraft-game in Gaming Wabskie."
+    "De keuze voor gewone wereld, meubels, beveiliging of allebei blijft direct zichtbaar tijdens het laden.",
+    "De Minecraft-uitbreidingskeuze is beter bereikbaar zonder te wachten op wereldgeneratie.",
+    "De Minecraft-game gebruikt een vernieuwde cacheversie."
   ],
   "force_update": false
 }
