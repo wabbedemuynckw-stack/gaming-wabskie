@@ -220,7 +220,7 @@ for (const p of PLANKS) {
 
 // --- Extra world packs: furniture and security building blocks ------------
 for (const p of PLANKS) {
-  recipes.push(shaped([[p, p], [p, p]], { id: B.FURNITURE_TABLE, count: 1 }));
+  recipes.push(shaped([[p, p, p], [I.STICK, null, I.STICK]], { id: B.FURNITURE_TABLE, count: 1 }));
   recipes.push(shaped([[p, null, p], [p, p, p]], { id: B.FURNITURE_CHAIR, count: 1 }));
   recipes.push(shaped([[p, null, p], [p, p, p], [p, p, p]], { id: B.FURNITURE_SOFA, count: 1 }));
 }
