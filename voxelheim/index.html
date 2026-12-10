@@ -32,13 +32,15 @@
       </div>
       <div class="boot-controls" id="boot-controls" style="display:block">
         <div class="world-pack-picker">
-          <label for="world-pack-select">Nieuwe wereld / uitbreiding kiezen</label>
-          <select id="world-pack-select">
-            <option value="standard">Standaardwereld</option>
-            <option value="furniture">Meubeluitbreiding</option>
-            <option value="security">Beveiligingsuitbreiding (SecurityCraft-stijl)</option>
-            <option value="both">Meubels + Security (beide uitbreidingen)</option>
+          <strong class="world-pack-title">Kies eerst je wereldtype</strong>
+          <label for="world-pack-select">Welke uitbreidingen wil je in je nieuwe wereld?</label>
+          <select id="world-pack-select" aria-describedby="world-pack-help">
+            <option value="standard">1. Gewone Minecraft-wereld</option>
+            <option value="furniture">2. Wereld met meubels</option>
+            <option value="security">3. Wereld met beveiliging</option>
+            <option value="both">4. Meubels én beveiliging</option>
           </select>
+          <small id="world-pack-help" class="world-pack-help">Selecteer een optie en druk daarna op de groene knop.</small>
           <button id="btn-new-world" type="button">Nieuwe wereld maken</button>
           <small>Je huidige wereld blijft bewaard. Je kunt later tussen je werelden wisselen.</small>
           <a href="archive.html" style="display:inline-block;margin-top:12px;padding:10px 14px;border:1px solid #7dd3fc;border-radius:10px;color:#7dd3fc;text-decoration:none;font-weight:700">📚 Oude versies bekijken</a>
@@ -46,7 +48,7 @@
           <select id="saved-world-select"></select>
           <button id="btn-open-world" type="button">Geselecteerde wereld openen</button>
         </div>
-        <p class="boot-hint">Klik om te spelen</p>
+        <p class="boot-hint">Kies hierboven je wereldtype om te beginnen.</p>
         <ul>
           <li><b>WASD</b> bewegen · <b>Spatie</b> springen · <b>Shift</b> sluipen · <b>Ctrl</b> sprinten</li>
           <li><b>Muis</b> kijken · <b>Linkermuisknop</b> hakken · <b>Rechtermuisknop</b> plaatsen/gebruiken</li>
