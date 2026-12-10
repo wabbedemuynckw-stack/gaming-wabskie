@@ -1,12 +1,12 @@
 {
-  "version": "3.11.45",
-  "title": "Unblocked School Games 3.11.45",
-  "description": "Geometry Dash Webport en Supersonic als nieuwe browsergame-adressen.",
+  "version": "3.11.46",
+  "title": "Unblocked School Games 3.11.46",
+  "description": "Andere speladressen voor Geometry Dash en car soccer.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash gebruikt nu de stabiele gd-webport.pages.dev browserport.",
-    "Rocket League-tegel gebruikt nu Supersonic, een car-soccer-game tegen bots.",
-    "Nieuwe directe links als een extern spelvenster niet kan laden."
+    "Geometry Dash gebruikt nu de Geometry Dash Webport-pagina van Ale7208 op itch.io.",
+    "Rocket League-tegel gebruikt nu Chezburger Derby met bots en online kamers.",
+    "Rechtstreekse open-links blijven zichtbaar wanneer insluiten niet werkt."
   ],
   "force_update": false
 }
