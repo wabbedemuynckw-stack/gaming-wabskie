@@ -1,12 +1,13 @@
 {
-  "version": "3.11.52",
-  "title": "Unblocked School Games 3.11.52",
-  "description": "Geometry Dash Webport 2.2091 toegevoegd in het ingebouwde spelvenster.",
+  "version": "3.11.53",
+  "title": "Unblocked School Games 3.11.53",
+  "description": "Web Dashers en Rocket Arena 3D toegevoegd als nieuwe ingesloten games.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash vervangen door Geometry Dash Webport 2.2091 in het spelvenster van Gaming Wabskie.",
-    "Het spelvenster gebruikt de officiële Webport-speelpagina; toetsenbord en touchscreen worden ondersteund.",
-    "Versiemarkering en updatebestand gelijkgezet op 3.11.52."
+    "Geometry Dash gebruikt nu Web Dashers in het ingebouwde spelvenster.",
+    "Rocket League gebruikt nu Rocket Arena 3D met 3D-auto’s, AI-teams, boost en sprongen.",
+    "Beide games laden binnen Gaming Wabskie en openen geen nieuw tabblad.",
+    "Versiemarkering en updatebestand gelijkgezet op 3.11.53."
   ],
   "force_update": false
 }
