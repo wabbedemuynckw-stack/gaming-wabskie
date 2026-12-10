@@ -1,13 +1,12 @@
 {
-  "version": "3.11.37",
-  "title": "Unblocked School Games 3.11.37",
-  "description": "Rocket League-tegel vervangen door Wonky League, een browsergame voor 3D-auto-voetbal met touchscreen, AI en online duels.",
+  "version": "3.11.38",
+  "title": "Unblocked School Games 3.11.38",
+  "description": "Rocket League-tegel vervangen door RocketGoal, een browsergame voor 3D-auto-voetbal met online wedstrijden.",
   "date": "2026-12-10",
   "changelog": [
-    "Rocket League-tegel opent nu Wonky League met 3D-auto-voetbal, boost, springen, flips en zes stadions.",
-    "Wonky League biedt solo-AI, lokale duels en online peer-to-peer duels via een kamercode.",
-    "Touchscreen- en controllerbediening worden ondersteund; sommige mobiele netwerken kunnen online peer-to-peer verbindingen blokkeren.",
-    "De oude siteversie en eerdere Rocket League-keuze blijven via het websitearchief beschikbaar."
+    "Rocket League-tegel opent nu RocketGoal in plaats van de verplaatste Wonky League-pagina.",
+    "RocketGoal biedt 3D-auto-voetbal met boost, springen, driften en online wedstrijden.",
+    "Browserondersteuning voor pc, tablet en telefoon wordt door de aanbieder vermeld; als insluiten niet werkt, is er een rechtstreekse openknop."
   ],
   "force_update": false
 }
