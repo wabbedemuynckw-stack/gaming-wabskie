@@ -1,12 +1,12 @@
 {
-  "version": "3.11.33",
-  "title": "Unblocked School Games 3.11.33",
-  "description": "Minecraft-versiearchief rechtstreeks zichtbaar vanuit het Minecraft-spelvenster.",
+  "version": "3.11.34",
+  "title": "Unblocked School Games 3.11.34",
+  "description": "Volledig websiteversiearchief met zichtbare toegang tot oudere websitekopieën.",
   "date": "2026-12-10",
   "changelog": [
-    "Minecraft-spelvenster toont nu rechtstreeks de knop naar het versiearchief.",
-    "Oude versie 3.11.27 heeft een aparte speelpagina en aparte opslag voor werelden.",
-    "De huidige game en opgeslagen werelden blijven behouden."
+    "Nieuwe aparte pagina Websitearchief toegevoegd met 91 opgeslagen oudere websiteversies.",
+    "Websitearchief bereikbaar via de hoofdnavigatie en de startpagina.",
+    "Oudere websitekopieën blijven beschermd met de bestaande toegangscode; versie 3.8.0 is niet opgenomen."
   ],
   "force_update": false
 }
