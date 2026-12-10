@@ -31,6 +31,7 @@ const WORLD_SEED_KEY = 'gaming-wabskie-voxel-active-seed-v1';
 const WORLD_PACK_KEY = 'gaming-wabskie-voxel-active-pack-v1';
 const WORLD_STYLE_KEY = 'gaming-wabskie-voxel-active-style-v1';
 const WORLD_LIST_KEY = 'gaming-wabskie-voxel-world-list-v1';
+const START_WORLD_KEY = 'gaming-wabskie-voxel-start-after-selection-v1';
 const VALID_PACKS = ['standard', 'furniture', 'security'];
 const VALID_STYLES = ['normal', 'realistic'];
 let SEED = DEFAULT_SEED;
@@ -307,13 +308,14 @@ if (savedWorldSelect) { savedWorldSelect.addEventListener('click', e => e.stopPr
 if (openWorldBtn) openWorldBtn.addEventListener('click', async (e) => {
   e.stopPropagation();
   const target = SAVED_WORLDS.find(w => String(w.seed) === savedWorldSelect?.value);
-  if (!target || target.seed === SEED) { UI.showToast('Deze wereld is al geopend.'); return; }
+  if (!target || (started && target.seed === SEED)) { UI.showToast('Deze wereld is al geopend.'); return; }
   openWorldBtn.disabled = true;
   try {
-    if (!await saveGame(false)) throw new Error('Current world could not be saved');
+    if (started && !await saveGame(false)) throw new Error('Current world could not be saved');
     localStorage.setItem(WORLD_SEED_KEY, String(target.seed));
     localStorage.setItem(WORLD_PACK_KEY, target.pack);
     localStorage.setItem(WORLD_STYLE_KEY, target.style || 'normal');
+    sessionStorage.setItem(START_WORLD_KEY, '1');
     location.reload();
   } catch (err) {
     console.warn('world switch failed', err);
@@ -330,8 +332,7 @@ if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
   newWorldBtn.disabled = true;
   newWorldBtn.textContent = 'Wereld wordt voorbereid…';
   try {
-    const savedOk = await saveGame(false);
-    if (!savedOk) throw new Error('Current world could not be saved');
+    if (started && !await saveGame(false)) throw new Error('Current world could not be saved');
     const nextSeed = (Math.floor(Math.random() * 0x7ffffffe) + 1);
     const packLabel = PACK_LABELS[chosenPack] || 'Standaard';
     const styleLabel = STYLE_LABELS[chosenStyle] || 'Normaal';
@@ -342,6 +343,7 @@ if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
     localStorage.setItem(WORLD_SEED_KEY, String(nextSeed));
     localStorage.setItem(WORLD_PACK_KEY, chosenPack);
     localStorage.setItem(WORLD_STYLE_KEY, chosenStyle);
+    sessionStorage.setItem(START_WORLD_KEY, '1');
     location.reload();
   } catch (err) {
     console.warn('new world failed', err);
@@ -445,6 +447,9 @@ function clampFinite(v, lo, hi, fallback) {
 let started = false;
 let loadedExisting = false;
 async function boot() {
+  statusEl.style.display = 'block';
+  statusEl.textContent = 'Wereld wordt gegenereerd…';
+  bootControls.style.display = 'none';
   await world.whenReady;
   // Restore a saved world if one exists for this seed.
   try {
@@ -745,5 +750,13 @@ window.MC = { THREE, scene, camera, renderer, world, player, controls, inventory
 window.__mc_save = () => saveGame(false);
 Object.defineProperty(window, '__mc_loadedExisting', { get: () => loadedExisting });
 
-boot();
+if (sessionStorage.getItem(START_WORLD_KEY) === '1') {
+  sessionStorage.removeItem(START_WORLD_KEY);
+  boot();
+} else {
+  statusEl.textContent = 'Kies eerst een wereld om te starten.';
+  statusEl.style.display = 'block';
+  bootControls.style.display = 'block';
+  pauseActions.style.display = 'none';
+}
 requestAnimationFrame(frame);
