@@ -348,7 +348,13 @@ async function mpJoinRoom(code) {
   const result = await waiting;
   mpRoomCode = result.code; mpPlayerId = result.playerId; mpActive = true;
   mpInitialSnapshot = result.snapshot;
-  for (const p of result.players || []) if (p.state) mpUpdateRemotePlayer(p.playerId, p.state);
+  const existingPlayers = (result.players || []).filter(p => p.state);
+  for (const p of existingPlayers) mpUpdateRemotePlayer(p.playerId, p.state);
+  if (existingPlayers.length) {
+    const hostState = existingPlayers[0].state;
+    player.pos.x = hostState.x + 2; player.pos.y = hostState.y; player.pos.z = hostState.z + 2;
+    player.yaw = hostState.yaw || 0;
+  }
   mpStartStateUpdates();
   mpStatus('Verbonden met wereld ' + mpRoomCode + '. Je speelt nu samen met je vriend.');
   UI.showToast('Verbonden met multiplayerwereld!');
