@@ -1,13 +1,12 @@
 {
-  "version": "3.11.32",
-  "title": "Unblocked School Games 3.11.32",
-  "description": "Voxelheim-versiearchief toegevoegd met speelbare klassieke versie 3.11.27.",
+  "version": "3.11.33",
+  "title": "Unblocked School Games 3.11.33",
+  "description": "Minecraft-versiearchief rechtstreeks zichtbaar vanuit het Minecraft-spelvenster.",
   "date": "2026-12-10",
   "changelog": [
-    "Nieuw versiearchief voor Voxelheim toegevoegd.",
-    "Speelbare klassieke Voxelheim 3.11.27 beschikbaar, van vóór de visuele stijlkeuze.",
-    "De archiefversie bevat de meubel- en beveiligingsuitbreidingen.",
-    "Archiefwerelden worden apart opgeslagen zodat huidige werelden niet worden overschreven."
+    "Minecraft-spelvenster toont nu rechtstreeks de knop naar het versiearchief.",
+    "Oude versie 3.11.27 heeft een aparte speelpagina en aparte opslag voor werelden.",
+    "De huidige game en opgeslagen werelden blijven behouden."
   ],
   "force_update": false
 }
