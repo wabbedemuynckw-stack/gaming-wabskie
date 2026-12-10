@@ -1,0 +1,19 @@
+Voxelheim / voxel-craft
+======================
+
+Game source: https://github.com/Aymanbalaa/voxel-craft
+The upstream mc/README.md identifies the Voxelheim project as ISC-licensed.
+This copy includes attribution to the original project and author account Aymanbalaa.
+
+Three.js
+--------
+The vendored file voxelheim/vendor/three.module.js includes its own MIT license
+header and copyright notice for the Three.js Authors.
+
+Gaming Wabskie-specific changes
+-------------------------------
+The local integration, Dutch interface translations, catalog entry and game
+launch wiring were made for Gaming Wabskie.
+
+Note: this is an independent voxel sandbox inspired by block-building games.
+It is not Minecraft and is not affiliated with Mojang or Microsoft.
