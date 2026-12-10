@@ -1,12 +1,12 @@
 {
-  "version": "3.11.54",
-  "title": "Unblocked School Games 3.11.54",
-  "description": "Geometry Dash gebruikt de officiële browserdemo; Rocket League is vervangen door Chezburger Derby met online multiplayer.",
+  "version": "3.11.55",
+  "title": "Unblocked School Games 3.11.55",
+  "description": "RocketGoal vervangt de vorige car-soccer-game met privé online multiplayer; Geometry Dash gebruikt Web Dashers.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash overgezet naar de officiële browserdemo van geometrydash.com. Dit is een demo, niet de volledige game.",
-    "Rocket League vervangen door Chezburger Derby: 3D car-soccer met online multiplayer via een 4-letterkamer-code.",
-    "Beide spellen openen in het ingebouwde spelvenster van Gaming Wabskie."
+    "Rocket League-tegel gebruikt nu RocketGoal: 3D car-soccer met Party en privéwedstrijden online.",
+    "Geometry Dash gebruikt nu Web Dashers via een andere host dan de vorige demo.",
+    "Beide games blijven in het ingebouwde spelvenster; insluiten moet nog op de website zelf worden gecontroleerd."
   ],
   "force_update": false
 }
