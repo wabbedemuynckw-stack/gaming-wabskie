@@ -26,6 +26,11 @@ import { foodValue } from './items.js';
 import { Save } from './save.js';
 import * as UI from './ui.js';
 
+const MP_QUERY = new URLSearchParams(window.location.search);
+const MP_MODE = MP_QUERY.get('mp') || '';
+const MP_ROOM_CODE = String(MP_QUERY.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const MP_SEED_PARAM = Number(MP_QUERY.get('seed'));
+const MP_PACK_PARAM = MP_QUERY.get('pack') || '';
 const DEFAULT_SEED = 20260705;
 const WORLD_SEED_KEY = 'gaming-wabskie-voxel-active-seed-v1';
 const WORLD_PACK_KEY = 'gaming-wabskie-voxel-active-pack-v1';
@@ -40,6 +45,8 @@ try {
   const savedPack = localStorage.getItem(WORLD_PACK_KEY);
   if (VALID_PACKS.includes(savedPack)) WORLD_PACK = savedPack;
 } catch {}
+if (Number.isSafeInteger(MP_SEED_PARAM) && MP_SEED_PARAM > 0 && MP_SEED_PARAM <= 0x7fffffff) SEED = MP_SEED_PARAM;
+if (VALID_PACKS.includes(MP_PACK_PARAM)) WORLD_PACK = MP_PACK_PARAM;
 let SAVED_WORLDS = [];
 const PACK_LABELS = { standard: 'Standaard', furniture: 'Meubels', security: 'Beveiliging', both: 'Meubels + Security' };
 try {
@@ -154,6 +161,204 @@ const survival = new Survival();
 const furnaces = new Furnaces();
 const mobs = new Mobs({ scene, world, drops, sound });
 const particles = new Particles({ scene, world, atlasTex: tex, faceTiles });
+
+// ---- Room-based multiplayer -----------------------------------------------
+const MP_WS_URL = 'wss://gaming-wabskie-api.onrender.com/minecraft-mp';
+const MP_CHUNK_BYTES = CHUNK * CHUNK * HEIGHT;
+let mpSocket = null, mpActive = false, mpRoomCode = '', mpPlayerId = '';
+let mpInitialSnapshot = null, mpStateTimer = null;
+const mpWaiters = new Map(), mpRemotePlayers = new Map(), mpPendingBlocks = [];
+function mpStatus(message) {
+  const el = document.getElementById('mp-status');
+  if (el) el.textContent = message;
+}
+function mpWaitFor(type, timeout = 15000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { mpWaiters.delete(type); reject(new Error('De multiplayer-server antwoordt niet. Probeer opnieuw.')); }, timeout);
+    mpWaiters.set(type, { resolve, reject, timer });
+  });
+}
+function mpSend(type, data = {}) {
+  if (!mpSocket || mpSocket.readyState !== WebSocket.OPEN) return false;
+  mpSocket.send(JSON.stringify({ type, ...data }));
+  return true;
+}
+function mpOpenSocket() {
+  if (mpSocket && mpSocket.readyState === WebSocket.OPEN) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(MP_WS_URL);
+    mpSocket = ws;
+    let settled = false;
+    ws.addEventListener('open', () => { settled = true; resolve(); }, { once: true });
+    ws.addEventListener('error', () => {
+      if (!settled) { settled = true; reject(new Error('Verbinding met multiplayer lukt niet. Controleer je internetverbinding.')); }
+    }, { once: true });
+    ws.addEventListener('message', event => {
+      let msg;
+      try { msg = JSON.parse(event.data); } catch { return; }
+      mpHandleMessage(msg);
+    });
+    ws.addEventListener('close', () => {
+      mpActive = false;
+      if (mpStateTimer) clearInterval(mpStateTimer);
+      mpStateTimer = null;
+      for (const [type, waiter] of mpWaiters) {
+        clearTimeout(waiter.timer); waiter.reject(new Error('De verbinding met de multiplayerwereld is verbroken.'));
+      }
+      mpWaiters.clear();
+      mpStatus('Verbinding gesloten. Als de maker weggaat, sluit de gedeelde wereld.');
+    });
+  });
+}
+function mpHandleMessage(msg) {
+  const waiter = mpWaiters.get(msg.type);
+  if (waiter) {
+    clearTimeout(waiter.timer); mpWaiters.delete(msg.type); waiter.resolve(msg);
+  }
+  if (msg.type === 'error') {
+    mpStatus(msg.message || 'Multiplayerfout.');
+    for (const [type, pending] of mpWaiters) { clearTimeout(pending.timer); pending.reject(new Error(msg.message || 'Multiplayerfout.')); }
+    mpWaiters.clear();
+    return;
+  }
+  if (msg.type === 'player:state' && msg.playerId !== mpPlayerId) mpUpdateRemotePlayer(msg.playerId, msg.state);
+  if (msg.type === 'player:left') mpRemoveRemotePlayer(msg.playerId);
+  if (msg.type === 'room:closed') {
+    mpActive = false;
+    if (mpStateTimer) clearInterval(mpStateTimer);
+    mpStateTimer = null;
+    mpStatus(msg.reason || 'De maker heeft de gedeelde wereld gesloten.');
+    UI.showToast('De multiplayerwereld is gesloten.');
+  }
+  if (msg.type === 'block:change' && msg.playerId !== mpPlayerId) mpApplyRemoteBlock(msg.block);
+}
+function mpBytesToBase64(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, Math.min(i + 8192, bytes.length)));
+  return btoa(binary);
+}
+function mpSnapshotToMap(snapshot) {
+  const map = new Map();
+  if (!snapshot || !Array.isArray(snapshot.chunks)) return map;
+  for (const item of snapshot.chunks.slice(0, 24)) {
+    if (!item || !Number.isInteger(item.cx) || !Number.isInteger(item.cz) || typeof item.data !== 'string') continue;
+    try {
+      const binary = atob(item.data);
+      if (binary.length !== MP_CHUNK_BYTES) continue;
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      map.set(item.cx + ',' + item.cz, bytes);
+    } catch {}
+  }
+  return map;
+}
+function mpMakeSnapshot() {
+  const chunks = [];
+  for (const key of world.editedChunks) {
+    if (chunks.length >= 24) break;
+    const live = world.chunks.get(key);
+    const bytes = live?.blocks || world.savedEdits.get(key);
+    if (!bytes || bytes.length !== MP_CHUNK_BYTES) continue;
+    const [cx, cz] = key.split(',').map(Number);
+    chunks.push({ cx, cz, data: mpBytesToBase64(bytes) });
+  }
+  return chunks;
+}
+function mpCreateRemotePlayer(id, state) {
+  if (!id || !state) return;
+  let group = mpRemotePlayers.get(id);
+  if (!group) {
+    group = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.0, 0.32), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+    body.position.y = 0.72;
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), new THREE.MeshBasicMaterial({ color: 0xf1c27d }));
+    head.position.y = 1.45;
+    group.add(body, head);
+    scene.add(group);
+    mpRemotePlayers.set(id, group);
+  }
+  group.position.set(state.x, state.y, state.z);
+  group.rotation.y = state.yaw || 0;
+}
+function mpUpdateRemotePlayer(id, state) {
+  if (!validRemoteState(state)) return;
+  mpCreateRemotePlayer(id, state);
+}
+function validRemoteState(s) {
+  return s && [s.x,s.y,s.z,s.yaw].every(n => typeof n === 'number' && Number.isFinite(n));
+}
+function mpRemoveRemotePlayer(id) {
+  const group = mpRemotePlayers.get(id);
+  if (group) {
+    scene.remove(group);
+    group.traverse(o => { o.geometry?.dispose?.(); if (o.material) o.material.dispose?.(); });
+    mpRemotePlayers.delete(id);
+  }
+}
+function mpApplyRemoteBlock(block) {
+  if (!block || ![block.x,block.y,block.z,block.id].every(Number.isInteger)) return;
+  if (world.isLoaded(block.x, block.z)) originalSetBlock(block.x, block.y, block.z, block.id);
+  else mpPendingBlocks.push(block);
+}
+function mpDrainPendingBlocks() {
+  for (let i = mpPendingBlocks.length - 1; i >= 0; i--) {
+    const b = mpPendingBlocks[i];
+    if (world.isLoaded(b.x, b.z)) {
+      originalSetBlock(b.x, b.y, b.z, b.id);
+      mpPendingBlocks.splice(i, 1);
+    }
+  }
+}
+const originalSetBlock = world.setBlock.bind(world);
+world.setBlock = (x, y, z, id) => {
+  const before = world.getBlock(x, y, z);
+  originalSetBlock(x, y, z, id);
+  if (mpActive && before !== id) mpSend('block:change', { block: { x, y, z, id } });
+};
+function mpStartStateUpdates() {
+  if (mpStateTimer) clearInterval(mpStateTimer);
+  mpStateTimer = setInterval(() => {
+    if (mpActive && started) mpSend('player:state', { state: { x:player.pos.x, y:player.pos.y, z:player.pos.z, yaw:player.yaw } });
+  }, 100);
+}
+async function mpCreateRoom() {
+  if (!started) { mpStatus('Open eerst je wereld. Druk daarna op Esc en kies “Mijn wereld delen”.'); return; }
+  try {
+    mpStatus('Multiplayerverbinding maken…');
+    await mpOpenSocket();
+    const waiting = mpWaitFor('room:created');
+    mpSend('room:create', { seed:SEED, pack:WORLD_PACK });
+    const result = await waiting;
+    mpRoomCode = result.code; mpPlayerId = result.playerId; mpActive = true;
+    const chunks = mpMakeSnapshot();
+    mpSend('room:snapshot', { chunks });
+    mpStartStateUpdates();
+    mpStatus('Je wereld is gedeeld! Geef deze code aan je vriend: ' + mpRoomCode + ' · maximaal 8 spelers. Gedeelde aangepaste chunks: ' + chunks.length + '/24.');
+    UI.showToast('Wereld gedeeld. Code: ' + mpRoomCode);
+  } catch (e) { mpStatus(e.message); }
+}
+async function mpJoinRoom(code) {
+  await mpOpenSocket();
+  const waiting = mpWaitFor('room:joined');
+  mpSend('room:join', { code, seed:SEED });
+  const result = await waiting;
+  mpRoomCode = result.code; mpPlayerId = result.playerId; mpActive = true;
+  mpInitialSnapshot = result.snapshot;
+  for (const p of result.players || []) if (p.state) mpUpdateRemotePlayer(p.playerId, p.state);
+  mpStartStateUpdates();
+  mpStatus('Verbonden met wereld ' + mpRoomCode + '. Je speelt nu samen met je vriend.');
+  UI.showToast('Verbonden met multiplayerwereld!');
+}
+async function mpLookupRoom(code) {
+  await mpOpenSocket();
+  const foundWait = mpWaitFor('room:found', 8000);
+  const missingWait = mpWaitFor('room:not-found', 8000);
+  mpSend('room:lookup', { code });
+  const result = await Promise.race([foundWait, missingWait]);
+  if (result.type === 'room:not-found') throw new Error(result.message || 'Wereld niet gevonden.');
+  return result;
+}
+
 
 // First-person held-item view model (block cube or flat item), parented to camera.
 const heldGroup = new THREE.Group();
@@ -500,6 +705,15 @@ async function boot() {
     }
   } catch (e) { console.warn('load failed', e); }
 
+  if (MP_MODE === 'join' && MP_ROOM_CODE) {
+    try {
+      await mpJoinRoom(MP_ROOM_CODE);
+      if (mpInitialSnapshot) world.setSavedEdits(mpSnapshotToMap(mpInitialSnapshot));
+    } catch (e) {
+      console.warn('Multiplayer join:', e);
+      mpStatus(e.message);
+    }
+  }
   world.update(player.pos.x, player.pos.z);
   const t0 = performance.now();
   const gate = () => {
@@ -665,6 +879,7 @@ function frame(now) {
       if (survival.dead) die();
     }
     world.update(player.pos.x, player.pos.z);
+    mpDrainPendingBlocks();
   }
 
   renderer.render(scene, camera);
@@ -763,7 +978,27 @@ Object.defineProperty(window, '__mc_loadedExisting', { get: () => loadedExisting
 
 if (sessionStorage.getItem(START_WORLD_KEY) === '1') {
   sessionStorage.removeItem(START_WORLD_KEY);
-  boot();
+  // Multiplayer controls live in the boot/pause menu.
+document.getElementById('mp-create')?.addEventListener('click', mpCreateRoom);
+document.getElementById('mp-join')?.addEventListener('click', async () => {
+  const input = document.getElementById('mp-room-input');
+  const code = String(input?.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (code.length !== 6) { mpStatus('Vul de code van 6 tekens in.'); return; }
+  try {
+    mpStatus('Wereldcode controleren…');
+    const room = await mpLookupRoom(code);
+    const url = new URL(window.location.href);
+    url.searchParams.set('mp', 'join');
+    url.searchParams.set('room', room.code);
+    url.searchParams.set('seed', String(room.seed));
+    url.searchParams.set('pack', room.pack);
+    window.location.href = url.toString();
+  } catch (e) { mpStatus(e.message); }
+});
+if (MP_MODE === 'join' && MP_ROOM_CODE) mpStatus('Je wordt verbonden met wereld ' + MP_ROOM_CODE + '…');
+window.addEventListener('beforeunload', () => { try { mpSocket?.close(); } catch {} });
+
+boot();
 } else {
   statusEl.textContent = 'Kies eerst een wereld om te starten.';
   statusEl.style.display = 'block';
