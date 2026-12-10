@@ -215,6 +215,10 @@ function mpHandleMessage(msg) {
   if (waiter) {
     clearTimeout(waiter.timer); mpWaiters.delete(msg.type); waiter.resolve(msg);
   }
+  if (msg.type === 'room:not-found') {
+    const pending = mpWaiters.get('room:found');
+    if (pending) { clearTimeout(pending.timer); mpWaiters.delete('room:found'); pending.reject(new Error(msg.message || 'Wereld niet gevonden.')); }
+  }
   if (msg.type === 'error') {
     mpStatus(msg.message || 'Multiplayerfout.');
     for (const [type, pending] of mpWaiters) { clearTimeout(pending.timer); pending.reject(new Error(msg.message || 'Multiplayerfout.')); }
@@ -351,12 +355,9 @@ async function mpJoinRoom(code) {
 }
 async function mpLookupRoom(code) {
   await mpOpenSocket();
-  const foundWait = mpWaitFor('room:found', 8000);
-  const missingWait = mpWaitFor('room:not-found', 8000);
+  const waiting = mpWaitFor('room:found', 8000);
   mpSend('room:lookup', { code });
-  const result = await Promise.race([foundWait, missingWait]);
-  if (result.type === 'room:not-found') throw new Error(result.message || 'Wereld niet gevonden.');
-  return result;
+  return await waiting;
 }
 
 
