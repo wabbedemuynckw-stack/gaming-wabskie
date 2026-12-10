@@ -29,33 +29,27 @@ import * as UI from './ui.js';
 const DEFAULT_SEED = 20260705;
 const WORLD_SEED_KEY = 'gaming-wabskie-voxel-active-seed-v1';
 const WORLD_PACK_KEY = 'gaming-wabskie-voxel-active-pack-v1';
-const WORLD_STYLE_KEY = 'gaming-wabskie-voxel-active-style-v1';
 const WORLD_LIST_KEY = 'gaming-wabskie-voxel-world-list-v1';
 const START_WORLD_KEY = 'gaming-wabskie-voxel-start-after-selection-v1';
 const VALID_PACKS = ['standard', 'furniture', 'security'];
-const VALID_STYLES = ['normal', 'realistic'];
 let SEED = DEFAULT_SEED;
 let WORLD_PACK = 'standard';
-let WORLD_STYLE = 'normal';
 try {
   const savedSeed = Number(localStorage.getItem(WORLD_SEED_KEY));
   if (Number.isSafeInteger(savedSeed) && savedSeed > 0 && savedSeed <= 0x7fffffff) SEED = savedSeed;
   const savedPack = localStorage.getItem(WORLD_PACK_KEY);
   if (VALID_PACKS.includes(savedPack)) WORLD_PACK = savedPack;
-  const savedStyle = localStorage.getItem(WORLD_STYLE_KEY);
-  if (VALID_STYLES.includes(savedStyle)) WORLD_STYLE = savedStyle;
 } catch {}
 let SAVED_WORLDS = [];
 const PACK_LABELS = { standard: 'Standaard', furniture: 'Meubels', security: 'Beveiliging' };
-const STYLE_LABELS = { normal: 'Normaal', realistic: 'Superrealistisch' };
 try {
   const rawWorlds = JSON.parse(localStorage.getItem(WORLD_LIST_KEY) || '[]');
   if (Array.isArray(rawWorlds)) SAVED_WORLDS = rawWorlds.filter(w =>
     w && Number.isSafeInteger(w.seed) && w.seed > 0 && w.seed <= 0x7fffffff &&
     VALID_PACKS.includes(w.pack) && typeof w.name === 'string'
-  ).map(w => ({ ...w, style: VALID_STYLES.includes(w.style) ? w.style : 'normal' })).slice(0, 30);
+  ).slice(0, 30);
   if (!SAVED_WORLDS.some(w => w.seed === SEED)) {
-    SAVED_WORLDS.unshift({ seed: SEED, pack: WORLD_PACK, style: WORLD_STYLE, name: SEED === DEFAULT_SEED ? 'Mijn eerste wereld' : 'Mijn wereld' });
+    SAVED_WORLDS.unshift({ seed: SEED, pack: WORLD_PACK, name: SEED === DEFAULT_SEED ? 'Mijn eerste wereld' : 'Mijn wereld' });
   }
   localStorage.setItem(WORLD_LIST_KEY, JSON.stringify(SAVED_WORLDS));
 } catch {}
@@ -84,14 +78,14 @@ function showAchievements() {
 
 // ---- Renderer / scene / camera --------------------------------------------
 const canvas = document.getElementById('game');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: WORLD_STYLE === 'realistic', powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, WORLD_STYLE === 'realistic' ? 1.5 : 2));
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fbaff);
-const FOG_FAR = (WORLD_STYLE === 'realistic' ? 16 : 13) * CHUNK;
+const FOG_FAR = 13 * CHUNK;
 scene.fog = new THREE.Fog(0x8fbaff, FOG_FAR * 0.5, FOG_FAR);
 
 const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 1000);
@@ -99,18 +93,8 @@ const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.1, 10
 // ---- Texture atlas + light-injecting materials -----------------------------
 const atlas = await buildAtlas();
 const tex = new THREE.CanvasTexture(atlas.canvas);
-if (WORLD_STYLE === 'realistic') {
-  // Softer texture sampling and mipmaps give the block world a more natural,
-  // less pixel-crisp appearance without changing its gameplay geometry.
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-} else {
-  tex.magFilter = THREE.NearestFilter;
-  tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
-}
+tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter;
+tex.generateMipmaps = false;
 tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
 tex.needsUpdate = true;
 
@@ -288,7 +272,6 @@ let paused = false;
 document.getElementById('btn-resume').addEventListener('click', (e) => { e.stopPropagation(); canvas.requestPointerLock(); });
 document.getElementById('btn-save').addEventListener('click', (e) => { e.stopPropagation(); saveGame(true); });
 const packSelect = document.getElementById('world-pack-select');
-const styleSelect = document.getElementById('world-style-select');
 const newWorldBtn = document.getElementById('btn-new-world');
 const savedWorldSelect = document.getElementById('saved-world-select');
 const openWorldBtn = document.getElementById('btn-open-world');
@@ -298,7 +281,7 @@ function refreshSavedWorldSelect() {
   for (const w of SAVED_WORLDS) {
     const option = document.createElement('option');
     option.value = String(w.seed);
-    option.textContent = w.name + ' · ' + (PACK_LABELS[w.pack] || 'Standaard') + ' · ' + (STYLE_LABELS[w.style] || 'Normaal');
+    option.textContent = w.name + ' · ' + (PACK_LABELS[w.pack] || 'Standaard');
     savedWorldSelect.appendChild(option);
   }
   savedWorldSelect.value = String(SEED);
@@ -314,7 +297,6 @@ if (openWorldBtn) openWorldBtn.addEventListener('click', async (e) => {
     if (started && !await saveGame(false)) throw new Error('Current world could not be saved');
     localStorage.setItem(WORLD_SEED_KEY, String(target.seed));
     localStorage.setItem(WORLD_PACK_KEY, target.pack);
-    localStorage.setItem(WORLD_STYLE_KEY, target.style || 'normal');
     sessionStorage.setItem(START_WORLD_KEY, '1');
     location.reload();
   } catch (err) {
@@ -324,25 +306,21 @@ if (openWorldBtn) openWorldBtn.addEventListener('click', async (e) => {
   }
 });
 if (packSelect) { packSelect.value = WORLD_PACK; packSelect.addEventListener('click', (e) => e.stopPropagation()); packSelect.addEventListener('mousedown', (e) => e.stopPropagation()); }
-if (styleSelect) { styleSelect.value = WORLD_STYLE; styleSelect.addEventListener('click', (e) => e.stopPropagation()); styleSelect.addEventListener('mousedown', (e) => e.stopPropagation()); }
 if (newWorldBtn) newWorldBtn.addEventListener('click', async (e) => {
   e.stopPropagation();
   const chosenPack = VALID_PACKS.includes(packSelect?.value) ? packSelect.value : 'standard';
-  const chosenStyle = VALID_STYLES.includes(styleSelect?.value) ? styleSelect.value : 'normal';
   newWorldBtn.disabled = true;
   newWorldBtn.textContent = 'Wereld wordt voorbereid…';
   try {
     if (started && !await saveGame(false)) throw new Error('Current world could not be saved');
     const nextSeed = (Math.floor(Math.random() * 0x7ffffffe) + 1);
     const packLabel = PACK_LABELS[chosenPack] || 'Standaard';
-    const styleLabel = STYLE_LABELS[chosenStyle] || 'Normaal';
-    const count = SAVED_WORLDS.filter(w => w.pack === chosenPack && w.style === chosenStyle).length + 1;
-    SAVED_WORLDS.unshift({ seed: nextSeed, pack: chosenPack, style: chosenStyle, name: packLabel + ' wereld ' + count + ' (' + styleLabel + ')' });
+    const count = SAVED_WORLDS.filter(w => w.pack === chosenPack).length + 1;
+    SAVED_WORLDS.unshift({ seed: nextSeed, pack: chosenPack, name: packLabel + ' wereld ' + count });
     SAVED_WORLDS = SAVED_WORLDS.slice(0, 30);
     localStorage.setItem(WORLD_LIST_KEY, JSON.stringify(SAVED_WORLDS));
     localStorage.setItem(WORLD_SEED_KEY, String(nextSeed));
     localStorage.setItem(WORLD_PACK_KEY, chosenPack);
-    localStorage.setItem(WORLD_STYLE_KEY, chosenStyle);
     sessionStorage.setItem(START_WORLD_KEY, '1');
     location.reload();
   } catch (err) {
