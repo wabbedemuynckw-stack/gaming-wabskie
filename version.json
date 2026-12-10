@@ -1,13 +1,15 @@
 {
-  "version": "3.11.56",
-  "title": "Unblocked School Games 3.11.56",
-  "description": "Voxelheim multiplayer rooms and a new Geometry Dash browser-port candidate.",
+  "version": "3.11.57",
+  "title": "Unblocked School Games 3.11.57",
+  "description": "Rocket League en Geometry Dash draaien nu lokaal binnen Gaming Wabskie, zonder externe gamewebsites.",
   "date": "2026-12-10",
   "changelog": [
     "Voxelheim: maak een gedeelde wereld met een code en laat vrienden deelnemen (maximaal 8 spelers).",
     "Multiplayer synchroniseert spelers en geplaatste/gebroken blokken via de Gaming Wabskie-server.",
     "Bestaande lokale werelden blijven behouden; maximaal 24 aangepaste chunks worden bij het delen in één keer overgedragen.",
-    "Geometry Dash probeert nu GD Web op itch.io in het ingebouwde spelvenster; de insluiting moet nog op de website worden getest."
+    "Rocket League: vervangen door een ingebouwd 3D car-soccer-spel met lokale Three.js-bestanden; geen externe gamepagina.",
+    "Geometry Dash: vervangen door een ingebouwde canvas-platformgame; geen externe gamepagina.",
+    "Beide spellen openen nu rechtstreeks binnen Gaming Wabskie en gebruiken geen externe iframe-adressen meer."
   ],
   "force_update": false
 }
