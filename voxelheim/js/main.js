@@ -440,7 +440,9 @@ let loadedExisting = false;
 async function boot() {
   statusEl.style.display = 'block';
   statusEl.textContent = 'Wereld wordt gegenereerd…';
-  bootControls.style.display = 'none';
+  // Keep the expansion picker visible while the world loads, so the player can
+  // always see the selected pack and change it without waiting for generation.
+  bootControls.style.display = 'block';
   await world.whenReady;
   // Restore a saved world if one exists for this seed.
   try {
