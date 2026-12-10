@@ -1,12 +1,12 @@
 {
-  "version": "3.11.43",
-  "title": "Unblocked School Games 3.11.43",
-  "description": "Minecraft-uitbreidingskeuze blijft direct zichtbaar terwijl de wereld laadt.",
+  "version": "3.11.44",
+  "title": "Unblocked School Games 3.11.44",
+  "description": "Minecraft opent rechtstreeks in het uitbreidingsmenu.",
   "date": "2026-12-10",
   "changelog": [
-    "De keuze voor gewone wereld, meubels, beveiliging of allebei blijft direct zichtbaar tijdens het laden.",
-    "De Minecraft-uitbreidingskeuze is beter bereikbaar zonder te wachten op wereldgeneratie.",
-    "De Minecraft-game gebruikt een vernieuwde cacheversie."
+    "Minecraft-knop opent rechtstreeks Voxelheim in plaats van het oude Skyloam-menu.",
+    "Uitbreidingskeuze voor standaard, meubels, beveiliging of beide staat direct bij het starten.",
+    "Cacheversie bijgewerkt."
   ],
   "force_update": false
 }
