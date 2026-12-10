@@ -1,12 +1,13 @@
 {
-  "version": "3.11.55",
-  "title": "Unblocked School Games 3.11.55",
-  "description": "RocketGoal vervangt de vorige car-soccer-game met privé online multiplayer; Geometry Dash gebruikt Web Dashers.",
+  "version": "3.11.56",
+  "title": "Unblocked School Games 3.11.56",
+  "description": "Voxelheim krijgt een eerste versie van gedeelde multiplayerwerelden met kamercodes; spelkeuzes blijven behouden tot insluiten is gecontroleerd.",
   "date": "2026-12-10",
   "changelog": [
-    "Rocket League-tegel gebruikt nu RocketGoal: 3D car-soccer met Party en privéwedstrijden online.",
-    "Geometry Dash gebruikt nu Web Dashers via een andere host dan de vorige demo.",
-    "Beide games blijven in het ingebouwde spelvenster; insluiten moet nog op de website zelf worden gecontroleerd."
+    "Voxelheim: maak een gedeelde wereld met een code en laat vrienden deelnemen (maximaal 8 spelers).",
+    "Multiplayer synchroniseert spelers en geplaatste/gebroken blokken via de Gaming Wabskie-server.",
+    "Bestaande lokale werelden blijven behouden; maximaal 24 aangepaste chunks worden bij het delen in één keer overgedragen.",
+    "RocketGoal en Geometry Dash blijven ongewijzigd totdat een alternatief betrouwbaar in het spelvenster kan worden gecontroleerd."
   ],
   "force_update": false
 }
