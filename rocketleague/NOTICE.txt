@@ -1,4 +1,0 @@
-Rocket Derby 3D is gebaseerd op Chezburger Derby van Chezburgar.
-Broncode: https://github.com/Chezburgar/chezburger-derby
-Oorspronkelijke demo: https://chezburgar.github.io/chezburger-derby/
-De upstream README vermeldt MIT als licentie. Three.js en PeerJS worden via hun CDN geladen en behouden hun eigen voorwaarden.
