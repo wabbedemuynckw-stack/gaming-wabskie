@@ -389,7 +389,19 @@ const controls = new Controls(canvas, {
     if (button === 1) interaction.pickBlock();
   },
   onWheel(dir) { if (!UI.isOverlayOpen()) { inventory.scroll(dir); UI.setSelectedSlot(inventory.selected); } },
-  onKey(code) {
+  onKey(code, event) {
+    if (code === 'Escape' && started) {
+      event?.preventDefault?.();
+      UI.closeOverlays();
+      bootOverlay.classList.remove('hidden');
+      statusEl.style.display = 'block';
+      statusEl.textContent = 'Pauzemenu — kies hieronder een uitbreiding voor een nieuwe wereld.';
+      bootControls.style.display = 'block';
+      pauseActions.style.display = 'flex';
+      paused = true;
+      document.exitPointerLock();
+      return;
+    }
     if (code === 'KeyH') showAchievements();
     if (code.startsWith('Digit')) {
       const n = +code.slice(5); if (n >= 1 && n <= 9) { inventory.select(n - 1); UI.setSelectedSlot(inventory.selected); }
