@@ -1,15 +1,16 @@
 {
-  "version": "3.11.73",
-  "title": "Unblocked School Games 3.11.73",
-  "description": "Automatisch updaten start standaard na 1 minuut, updates wachten tot je game gesloten is, populaire games en tabletmodus toegevoegd. Nieuwe bronnen voor Cookie Clicker en Drive Mad.",
+  "version": "3.11.74",
+  "title": "Unblocked School Games 3.11.74",
+  "description": "Snake Arena heeft veel meer appels, keuzebesturing en een vernieuwde neonstijl. Vriendschapsverzoeken zijn verbeterd. Nieuwe bronnen voor City Racer, Drive Mad en Chess.",
   "date": "2026-12-10",
   "changelog": [
-    "Nieuwe spelers krijgen automatisch updaten standaard na 1 minuut.",
-    "Zonder eigenaarcode is de maximale automatische wachttijd 10 minuten; met code 546810 zijn ook 15, 30 en 60 minuten beschikbaar.",
-    "Automatische updates wachten totdat je het openstaande spel afsluit.",
-    "De 4 meest gespeelde games worden wereldwijd bovenaan getoond op pc/laptop en tablet.",
-    "Tablet wordt nu als apart apparaattype gedetecteerd.",
-    "Cookie Clicker en Drive Mad gebruiken nieuwe insluitbronnen."
+    "Snake Arena start met 700 gewone appels per server; er kunnen maximaal 1300 appels aanwezig zijn.",
+    "In het menu kun je op laptop kiezen voor muis volgen, pijltjes of WASD.",
+    "Snake Arena heeft een extra neon/glass visuele opfrissing.",
+    "Als twee spelers elkaar een vriendschapsverzoek sturen, worden ze meteen vrienden. Foutmeldingen en bevestigingen zijn duidelijker.",
+    "City Racer gebruikt een nieuwe 3D-havenstad HTML5-gamebron.",
+    "Drive Mad gebruikt de officiële website van de maker.",
+    "Chess gebruikt een expliciete gratis iframe-insluitversie."
   ],
   "force_update": false
 }
