@@ -1,17 +1,14 @@
 {
-  "version": "3.11.30",
-  "title": "Unblocked School Games 3.11.30",
-  "description": "Voxelheim toont het gewone wereldkeuzemenu onmiddellijk bij het openen; het spel genereert pas een wereld na je keuze.",
+  "version": "3.11.31",
+  "title": "Unblocked School Games 3.11.31",
+  "description": "Voxelheim terug naar de klassieke spelweergave met meubel- en beveiligingsuitbreiding.",
   "date": "2026-12-10",
   "changelog": [
-    "Voxelheim: het wereldkeuzemenu verschijnt meteen, ook tijdens het laden van de spelmodules.",
-    "Voxelheim: het wereldmenu verschijnt direct. Er wordt pas terrein gegenereerd nadat je Nieuwe wereld maken of Geselecteerde wereld openen kiest.",
-    "Updatevenster op telefoons aangepast: de tekst past beter op het scherm, de updateknop blijft bereikbaar en lange changelogs scrollen apart.",
-    "Voxelheim: kies bij het maken van een nieuwe wereld tussen Normaal en Superrealistisch (Minecraft-blokken met zachtere texturen, mipmaps, natuurlijkere filtering en iets verdere zichtbaarheid).",
-    "De gekozen wereldstijl wordt per wereld opgeslagen en blijft behouden wanneer je later tussen werelden wisselt.",
-    "De terreinlaadafstand is verlaagd om het opstarten op mobiele toestellen lichter te maken.",
-    "Voxelheim heeft nu zeldzame dorpen met paden, huizen en waterputten.",
-    "Dorpsbewoners kunnen op dorpspaden verschijnen; ruil 3 tarwe voor 1 brood door rechts te klikken."
+    "Voxelheim teruggezet naar de klassieke blokweergave van versie 3.11.27.",
+    "De klassieke zichtafstand is hersteld; de texturen gebruiken opnieuw de scherpe pixelstijl.",
+    "De meubeluitbreiding en beveiligingsuitbreiding blijven beschikbaar bij het maken van een wereld.",
+    "Het wereldkeuzemenu blijft meteen zichtbaar; een wereld wordt pas gestart nadat je er één kiest.",
+    "Je bestaande werelden en hun opgeslagen voortgang blijven in je browser bewaard."
   ],
   "force_update": false
 }
