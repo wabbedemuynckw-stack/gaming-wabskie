@@ -1,13 +1,13 @@
 {
-  "version": "3.11.66",
-  "title": "Unblocked School Games 3.11.66",
-  "description": "Snake Arena toegevoegd met live multiplayer, appels en mega-appels.",
+  "version": "3.11.67",
+  "title": "Unblocked School Games 3.11.67",
+  "description": "Snake Arena heeft servers met maximaal 20 spelers en een live King-markering.",
   "date": "2026-12-10",
   "changelog": [
-    "Snake Arena: speel live tegen echte spelers in één gedeelde arena.",
-    "Gewone appels geven 10 punten; mega-appels geven 30 punten.",
-    "Bij uitschakeling laat je mega-appels achter voor andere spelers.",
-    "Snake Classic blijft apart beschikbaar."
+    "Snake Arena: automatische serverkeuze op basis van bezetting.",
+    "Elke server heeft maximaal 20 spelers; een nieuwe server komt er pas wanneer alle bestaande vol zijn.",
+    "Nametags boven slangen en een live markering die naar de grootste slang (King) wijst.",
+    "Mega-appels leveren 3 keer zoveel punten op als gewone appels."
   ],
   "force_update": false
 }
