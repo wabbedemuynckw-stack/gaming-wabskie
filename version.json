@@ -1,13 +1,12 @@
 {
-  "version": "3.11.53",
-  "title": "Unblocked School Games 3.11.53",
-  "description": "Web Dashers en Rocket Arena 3D toegevoegd als nieuwe ingesloten games.",
+  "version": "3.11.54",
+  "title": "Unblocked School Games 3.11.54",
+  "description": "Geometry Dash gebruikt de officiële browserdemo; Rocket League is vervangen door Chezburger Derby met online multiplayer.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash gebruikt nu Web Dashers in het ingebouwde spelvenster.",
-    "Rocket League gebruikt nu Rocket Arena 3D met 3D-auto’s, AI-teams, boost en sprongen.",
-    "Beide games laden binnen Gaming Wabskie en openen geen nieuw tabblad.",
-    "Versiemarkering en updatebestand gelijkgezet op 3.11.53."
+    "Geometry Dash overgezet naar de officiële browserdemo van geometrydash.com. Dit is een demo, niet de volledige game.",
+    "Rocket League vervangen door Chezburger Derby: 3D car-soccer met online multiplayer via een 4-letterkamer-code.",
+    "Beide spellen openen in het ingebouwde spelvenster van Gaming Wabskie."
   ],
   "force_update": false
 }
