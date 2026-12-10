@@ -1,12 +1,12 @@
 {
-  "version": "3.11.39",
-  "title": "Unblocked School Games 3.11.39",
-  "description": "Wereldkeuze in VoxelCraft duidelijker gemaakt voor pc en telefoon.",
+  "version": "3.11.40",
+  "title": "Unblocked School Games 3.11.40",
+  "description": "Uitbreidingen zijn nu ook bereikbaar vanuit het pauzemenu van VoxelCraft.",
   "date": "2026-12-10",
   "changelog": [
-    "De keuze voor een gewone wereld, meubels, beveiliging of beide staat nu duidelijker bovenaan het startscherm van VoxelCraft.",
-    "Grotere keuzelijst en knop, met duidelijke stap-voor-stap uitleg op telefoon en pc.",
-    "Bestaande werelden blijven behouden."
+    "Uitbreidingen kiezen kan nu ook vanuit het pauzemenu met Esc.",
+    "De keuzes gewone wereld, meubels, beveiliging en meubels + beveiliging zijn duidelijker benoemd.",
+    "Een nieuwe wereld aanmaken bewaart de huidige wereld."
   ],
   "force_update": false
 }
