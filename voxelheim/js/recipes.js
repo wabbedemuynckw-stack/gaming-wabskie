@@ -249,8 +249,8 @@ export const ALL_RECIPES = recipes;
 
 export function matchRecipe(grid, worldPack = 'standard') {
   const allowedResult = (id) => {
-    if (id >= B.FURNITURE_TABLE && id <= B.FURNITURE_SOFA) return worldPack === 'furniture';
-    if (id >= B.SECURITY_REINFORCED && id <= B.SECURITY_KEYPAD) return worldPack === 'security';
+    if (id >= B.FURNITURE_TABLE && id <= B.FURNITURE_SOFA) return worldPack === 'furniture' || worldPack === 'both';
+    if (id >= B.SECURITY_REINFORCED && id <= B.SECURITY_KEYPAD) return worldPack === 'security' || worldPack === 'both';
     return true;
   }
   const { size, m } = gridToMatrix(grid);
