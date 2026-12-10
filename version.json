@@ -1,12 +1,12 @@
 {
-  "version": "3.11.38",
-  "title": "Unblocked School Games 3.11.38",
-  "description": "Rocket League-tegel vervangen door RocketGoal, een browsergame voor 3D-auto-voetbal met online wedstrijden.",
+  "version": "3.11.39",
+  "title": "Unblocked School Games 3.11.39",
+  "description": "Wereldkeuze in VoxelCraft duidelijker gemaakt voor pc en telefoon.",
   "date": "2026-12-10",
   "changelog": [
-    "Rocket League-tegel opent nu RocketGoal in plaats van de verplaatste Wonky League-pagina.",
-    "RocketGoal biedt 3D-auto-voetbal met boost, springen, driften en online wedstrijden.",
-    "Browserondersteuning voor pc, tablet en telefoon wordt door de aanbieder vermeld; als insluiten niet werkt, is er een rechtstreekse openknop."
+    "De keuze voor een gewone wereld, meubels, beveiliging of beide staat nu duidelijker bovenaan het startscherm van VoxelCraft.",
+    "Grotere keuzelijst en knop, met duidelijke stap-voor-stap uitleg op telefoon en pc.",
+    "Bestaande werelden blijven behouden."
   ],
   "force_update": false
 }
