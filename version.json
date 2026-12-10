@@ -1,12 +1,10 @@
 {
-  "version": "3.11.60",
-  "title": "Unblocked School Games 3.11.60",
-  "description": "Automatisch updaten kan nu ook na 1 of 5 seconden.",
+  "version": "3.11.61",
+  "title": "Unblocked School Games 3.11.61",
+  "description": "Drive Mad laadt met de officiële Fancade-insluitinstellingen.",
   "date": "2026-12-10",
   "changelog": [
-    "Bij automatisch installeren kun je nu kiezen voor 1 seconde of 5 seconden na de updatemelding.",
-    "De bestaande keuzes van 1 tot 60 minuten blijven beschikbaar.",
-    "De standaardinstelling voor nieuwe accounts blijft 5 minuten."
+    "Drive Mad gebruikt nu de officiële Fancade-iframe-instellingen voor betere weergave en laden."
   ],
   "force_update": false
 }
