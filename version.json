@@ -1,11 +1,12 @@
 {
-  "version": "3.11.64",
-  "title": "Unblocked School Games 3.11.64",
-  "description": "Drive Mad gebruikt nu de alternatieve PEXY-browserpagina.",
+  "version": "3.11.65",
+  "title": "Unblocked School Games 3.11.65",
+  "description": "City Racer en Cookie Clicker gebruiken nieuwe bronnen; klassieke Snake is terug.",
   "date": "2026-12-10",
   "changelog": [
-    "Drive Mad vervangen door de alternatieve PEXY-browserpagina in het spelvenster.",
-    "Rocket League en Geometry Dash ongewijzigd gelaten."
+    "Unblocked City Racer vervangen door Drive Your City.",
+    "Cookie Clicker verwijst nu naar de officiële DashNet-browsergame.",
+    "Snake opnieuw beschikbaar gemaakt als lokale HTML5-game met toetsenbord- en aanraakbediening."
   ],
   "force_update": false
 }
