@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <!-- NOTE: frame-ancestors below is documentation only; per the CSP spec it is
+       ignored inside a <meta> policy. Real clickjacking protection is delivered as
+       HTTP response headers via the sibling `_headers` file (frame-ancestors /
+       X-Frame-Options: DENY). Configure the same headers on any host that does not
+       read `_headers`. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <title>VoxelCraft — Gaming Wabskie</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game"></canvas>
+  </div>
+
+  <!-- UI module (ui.js) builds HUD/menus under here at runtime. -->
+  <div id="ui-root"></div>
+
+  <!-- Boot / loading + click-to-play overlay -->
+  <div id="boot-overlay">
+    <div class="boot-card">
+      <h1>VoxelCraft</h1>
+      <p class="boot-status" id="boot-status">Wereld wordt gegenereerd…</p>
+      <div class="pause-actions" id="pause-actions" style="display:none">
+        <button id="btn-resume">Verder spelen</button>
+        <button id="btn-save">Wereld opslaan</button>
+      </div>
+      <div class="boot-controls" id="boot-controls" style="display:none">
+        <div class="world-pack-picker">
+          <label for="world-pack-select">Nieuwe wereld / uitbreiding kiezen</label>
+          <select id="world-pack-select">
+            <option value="standard">Standaardwereld</option>
+            <option value="furniture">Meubeluitbreiding</option>
+            <option value="security">Beveiligingsuitbreiding (SecurityCraft-stijl)</option>
+          </select>
+          <button id="btn-new-world" type="button">Nieuwe wereld maken</button>
+          <small>Je huidige wereld blijft apart bewaard. De gekozen uitbreiding geldt voor de nieuwe wereld.</small>
+        </div>
+        <p class="boot-hint">Klik om te spelen</p>
+        <ul>
+          <li><b>WASD</b> bewegen · <b>Spatie</b> springen · <b>Shift</b> sluipen · <b>Ctrl</b> sprinten</li>
+          <li><b>Muis</b> kijken · <b>Linkermuisknop</b> hakken · <b>Rechtermuisknop</b> plaatsen/gebruiken</li>
+          <li><b>1–9 / muiswiel</b> kiezen · <b>E</b> inventaris · <b>F</b> vliegen (creatief)</li>
+          <li><b>G</b> creatief/overleving wisselen · <b>F3</b> debug · <b>Esc</b> menu</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
