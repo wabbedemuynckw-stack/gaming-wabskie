@@ -1,12 +1,12 @@
 {
-  "version": "3.11.44",
-  "title": "Unblocked School Games 3.11.44",
-  "description": "Minecraft opent rechtstreeks in het uitbreidingsmenu.",
+  "version": "3.11.45",
+  "title": "Unblocked School Games 3.11.45",
+  "description": "Geometry Dash Webport en Supersonic als nieuwe browsergame-adressen.",
   "date": "2026-12-10",
   "changelog": [
-    "Minecraft-knop opent rechtstreeks Voxelheim in plaats van het oude Skyloam-menu.",
-    "Uitbreidingskeuze voor standaard, meubels, beveiliging of beide staat direct bij het starten.",
-    "Cacheversie bijgewerkt."
+    "Geometry Dash gebruikt nu de stabiele gd-webport.pages.dev browserport.",
+    "Rocket League-tegel gebruikt nu Supersonic, een car-soccer-game tegen bots.",
+    "Nieuwe directe links als een extern spelvenster niet kan laden."
   ],
   "force_update": false
 }
