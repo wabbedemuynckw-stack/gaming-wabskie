@@ -1,13 +1,13 @@
 {
   "version": "3.11.56",
   "title": "Unblocked School Games 3.11.56",
-  "description": "Voxelheim krijgt een eerste versie van gedeelde multiplayerwerelden met kamercodes; spelkeuzes blijven behouden tot insluiten is gecontroleerd.",
+  "description": "Voxelheim multiplayer rooms and a new Geometry Dash browser-port candidate.",
   "date": "2026-12-10",
   "changelog": [
     "Voxelheim: maak een gedeelde wereld met een code en laat vrienden deelnemen (maximaal 8 spelers).",
     "Multiplayer synchroniseert spelers en geplaatste/gebroken blokken via de Gaming Wabskie-server.",
     "Bestaande lokale werelden blijven behouden; maximaal 24 aangepaste chunks worden bij het delen in één keer overgedragen.",
-    "RocketGoal en Geometry Dash blijven ongewijzigd totdat een alternatief betrouwbaar in het spelvenster kan worden gecontroleerd."
+    "Geometry Dash probeert nu GD Web op itch.io in het ingebouwde spelvenster; de insluiting moet nog op de website worden getest."
   ],
   "force_update": false
 }
