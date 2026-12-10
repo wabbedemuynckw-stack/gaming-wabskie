@@ -1,12 +1,12 @@
 {
-  "version": "3.11.62",
-  "title": "Unblocked School Games 3.11.62",
-  "description": "Geometry Dash lokaal toegevoegd en Rocket League-spelvenster vervangen.",
+  "version": "3.11.63",
+  "title": "Unblocked School Games 3.11.63",
+  "description": "Drive Mad rechtstreeks insluiten en automatisch starten.",
   "date": "2026-12-10",
   "changelog": [
-    "Geometry Dash wordt nu lokaal vanuit Gaming Wabskie geladen in plaats van de oude externe pagina.",
-    "Rocket League gebruikt nu een nieuw 3D-auto-voetbalproject in het spelvenster.",
-    "De oude kapotte Geometry Dash- en Potato League-links zijn vervangen."
+    "Drive Mad krijgt een eigen laadroute in het ingebouwde spelvenster.",
+    "Drive Mad start automatisch via de officiële Fancade-webparameter istart=1.",
+    "Rocket League en Geometry Dash blijven ongewijzigd."
   ],
   "force_update": false
 }
