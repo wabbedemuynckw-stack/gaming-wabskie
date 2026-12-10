@@ -597,3 +597,14 @@ canvas.item-icon {
   padding: 8px 26px; min-width: 200px; cursor: pointer;
 }
 .pause-actions button:hover { background: #7a8a6a; box-shadow: inset 2px 2px 0 #9bab8b, inset -2px -2px 0 #5a6a4a; }
+
+
+/* Toon het wereldkeuzemenu meteen, ook terwijl de spelmodules laden. */
+#boot-overlay .boot-card { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 680px) {
+  #boot-overlay { padding: 12px; }
+  #boot-overlay .boot-card { width: 100%; max-width: 460px; max-height: calc(100dvh - 24px); padding: 18px 16px; }
+  #boot-overlay .boot-card h1 { font-size: clamp(28px, 8vw, 40px); }
+  #boot-overlay .world-pack-picker { width: 100%; }
+  #boot-overlay .boot-controls ul { font-size: 11px; line-height: 1.55; }
+}
