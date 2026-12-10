@@ -104,7 +104,7 @@ function zombieModel() {
 const BUILDERS = { pig: pigModel, sheep: sheepModel, cow: cowModel, chicken: chickenModel, villager: villagerModel, zombie: zombieModel };
 const STATS = {
   pig:    { health: 10, speed: 1.6, hostile: false, drop: { id: I.PORKCHOP, min: 1, max: 3 } },
-  sheep:  { health: 8,  speed: 1.5, hostile: false, drop: { id: B.WOOL, min: 1, max: 1 } },
+  sheep:  { health: 8,  speed: 1.5, hostile: false, drop: { id: I.MUTTON, min: 1, max: 2 } },
   cow:    { health: 10, speed: 1.25, hostile: false, drop: { id: I.BEEF, min: 1, max: 3 } },
   chicken:{ health: 6,  speed: 1.8, hostile: false, drop: { id: I.CHICKEN, min: 1, max: 2 } },
   villager:{ health: 20, speed: 1.0, hostile: false, drop: { id: I.STICK, min: 0, max: 0 } },
@@ -212,7 +212,16 @@ export class Mobs {
   _kill(mob) {
     const s = STATS[mob.type];
     const n = s.drop.min + Math.floor(Math.random() * (s.drop.max - s.drop.min + 1));
-    for (let i = 0; i < n; i++) this.drops?.spawn(mob.pos.x, mob.pos.y + 0.5, mob.pos.z, s.drop.id, 1);
+    if (n > 0) {
+      const foodIds = [I.PORKCHOP, I.BEEF, I.CHICKEN, I.MUTTON];
+      if (foodIds.includes(s.drop.id) && this.drops?.inv) {
+        // Meat is awarded immediately so it cannot be missed because of a drop/pickup glitch.
+        const leftover = this.drops.inv.addItem({ id: s.drop.id, count: n });
+        if (leftover) this.drops.spawn(mob.pos.x, mob.pos.y + 0.5, mob.pos.z, leftover.id, leftover.count);
+      } else {
+        this.drops?.spawn(mob.pos.x, mob.pos.y + 0.5, mob.pos.z, s.drop.id, n);
+      }
+    }
     this._despawn(mob);
   }
 
