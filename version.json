@@ -1,12 +1,12 @@
 {
-  "version": "3.11.76",
-  "title": "Unblocked School Games 3.11.76",
-  "description": "Snake Arena groeit nu nog veel langzamer.",
+  "version": "3.11.77",
+  "title": "Unblocked School Games 3.11.77",
+  "description": "Snake Arena heeft een grotere map, groeit twee keer trager en wordt sneller dikker.",
   "date": "2026-12-10",
   "changelog": [
-    "Snake Arena: gewone appels geven nu 3 lengte in plaats van 9.",
-    "Gouden appels geven nu 8 lengte in plaats van 25.",
-    "De snelheid en boost zijn ongewijzigd."
+    "De Snake Arena-map is ongeveer 17% groter in breedte en hoogte.",
+    "De slang groeit per appel 2× trager: gewone appels geven 1,5 lengte en gouden appels 4 lengte.",
+    "De slang wordt 1,4× sneller dikker naarmate je punten verzamelt."
   ],
   "force_update": false
 }
