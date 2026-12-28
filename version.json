@@ -1,11 +1,12 @@
 {
-  "version": "3.11.78",
-  "title": "Unblocked School Games 3.11.78",
-  "description": "Automatisch updaten kan nu ook na 1 of 5 seconden.",
+  "version": "3.11.79",
+  "title": "Unblocked School Games 3.11.79",
+  "description": "Accountregistratie werkt onafhankelijk van de updatecontrole; er is een tweede CDN-fallback voor de accountverbinding.",
   "date": "2026-12-14",
   "changelog": [
     "Keuze voor automatisch installeren na 1 seconde of 5 seconden teruggezet.",
-    "De bestaande keuzes van 1, 5 en 10 minuten blijven beschikbaar."
+    "De bestaande keuzes van 1, 5 en 10 minuten blijven beschikbaar.",
+    "Account aanmaken wordt niet meer geblokkeerd door een mislukte updatecontrole; de Supabase-bibliotheek heeft een tweede CDN-fallback."
   ],
   "force_update": false
 }
